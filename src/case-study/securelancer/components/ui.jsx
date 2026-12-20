@@ -7,7 +7,7 @@ export function SectionDivider({ label }) {
   return (
     <div className="mb-6 flex items-center gap-2.5 md:mb-8 md:gap-4">
       <span className="h-px flex-1 bg-line" />
-      <span className="rounded-full border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
+      <span className="rounded-[2px] border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
         {label}
       </span>
       <span className="h-px flex-1 bg-line" />
@@ -17,7 +17,7 @@ export function SectionDivider({ label }) {
 
 export const H3 = ({ children }) => (
   <h3 className="content-col mt-8 mb-4 font-body text-lg leading-[1.3] font-semibold md:text-xl">
-    {children}
+    <span className="bp-plus" aria-hidden="true" />{children}
   </h3>
 );
 
@@ -164,12 +164,12 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
 
   return (
     <figure className="flex flex-col gap-4">
-      <div className="mx-auto inline-flex items-center gap-0.5 rounded-full border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
+      <div className="mx-auto inline-flex items-center gap-0.5 rounded-[2px] border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
         <button
           type="button"
           onClick={() => setShowAfter(false)}
           aria-pressed={!showAfter}
-          className={`relative z-10 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 rounded-[2px] px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             !showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
@@ -179,14 +179,14 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
           type="button"
           onClick={() => setShowAfter(true)}
           aria-pressed={showAfter}
-          className={`relative z-10 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 rounded-[2px] px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
           {afterLabel}
         </button>
         <motion.div
-          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-full border border-line-soft bg-white shadow-sm z-0"
+          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-[2px] border border-line-soft bg-white shadow-sm z-0"
           animate={{ left: showAfter ? 'calc(50% + 3px)' : '6px' }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
         />

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Telegram / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="plane" x2="100%" y2="100%">
+      <stop stop-color="#d3d8f0"/>
+      <stop offset="1" stop-color="#a3acdb"/>
+    </linearGradient>
+    <linearGradient id="liner" x2="100%" y2="100%">
+      <stop stop-color="#eff1fc"/>
+      <stop offset="1" stop-color="#c3cae9"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#plane)" d="M35 77l99-38c8-3 13 2 11 10l-25 81c-2 8-9 10-15 5l-30-26-20-13-20-7c-6-2-6-10 0-12Z"/>
+  <path fill="url(#liner)" d="M55 96l61-35c2-1 5 1 2 4l-43 44-5 15c-1 4-7 4-8 0Z"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <title>Medium</title>
+  <defs>
+    <linearGradient id="pearl" x2="25%" y2="100%">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbd8d1"/>
+    </linearGradient>
+    <linearGradient id="frost" x2="35%" y2="100%">
+      <stop stop-color="#faf8f3" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#bfbcb5" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(21.6 21.6) scale(4.15)" fill="none" stroke="#f4f2ec" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="url(#pearl)" stroke="none">
+      <circle cx="9.1" cy="16" r="8.1"/>
+      <ellipse cx="22" cy="16" rx="3.85" ry="7.7"/>
+      <ellipse cx="29" cy="16" rx="1.65" ry="7.15"/>
+    </g>
+  </g>
+</svg>

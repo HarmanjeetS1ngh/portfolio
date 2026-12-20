@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import Icon from './Icon.jsx';
+import Icon from '../../Icon.jsx';
 import { chain } from '../content.js';
 
 export default function ProcessChain() {

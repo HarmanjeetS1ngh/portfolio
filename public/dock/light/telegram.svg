@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Telegram / light</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#171517"/>
+      <stop offset="1" stop-color="#302e30"/>
+    </linearGradient>
+    <linearGradient id="plane" x2="100%" y2="100%">
+      <stop stop-color="#8ddaff"/>
+      <stop offset="1" stop-color="#00a7fb"/>
+    </linearGradient>
+    <linearGradient id="liner" x2="100%" y2="100%">
+      <stop stop-color="#e5f8ff"/>
+      <stop offset="1" stop-color="#65c6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#plane)" d="M35 77l99-38c8-3 13 2 11 10l-25 81c-2 8-9 10-15 5l-30-26-20-13-20-7c-6-2-6-10 0-12Z"/>
+  <path fill="url(#liner)" d="M55 96l61-35c2-1 5 1 2 4l-43 44-5 15c-1 4-7 4-8 0Z"/>
+</svg>

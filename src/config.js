@@ -6,13 +6,13 @@ export const profile = {
   name: 'Harman', // the boxy wordmark in the hero
   fullName: 'Harmanjeet Singh',
   initials: 'H',
-  role: 'Product Designer',
+  role: 'UX Designer',
   // Put a photo in /public (e.g. /public/avatar.jpg) and set this to '/avatar.jpg'.
   // While it is null, the initials above are shown in the avatar circle instead.
   avatar: null,
   location: 'Punjab, India',
   // Hero intro reads: "{fullName} is a {role}, {tagline}"
-  tagline: 'making interfaces feel less like work and more like instinct',
+  tagline: 'turning user research into interfaces and working prototypes',
 };
 
 // Hometown clock (hero, left side). `timeZone` is an IANA name, e.g. 'Asia/Kolkata',
@@ -25,7 +25,8 @@ export const hometown = {
 // Dock links. Replace the placeholders with your real handles.
 export const links = {
   email: 'mailto:harmanjeet.singh.ux@proton.me',
-  linkedin: 'https://www.linkedin.com/in/harmanjeet-singh-52892824a?utm_source=share_via&utm_content=profile&utm_medium=member_android  ',
+  linkedin: 'https://www.linkedin.com/in/harmanjeet-singh-52892824a',
+  github: 'https://github.com/HarmanjeetS1ngh',
   medium: 'https://medium.com/@theharmonicone',
   telegram: 'https://t.me/theharmonicone',
 };
@@ -34,9 +35,9 @@ export const links = {
 // `span` is how many of the 6 grid columns the card takes (6 = full, 4 = wide, 2 = tall).
 export const workRange = '[2026]';
 export const projects = [
-  { slug: 'the-secure-lancer', title: 'TheSecureLancer', type: 'Contract', year: 2026, blurb: 'Simplifying cybersecurity through a clearer experience.', image: '/work/the-secure-lancer-bg.webp', mockup: '/work/the-secure-lancer-mockup.webp', span: 6, ratio: '1.54 / 1', href: '#/work/securelancer' },
-  { slug: 'crunchyroll', title: 'Crunchyroll', type: 'Self Initiated', year: 2026, blurb: 'Making anime watching faster, clearer, effortless.', image: '/work/crunchyroll-background.webp', mockup: '/work/crunchyroll-mockup.webp', mockupWidth: '74%', span: 4, ratio: '1.27 / 1', href: '#/work/crunchyroll' },
-  { slug: 'epic-gains', title: 'Epic Gains', type: 'Hackathon', year: 2026, blurb: 'Making fitness feel like your game.', image: '/work/epic-gains-background.webp', mockup: '/work/epic-gains-mockup.webp', mockupHeight: '76%', span: 2, ratio: '0.618 / 1', href: '#/work/epic-gains' },
+  { slug: 'the-secure-lancer', title: 'TheSecureLancer', type: 'Contract', year: 2026, blurb: 'From technical intake to a guided booking flow.', image: '/work/the-secure-lancer-bg.webp', mockup: '/work/the-secure-lancer-mockup.webp', span: 6, ratio: '1.54 / 1', href: '#/work/securelancer' },
+  { slug: 'crunchyroll', title: 'Crunchyroll', type: 'Self-initiated', year: 2026, blurb: 'Rethinking playback and queue controls after 900+ reviews.', image: '/work/crunchyroll-background.webp', mockup: '/work/crunchyroll-mockup.webp', mockupWidth: '74%', heroMockupWidth: '52%', span: 4, ratio: '1.27 / 1', href: '#/work/crunchyroll' },
+  { slug: 'epic-gains', title: 'Epic Gains', type: 'Hackathon', year: 2026, blurb: 'Second place for a 28-hour fitness prototype.', image: '/work/epic-gains-background.webp', mockup: '/work/epic-gains-mockup.webp', mockupHeight: '76%', span: 2, ratio: '0.618 / 1', href: '#/work/epic-gains' },
 ];
 
 export const lab = [
@@ -57,30 +58,30 @@ export const lab = [
 
 
 // About section (bento). Drop your own files in /public and they show up automatically:
-//   /public/about/me.webp           your photo (already added)
-//   /public/hobbies/movies-1..7.webp top-7 posters + movies-1..7.mp4 hover clips (all added)
-//   /public/hobbies/gaming.webp     gaming still            /public/hobbies/gaming.mp4   hover clip
+//   /public/about/harman-blue.jpeg           your photo (already added)
+//   /public/hobbies/movies-1..7.webp top-7 posters
+//   /public/hobbies/gta-iv.jpg     gaming poster
 //   /public/hobbies/tech.webp       your tech photo
 // Anything missing falls back to a soft gradient tile, so nothing looks broken meanwhile.
 export const about = {
-  photo: '/about/me.webp',
-  pills: ['Product Designer', 'Punjab, India'],
-  bio: 'Harmanjeet is a product designer who grew up designing alongside AI, turning tangled ideas into interfaces that feel effortless. As a freelancer, he takes projects from first sketch to final code.',
+  photo: '/about/harman-blue.jpeg',
+  pills: ['UX Designer', 'Punjab, India'],
+  bio: 'I’m a Computer Science graduate from Punjab. I sketch flows, design in Figma and use AI tools to build working prototypes. Video editing taught me to notice what people look at first and how timing can guide their attention.',
   tools: [
-    { name: 'Notion', icon: '/tools/notion.png' },
+    { name: 'Notion', icon: '/tools/notion-mark.svg' },
     { name: 'Figma', icon: '/tools/figma.svg' },
     { name: 'Claude', icon: '/tools/claude.svg' },
     { name: 'ChatGPT', icon: '/tools/chatgpt.svg' },
     { name: 'Pinterest', icon: '/tools/pinterest.svg' },
     { name: 'Visual Studio Code', icon: '/tools/vscode.svg' },
-    { name: 'GitHub', icon: '/tools/github.png' },
+    { name: 'GitHub', icon: '/tools/github-mark.svg' },
     { name: 'Canva', icon: '/tools/canva.svg' },
   ],
   education: [
     { title: 'Google UX Design Certificate', meta: 'Coursera · 2026' },
     { title: 'B.Tech, Computer Science & Engineering', meta: '2022 – 2026' },
   ],
-  philosophy: { before: 'Research is a necessity, but its ', highlight: 'intensity can be checked', after: '.' },
+  philosophy: { before: 'The more uncertain a decision is, ', highlight: 'the more evidence it deserves', after: '.' },
   hobbies: [
     // Photography: auto-swiping like Movies. Photos are 760x1000 (2x the card) so they stay sharp.
     {
@@ -97,24 +98,23 @@ export const about = {
         { image: '/hobbies/photo-7.webp', pill: 'H2O House, Chaminoo', icon: 'house' },
       ],
     },
-    // Top 7 movies, auto-swiping (order = rank). Add `video: '/hobbies/xyz.mp4'` to any slide to
-    // play a clip on hover; swap a poster/clip by replacing /public/hobbies/movies-N.webp / .mp4.
+    // Top 7 movies, auto-swiping (order = rank).
     {
       key: 'movies',
       name: 'Movies',
       tint: ['#f7c9c9', '#fbe7e7'],
       slides: [
-        { title: 'Spider-Man', image: '/hobbies/movies-1.webp', pill: 'My favourite movie', icon: 'gold', video: '/hobbies/movies-1.mp4' },
-        { title: 'Harry Potter and the Prisoner of Azkaban', image: '/hobbies/movies-2.webp', video: '/hobbies/movies-2.mp4', pill: '#2 · Prisoner of Azkaban', icon: 'silver' },
-        { title: 'Obsession', image: '/hobbies/movies-3.webp', video: '/hobbies/movies-3.mp4', pill: '#3 · Obsession', icon: 'bronze' },
-        { title: 'Spider-Man: No Way Home', image: '/hobbies/movies-4.webp', video: '/hobbies/movies-4.mp4', pill: '#4 · No Way Home' },
-        { title: 'The Batman', image: '/hobbies/movies-5.webp', video: '/hobbies/movies-5.mp4', pill: '#5 · The Batman' },
-        { title: 'The Sheep Detectives', image: '/hobbies/movies-6.webp', video: '/hobbies/movies-6.mp4', pill: '#6 · The Sheep Detectives' },
-        { title: 'Blade Runner 2049', image: '/hobbies/movies-7.webp', video: '/hobbies/movies-7.mp4', pill: '#7 · Blade Runner 2049' },
+        { title: 'Spider-Man', image: '/hobbies/movies-1.webp', pill: 'My favourite movie', icon: 'gold' },
+        { title: 'Harry Potter and the Prisoner of Azkaban', image: '/hobbies/movies-2.webp', pill: '#2 · Prisoner of Azkaban', icon: 'silver' },
+        { title: 'Obsession', image: '/hobbies/movies-3.webp', pill: '#3 · Obsession', icon: 'bronze' },
+        { title: 'Spider-Man: No Way Home', image: '/hobbies/movies-4.webp', pill: '#4 · No Way Home' },
+        { title: 'The Batman', image: '/hobbies/movies-5.webp', pill: '#5 · The Batman' },
+        { title: 'The Sheep Detectives', image: '/hobbies/movies-6.webp', pill: '#6 · The Sheep Detectives' },
+        { title: 'Blade Runner 2049', image: '/hobbies/movies-7.webp', pill: '#7 · Blade Runner 2049' },
       ],
     },
-    { key: 'gaming', name: 'Gaming', image: '/hobbies/gaming.webp', video: '/hobbies/gaming.mp4', pill: 'Currently playing Days Gone', icon: 'gamepad', tint: ['#d8d3f5', '#ecebfb'] },
-    { key: 'tech', name: 'Tech', image: '/hobbies/tech.webp', video: '/hobbies/tech.mp4', pill: 'I use Arch, BTW', icon: 'terminal', tint: ['#cfe6f7', '#e8f3fb'] },
-    { key: 'reading', name: 'Reading', image: '/hobbies/reading.webp', video: '/hobbies/reading.mp4', pill: "Currently reading Can't Hurt Me", icon: 'book', tint: ['#f3e3c7', '#faf1e0'] },
+    { key: 'gaming', name: 'Gaming', image: '/hobbies/gta-iv.jpg', pill: 'Currently playing GTA IV', icon: 'gamepad', tint: ['#d8d3f5', '#ecebfb'] },
+    { key: 'tech', name: 'Tech', image: '/hobbies/tech.webp', pill: 'I use Arch, BTW', icon: 'terminal', tint: ['#cfe6f7', '#e8f3fb'] },
+    { key: 'reading', name: 'Reading', image: '/hobbies/inspired.svg', pill: 'Currently reading Inspired', icon: 'book', tint: ['#f3e3c7', '#faf1e0'] },
   ],
 };

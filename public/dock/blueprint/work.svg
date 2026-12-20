@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Work / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="handle" x2="100%" y2="100%">
+      <stop stop-color="#8793cf"/>
+      <stop offset="1" stop-color="#afb8e0"/>
+    </linearGradient>
+    <linearGradient id="body" x2="0%" y2="100%">
+      <stop stop-color="#d5daf0"/>
+      <stop offset="1" stop-color="#c4cbe9"/>
+    </linearGradient>
+    <linearGradient id="flap" x2="0%" y2="100%">
+      <stop stop-color="#9aa5d7"/>
+      <stop offset="1" stop-color="#a5aedb"/>
+    </linearGradient>
+    <linearGradient id="lock" x2="0%" y2="100%">
+      <stop stop-color="#7e8bca"/>
+      <stop offset="1" stop-color="#8794cf"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#handle)" d="M56 60V46a11 11 0 0 1 11-11h42a11 11 0 0 1 11 11v14h-13v-9q0-3-4-3H73q-4 0-4 3v9Z"/>
+  <rect x="29" y="56" width="119" height="85" rx="17" fill="url(#body)"/>
+  <path fill="url(#flap)" d="M29 73a17 17 0 0 1 17-17h85a17 17 0 0 1 17 17v13a7 7 0 0 1-7 7H36a7 7 0 0 1-7-7Z"/>
+  <rect x="75.5" y="82" width="25.5" height="23" rx="6" fill="url(#lock)"/>
+</svg>

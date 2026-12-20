@@ -1,3 +1,6 @@
+import { useTheme } from '../landingTheme.js';
+import { scrollLanding } from '../useSmoothScroll.js';
+import { landingTarget, landingY } from '../landingScroll.js';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { profile, links } from '../config.js';
@@ -13,14 +16,14 @@ import { profile, links } from '../config.js';
 
 
 const FOOTER_LINKS = [
-  { title: 'Links', items: [['Home', '#/', 'top'], ['Work', '#/', 'selected-work'], ['About', '#/', 'about'], ['Resume', '/resume.pdf']] },
-  { title: 'Socials', items: [['LinkedIn', links.linkedin], ['Medium', links.medium], ['Telegram', links.telegram]] },
+  { title: 'Links', items: [['Home', '#/', 'top'], ['Work', '#/', 'selected-work'], ['About', '#/', 'about'], ['Resume', '#/resume']] },
+  { title: 'Socials', items: [['LinkedIn', links.linkedin], ['Medium', links.medium], ['GitHub', links.github]] },
 ];
 
 // Home scrolls to the top, About to its section (going home first if needed); everything else is a normal link.
 function goHome(e, section) {
   e.preventDefault();
-  const scroll = () => (section === 'top' ? window.scrollTo({ top: 0, behavior: 'smooth' }) : document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const scroll = () => scrollLanding(section);
   const h = window.location.hash;
   if (!h || h === '#/' || h === '#') scroll();
   else { window.location.hash = '#/'; setTimeout(scroll, 200); }
@@ -45,25 +48,27 @@ function FrameSelection({ inset = '-inset-[6px]' }) {
 }
 
 export default function Footer() {
+  const dark = useTheme() === 'dark';
   const reduce = useReducedMotion();
   const stageRef = useRef(null);
   const cvRef = useRef(null);
   const footRef = useRef(null);
   // status dot: the reference flips between its "start" and "end" variants every 1300ms
-  const [dotOn, setDotOn] = useState(true);
-  const [inView, setInView] = useState(false);
+  const pulse = useRef(null);
   useEffect(() => {
-    const el = footRef.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (reduce || !inView) return undefined;
-    const id = setInterval(() => setDotOn((v) => !v), 1300);
-    return () => clearInterval(id);
-  }, [reduce, inView]);
+    if (reduce) return;
+    const dot = pulse.current;
+    let timer, bright = true;
+    const io = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting) timer = setInterval(() => {
+        bright = !bright;
+        dot.style.opacity = bright ? '1' : '0';
+      }, 1300);
+    });
+    io.observe(footRef.current);
+    return () => { io.disconnect(); clearInterval(timer); dot.style.opacity = ''; };
+  }, [reduce]);
   // CURTAIN REVEAL (copied from the reference footer): ONE scroll-linked slide on the footer itself.
   // The page above sits on top (z-10); the footer rides up from beneath it, y: -200 -> 0 (tablet/mobile: -100),
   // progress 0 when the footer's top meets the viewport bottom, 1 when its bottom does. Linear, no spring.
@@ -74,18 +79,22 @@ export default function Footer() {
     if (!el || reduce) return undefined;
     // browsers with scroll-driven animations (Chrome, Edge, Safari 26+) run the reveal from CSS (.footer-rise): nothing to do here
     if (CSS.supports('animation-timeline', 'view()')) return undefined;
+    const target = landingTarget();
     const cover = el.previousElementSibling;
     const mq = matchMedia('(min-width: 810px)');
-    let top = 0, h = 1, vh = innerHeight, off = 200;
+    let previousOffset, top = 0, h = 1, vh = innerHeight, off = 200;
     const apply = () => {
-      const p = Math.min(1, Math.max(0, (scrollY + vh - top) / h));
-      el.style.transform = `translate3d(0, ${-(1 - p) * off}px, 0)`;
+      const p = Math.min(1, Math.max(0, (landingY() + vh - top) / h));
+      const offset = -(1 - p) * off;
+      if (offset === previousOffset) return;
+      previousOffset = offset;
+      el.style.transform = `translate3d(0, ${offset}px, 0)`;
     };
     const measure = () => {
       off = mq.matches ? 200 : 100;
       vh = innerHeight;
       h = el.offsetHeight || 1;
-      top = cover ? cover.getBoundingClientRect().bottom + scrollY : el.offsetTop; // layout top: unaffected by our own transform
+      top = cover ? cover.getBoundingClientRect().bottom + landingY() : el.offsetTop; // layout top: unaffected by our own transform
       apply();
     };
     measure();
@@ -93,32 +102,36 @@ export default function Footer() {
     ro.observe(el);
     if (cover) ro.observe(cover); // images/fonts above change the page height
     addEventListener('resize', measure);
-    const lenis = window.__lenis;
+    const lenis = target === window ? window.__lenis : null;
     if (lenis) lenis.on('scroll', apply); // smooth-scroll ticks: same frame as the page (Lenis also re-emits native scrolls)
-    else addEventListener('scroll', apply, { passive: true });
+    else target.addEventListener('scroll', apply, { passive: true });
     return () => {
       ro.disconnect();
       removeEventListener('resize', measure);
-      if (!lenis) removeEventListener('scroll', apply);
+      if (!lenis) target.removeEventListener('scroll', apply);
       lenis?.off('scroll', apply);
       el.style.transform = '';
     };
   }, [reduce]);
 
-  // MAGNETIC PULL: once 90% of the footer is on screen (75% on phones) while scrolling down, glide the rest of the way so it is fully visible.
+  // MAGNETIC PULL: on desktop, once 90% of the footer is on screen while scrolling down, glide the rest of the way so it is fully visible.
   // Touch: waits for the finger to lift (never fights a drag). Scrolling up releases it; it re-arms once you drop below 90%.
   useEffect(() => {
     const el = footRef.current;
     if (!el || reduce) return undefined;
-    const phone = window.matchMedia('(max-width: 767px)');
-    const threshold = () => (phone.matches ? 0.75 : 0.9); // phones pull in earlier
+    if (landingTarget() !== window) return;
+    const native = window.matchMedia('(pointer: coarse), (width < 768px)');
+    const threshold = 0.9;
     let last = scrollY, armed = true, snapping = false, touching = false, pending = false, raf = 0;
     const samples = []; // recent {t, y} scroll positions, to read the user's current speed
     const lenis = () => window.__lenis;
-    const progress = () => {
-      const h = el.offsetHeight || 1;
-      return (scrollY + innerHeight - el.offsetTop) / h; // offsetTop ignores our own translate
-    };
+    let top, height;
+    const measure = () => { top = el.offsetTop; height = el.offsetHeight || 1; };
+    measure();
+    const geometry = new ResizeObserver(measure);
+    geometry.observe(el);
+    if (el.previousElementSibling) geometry.observe(el.previousElementSibling);
+    const progress = () => (scrollY + innerHeight - top) / height;
     const velocity = () => { // px/ms over the last ~100ms
       const now = performance.now();
       while (samples.length && now - samples[0].t > 100) samples.shift();
@@ -142,12 +155,14 @@ export default function Footer() {
       pending = false;
       const max = document.documentElement.scrollHeight - innerHeight;
       const from = scrollY, d = max - from;
-      if (d < 2) return;
+      // Never override a touch fling, including after a device rotation.
+      if (native.matches || d < 2) return;
       const v = Math.min(4, Math.max(0.4, velocity()));
       const T = Math.min(1500, Math.max(300, (5 * d) / v));
       const t0 = performance.now();
       snapping = true;
       const step = (now) => {
+        if (native.matches) { cancel(); return; }
         const t = Math.min(1, (now - t0) / T);
         setY(from + d * (1 - Math.pow(1 - t, 5)));
         if (t < 1) raf = requestAnimationFrame(step);
@@ -158,10 +173,12 @@ export default function Footer() {
     const onScroll = () => {
       const y = scrollY, down = y > last;
       last = y;
-      if (snapping) return;
-      samples.push({ t: performance.now(), y });
+      if (native.matches || snapping) return;
+      const now = performance.now();
+      while (samples.length && now - samples[0].t > 100) samples.shift();
+      samples.push({ t: now, y });
       const p = progress();
-      if (p < threshold()) { armed = true; pending = false; return; }
+      if (p < threshold) { armed = true; pending = false; return; }
       if (p >= 0.999) { armed = false; return; } // fully visible: stay put
       if (!down || !armed) return;
       armed = false;
@@ -178,6 +195,7 @@ export default function Footer() {
     addEventListener('touchcancel', up, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      geometry.disconnect();
       removeEventListener('wheel', onWheel);
       removeEventListener('keydown', cancel);
       if (l) l.off('scroll', onScroll); else removeEventListener('scroll', onScroll);
@@ -212,10 +230,7 @@ export default function Footer() {
           pt = { x: -999, y: 0, vx: 0, in: false },
           infl = 0,
           revealing = false,
-          lastScroll = 0,
           bees = [],
-          baseDpr = 1,
-          q = 1, // adaptive resolution scale (1 = full); drops when the canvas can't keep up with the display
           ready = false,
           near = false;
         const TINTS = [
@@ -242,12 +257,12 @@ export default function Footer() {
           return { image, root, tip: 0 };
         });
         // decode the leaf art now (not on the first visible frame) so the reveal never hitches on image decode
-        LEAF.forEach((l) => l.image.decode?.().then(() => { if (W && ready && !vis) draw(0); }).catch(() => {}));
+        LEAF.forEach((l) => l.image.decode?.().then(() => { if (!ac.signal.aborted && W && ready && !vis) draw(0); }).catch(() => {}));
         LEAF[0].tip = -1;
         LEAF[1].tip = 1;
 
         /* flower sprites: drawn once, reused for every bloom */
-        const spr = TINTS.map(([a, b, c, lip]) => {
+        const makeFlowers = () => TINTS.map(([a, b, c, lip]) => {
           const cn = document.createElement("canvas");
           cn.width = cn.height = 32;
           const g = cn.getContext("2d");
@@ -289,7 +304,7 @@ export default function Footer() {
         });
 
         /* bud sprite: same trick as the blooms, so buds are one drawImage instead of two live ellipses */
-        const budSpr = (() => {
+        const makeBud = () => {
           const cn = document.createElement("canvas");
           cn.width = cn.height = 16;
           const g = cn.getContext("2d");
@@ -303,13 +318,16 @@ export default function Footer() {
           g.ellipse(32, 44.8, 7.68, 8.96, 0, 0, 6.283);
           g.fill();
           return cn;
-        })();
+        };
+        let spr, budSpr;
         const headPool = []; // reused hit-test records, so drawing allocates nothing per frame
 
-        const pos = (s, t) => [
-          s.x + (s.arch + s.b) * t * t,
-          H + 4 - s.h * t * (1.15 - 0.35 * t),
-        ];
+        const xy = [0, 0];
+        function pos(s, t) {
+          xy[0] = s.x + (s.arch + s.b) * t * t;
+          xy[1] = H + 4 - s.h * t * (1.15 - 0.35 * t);
+          return xy;
+        }
 
         function build() {
           const HR = H / 0.78;
@@ -364,6 +382,16 @@ export default function Footer() {
             });
           }
           plants.sort((a, b) => a.layer - b.layer || a.h - b.h);
+          // Stable until the next resize. Only the stem angle varies per frame.
+          for (const s of plants) {
+            const tall = Math.min(1, Math.max(0, (s.h / H - 0.4) / 0.5));
+            s.leaves.forEach((l, i) => {
+              const vr = 0.8 + 0.4 * Math.abs(Math.sin(l.L * 12.9898 + i * 4.1 + s.x * 0.37));
+              l.height = l.L * 1.12 * (0.7 + 0.3 * S) * (1.12 - 0.42 * tall) * vr;
+              l.tilt = Math.sin(l.L) * 0.1;
+              l.sprite = LEAF[(i + (l.d > 0 ? 1 : 0)) % 2];
+            });
+          }
         }
 
         function update(dt, t) {
@@ -371,13 +399,13 @@ export default function Footer() {
           pt.vx *= Math.exp(-dt * 8);
           for (const s of plants) {
             const dx = s.x - pt.x,
-              g = Math.exp((-dx * dx) / (150 * 150)) * infl;
+              g = infl ? Math.exp((-dx * dx) / (150 * 150)) * infl : 0;
             const wind =
               Math.sin(t * 1.1 - s.x * 0.004 + s.ph * 0.3) * 7 +
               Math.sin(t * 2.7 + s.ph) * 2.5;
             const target =
               (Math.sign(dx || 1) * g * 40 +
-                Math.sin(t * 1.6 + s.ph) * 5 * infl +
+                (infl ? Math.sin(t * 1.6 + s.ph) * 5 * infl : 0) +
                 wind) *
               rm;
             s.v +=
@@ -392,10 +420,11 @@ export default function Footer() {
               f.pop += f.pv * dt;
             }
           }
+          const drag = Math.exp(-dt * 1.2);
           for (let i = parts.length - 1; i >= 0; i--) {
             const p = parts[i];
             p.vy = Math.min(150, p.vy + 260 * dt);
-            p.vx *= Math.exp(-dt * 1.2);
+            p.vx *= drag;
             p.x += (p.vx + Math.sin(t * 3 + p.ph) * 30) * dt;
             p.y += p.vy * dt;
             p.rot += p.vr * dt;
@@ -580,22 +609,18 @@ export default function Footer() {
           ctx.fill();
           ctx.restore();
         }
-        function leaf(s, l, i) {
-          const sp = LEAF[(i + (l.d > 0 ? 1 : 0)) % 2],
-            im = sp.image;
+        function leaf(s, l) {
+          const sp = l.sprite, im = sp.image;
           if (!im.complete || !im.naturalWidth) return;
-          const tall = Math.min(1, Math.max(0, (s.h / H - 0.4) / 0.5)),
-            vr = 0.8 + 0.4 * Math.abs(Math.sin(l.L * 12.9898 + i * 4.1 + s.x * 0.37)),
-            hh = l.L * 1.12 * (0.7 + 0.3 * S) * (1.12 - 0.42 * tall) * vr,
+          const hh = l.height,
             ww = (hh * im.naturalWidth) / im.naturalHeight,
             flip = sp.tip !== l.d;
-          const a = l.d * 0.12 + s.b * 0.004 + Math.sin(l.L) * 0.1,
+          const a = l.d * 0.12 + s.b * 0.004 + l.tilt,
             c = Math.cos(a) * dpr,
             sn = Math.sin(a) * dpr,
             fx = flip ? -1 : 1;
           ctx.setTransform(c * fx, sn * fx, -sn, c, s.x * dpr, (H + 4) * dpr);
           ctx.drawImage(im, -ww * sp.root, -hh, ww, hh);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         /* procedural grass: tapered blades in the same palette as the leaves */
         let blades = null, bladeKey = "";
@@ -671,7 +696,8 @@ export default function Footer() {
           for (const s of plants) {
             ctx.globalAlpha = ALPHA[s.layer];
             ctx.fillStyle = s.layer === 2 ? col.leaf2 : col.leaf;
-            s.leaves.forEach((l, i) => leaf(s, l, i));
+            for (let i = 0; i < s.leaves.length; i++) leaf(s, s.leaves[i]);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.strokeStyle = col.stem;
             ctx.lineWidth = 2.4 * s.sc * (0.6 + 0.4 * S);
             ctx.lineCap = "round";
@@ -681,6 +707,7 @@ export default function Footer() {
               k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
             }
             ctx.stroke();
+            ctx.imageSmoothingEnabled = false;
             for (let j = s.fl.length - 1; j >= 0; j--) {
               const f = s.fl[j],
                 p = pos(s, f.t),
@@ -700,18 +727,20 @@ export default function Footer() {
                 rc = Math.cos(rot) * dpr,
                 rs = Math.sin(rot) * dpr;
               ctx.setTransform(rc, rs, -rs, rc, px * dpr, py * dpr);
-              ctx.imageSmoothingEnabled = false;
               ctx.drawImage(f.bud ? budSpr : spr[f.ti], -w / 2, -w / 2, w, w);
-              ctx.imageSmoothingEnabled = true;
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
               if (!f.bud) {
                 const hd = headPool[hn] || (headPool[hn] = {});
                 hd.x = px; hd.y = py; hd.r = w * 0.5; hd.f = f; hd.s = s; hd.ti = f.ti;
                 heads[hn++] = hd;
               }
-              if (f.bee && f.bee.state === "sit") drawBee(f.bee, t);
+              if (f.bee && f.bee.state === "sit") {
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawBee(f.bee, t);
+              }
             }
+            ctx.imageSmoothingEnabled = true;
           }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           heads.length = hn;
           ctx.globalAlpha = 1;
           grass(t, false, ctx);
@@ -764,8 +793,9 @@ export default function Footer() {
           }
         }
         let rect = null; // cached: a layout read on every pointermove forced reflows next to the footer's transform
+        
         const dirty = () => { rect = null; };
-        addEventListener("scroll", dirty, { passive: true, signal: ac.signal });
+        landingTarget().addEventListener("scroll", dirty, { passive: true, signal: ac.signal });
         addEventListener("resize", dirty, { signal: ac.signal });
         const loc = (e) => {
           const r = rect || (rect = cv.getBoundingClientRect());
@@ -809,11 +839,9 @@ export default function Footer() {
           W = e.contentRect.width;
           H = e.contentRect.height;
           if (!W || !H) return;
-          baseDpr = 1 / PIXEL;
-          dpr = baseDpr * q;
-          cv.width = Math.round(W * dpr);
-          cv.height = Math.round(H * dpr);
-          build();
+          dpr = 1 / PIXEL;
+          dirty();
+          bladeKey = "";
           ready = false;
           initing = false;
           initTok++;
@@ -827,6 +855,11 @@ export default function Footer() {
         function init() {
           if (ready || initing || !W) return;
           initing = true;
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+          build();
+          spr ??= makeFlowers();
+          budSpr ??= makeBud();
           const tok = ++initTok;
           draw(0); // fills `heads` so bees can be placed
           let i = 1;
@@ -840,46 +873,28 @@ export default function Footer() {
           };
           later(step);
         }
+        // Spread the first garden simulation across quiet frames before scrolling.
+        let warm;
+        if (window.requestIdleCallback && matchMedia('(pointer: fine)').matches) {
+          warm = requestIdleCallback(() => { if (!near && !ac.signal.aborted) init(); });
+        }
         const nearIo = new IntersectionObserver(([e]) => {
           if (!e.isIntersecting) return;
           near = true;
           init();
           nearIo.disconnect();
-        }, { rootMargin: "100% 0px 100% 0px" });
+        }, { root: stage.closest('#landing-scroll'), rootMargin: "100% 0px 100% 0px" });
         nearIo.observe(stage);
         ro.observe(stage);
-        addEventListener("scroll", () => (lastScroll = performance.now()), { passive: true, signal: ac.signal });
-        let raf = 0,
-          last = 0;
-        let rafPrev = 0, minI = 1e9, ema = 0, drawn = 0;
+        let raf = 0, last = 0;
         function loop(now) {
           raf = requestAnimationFrame(loop);
-          const itv = now - rafPrev;
-          rafPrev = now;
-          if (itv > 2 && itv < 100) minI = Math.min(minI, itv); // best interval seen ~ the display's refresh
-          const dt = (now - last) / 1000;
-          // 60fps+ while the pointer is brushing / petals are falling, ~48fps when only the wind moves
-          const busy = now - lastScroll > 160 && (pt.in || infl > 0.02 || parts.length > 0);
-          // while the page is scrolling fast, skip the canvas so it never competes with the scroll frame
-          const lv = window.__lenis ? Math.abs(window.__lenis.velocity) : 0;
-          const scrolling = window.__lenis ? lv > 2.5 : now - lastScroll < 160;
-          if (scrolling || dt < (busy ? 0.012 : 0.0155) || !W || !ready) { if (scrolling) { last = now; drawn = 0; } return; }
+          // Follow the screen clock. Avoid uneven 30/60 cadence on 90 Hz panels.
+          const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
           last = now;
-          update(Math.min(0.05, dt), now / 1000);
+          if (!W || !ready || !dt) return;
+          update(dt, now / 1000);
           draw(now / 1000);
-          // governor: if frames take far longer than the display's refresh while we draw every frame, the
-          // canvas is the bottleneck (software raster / weak GPU): step the resolution down (min 50%).
-          if (busy && itv < 100) {
-            ema = drawn ? ema * 0.85 + itv * 0.15 : itv;
-            if (++drawn > 30 && false && ema > Math.max(17, minI * 1.7) && q > 0.5) {
-              q = Math.max(0.5, q - 0.125);
-              dpr = baseDpr * q;
-              cv.width = Math.round(W * dpr);
-              cv.height = Math.round(H * dpr);
-              drawn = 0;
-              draw(now / 1000);
-            }
-          }
         }
         // run only while the footer is actually in the viewport; fully stopped otherwise
         const io = new IntersectionObserver(([e]) => {
@@ -896,7 +911,9 @@ export default function Footer() {
         io.observe(stage);
         return () => {
           cancelAnimationFrame(raf);
+          initTok++;
           ac.abort();
+          if (warm != null) cancelIdleCallback(warm);
           delete stage.dataset.cursor;
           ro.disconnect();
           io.disconnect();
@@ -907,32 +924,52 @@ export default function Footer() {
   const mail = links.email.replace(/^mailto:/, '');
   const [copied, setCopied] = useState(false);
   const resetRef = useRef(0);
+  const [manual, setManual] = useState(false);
+  const address = useRef(null);
+  useEffect(() => () => clearTimeout(resetRef.current), []);
   const copyMail = async () => {
-    try { await navigator.clipboard.writeText(mail); } catch { window.location.href = links.email; return; }
-    setCopied(true);
+    const label = address.current;
+    if (!label) return;
+    let success = false;
+    try {
+      await navigator.clipboard.writeText(mail);
+      success = true;
+    } catch {
+      // A phone visiting a LAN preview over HTTP may lack Clipboard API access.
+      if (!label.isConnected) return;
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      try { success = document.execCommand('copy'); } catch { /* keep text selected */ }
+      if (success) selection?.removeAllRanges();
+    }
+    if (!label.isConnected) return;
+    setManual(!success);
+    setCopied(success);
     clearTimeout(resetRef.current);
-    resetRef.current = setTimeout(() => setCopied(false), 1800);
+    resetRef.current = setTimeout(() => { setCopied(false); setManual(false); }, success ? 1800 : 5000);
   };
-
   return (
     <footer
       ref={footRef}
       id="footer"
       className="footer-rise relative z-0 flex w-full flex-col justify-end overflow-hidden min-h-[calc(100lvh+3px)] md:min-h-[calc(100svh+3px)]"
       style={{
-        background: 'linear-gradient(142deg, var(--color-ink) 36%, var(--color-ink-0) 100%)',
+        background: dark ? 'linear-gradient(165deg, #2B2A27, #252421)' : 'linear-gradient(142deg, var(--color-ink) 36%, var(--color-ink-0) 100%)',
         willChange: 'transform',
       }}
     >
       {/* sky: left-aligned, bottom-weighted, right side left open for the bees. Click-through so the garden stays brushable. */}
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-[clamp(20px,4vw,56px)] pt-[clamp(48px,10svh,96px)] pb-[clamp(28px,5vw,64px)] md:flex-row md:items-end md:justify-between">
+      <div className="footer-content pointer-events-none relative z-10 mx-auto flex w-full max-w-[1200px] flex-col gap-12 px-[clamp(20px,4vw,56px)] pt-[clamp(48px,10svh,96px)] pb-[clamp(28px,5vw,64px)] md:flex-row md:items-end md:justify-between">
       <div className="flex flex-col items-start gap-5 max-md:items-center max-md:text-center">
         <span className="inline-flex items-center gap-2 rounded-[40px] py-2 font-body text-[14px] leading-[1.4] font-normal whitespace-pre text-main/60 select-none">
           {/* reference "Pulser": bright glowing dot that fades to a dim dot and back (1.3s steps, spring 3s / bounce .2) */}
-          <span aria-hidden="true" className="relative size-2 flex-none rounded-[10px] bg-[#52525b]">
+          <span aria-hidden="true" className="status-dot relative size-2 flex-none rounded-[10px] bg-[#52525b]">
             <span
               className="absolute inset-0 rounded-[10px] bg-[#fffefc] shadow-[0_0_20px_4px_#fffefc] transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none"
-              style={{ opacity: dotOn ? 1 : 0 }}
+              ref={pulse}
             />
           </span>
           Available for work
@@ -940,15 +977,15 @@ export default function Footer() {
         <h2 className="footer-glitch m-0 max-w-none font-display text-[clamp(22px,calc((100vw-48px)/10.8),36px)] md:max-w-[12em] md:text-[clamp(36px,6vw,84px)] leading-[1.02] font-semibold tracking-[-0.035em] text-main">
           Let&rsquo;s create something<br className="md:hidden" /> that grows with you.
         </h2>
-        <div className="group pointer-events-none relative mt-2 w-fit">
+        <div className="footer-email group pointer-events-none relative mt-2 w-fit">
           <button
             type="button"
             onClick={copyMail}
             aria-label={`Copy email address ${mail}`}
             className="pointer-events-auto relative inline-flex items-center gap-3 rounded-[2px] bg-white/[0.08] py-2.5 pr-3 pl-4 font-body text-[15px] text-main backdrop-blur-md outline-none transition-colors hover:bg-white/[0.14] focus-visible:bg-white/[0.14]"
           >
-            <span className="relative">{mail}</span>
-            <span className="relative flex h-4 w-[66px] shrink-0 items-center justify-end text-[12px] text-main/60" aria-live="polite">
+            <span ref={address} className="footer-address relative">{mail}</span>
+            <span className="copy-indicator relative flex h-4 w-[66px] shrink-0 items-center justify-end text-[12px] text-main/60" aria-live="polite">
               <AnimatePresence initial={false} mode="wait">
                 {copied ? (
                   <motion.span
@@ -962,7 +999,7 @@ export default function Footer() {
                     <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <motion.path d="M3 8.5 6.5 12 13 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.1, ease: EASE }} />
                     </svg>
-                    Copied
+                    <span className="copy-label">Copied</span>
                   </motion.span>
                 ) : (
                   <motion.svg
@@ -983,6 +1020,7 @@ export default function Footer() {
               </AnimatePresence>
             </span>
           </button>
+          <span className="copy-feedback" role="status">{manual ? 'Press and hold the address to copy' : ''}</span>
           <FrameSelection />
         </div>
       </div>
@@ -997,7 +1035,7 @@ export default function Footer() {
               return (
                 <a
                   key={label}
-                  href={href}
+                  href={href.trim()}
                   onClick={section ? (e) => goHome(e, section) : undefined}
                   target={web ? '_blank' : undefined}
                   rel={web ? 'noopener noreferrer' : undefined}
@@ -1027,15 +1065,16 @@ export default function Footer() {
       </div>
 
       {/* sign-off: floats over the grass in two small pills, so the plants own the very bottom edge */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-end justify-between px-[clamp(12px,2.5vw,28px)] font-body text-[13px] text-main/80 max-md:bottom-4">
-        <span className="pointer-events-auto rounded-full bg-ink-0/20 border border-white/20 backdrop-blur-[6px] backdrop-saturate-125 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_14px_rgba(0,0,0,0.18)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] px-3 py-1.5 text-main/85">&copy; 2026 {profile.fullName}</span>
+      <div className="footer-signoff pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-end justify-between px-[clamp(12px,2.5vw,28px)] font-body text-[13px] text-main/80 max-md:bottom-4">
+        <span className="pointer-events-auto inline-flex items-center rounded-full frost-pill border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_14px_rgba(0,0,0,0.18)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] h-8 w-[min(184px,calc(50vw-18px))] justify-center whitespace-nowrap px-2 max-[380px]:text-[11.5px] text-main/85">&copy; 2026 {profile.fullName}</span>
         <button
           type="button"
-          onClick={() => (window.__lenis && !reduce ? window.__lenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }))}
-          className="group pointer-events-auto relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-ink-0/20 border border-white/20 backdrop-blur-[6px] backdrop-saturate-125 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_14px_rgba(0,0,0,0.18)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] px-3 py-1.5 font-medium text-main/70 outline-none transition-[color,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/45 hover:bg-ink-0/50 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_22px_rgba(0,0,0,0.28)] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          onClick={() => scrollLanding('top')}
+          aria-label="Back to top"
+          className="top-pill group pointer-events-auto relative inline-flex items-center gap-1.5 overflow-hidden rounded-full frost-pill border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_14px_rgba(0,0,0,0.18)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)] h-8 w-auto shrink-0 justify-center whitespace-nowrap px-3 max-[380px]:text-[11.5px] font-medium text-main/70 outline-none transition-[color,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/45 hover:bg-ink-0/50 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_22px_rgba(0,0,0,0.28)] focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-[18deg] will-change-transform bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-[transform,opacity] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[320%] group-hover:opacity-100" />
-          <span className="relative z-10 [transform:translateZ(0)] [backface-visibility:hidden]">Back to top</span>
+          <span className="top-label relative z-10 [transform:translateZ(0)] [backface-visibility:hidden]">Back to top</span>
           <span aria-hidden="true" className="relative block size-3 overflow-hidden">
             {[0, 1].map((_, n) => (
               <svg key={n} viewBox="0 0 12 12" className={`absolute inset-0 size-3 will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${n ? 'translate-y-full group-hover:translate-y-0' : 'group-hover:-translate-y-full'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

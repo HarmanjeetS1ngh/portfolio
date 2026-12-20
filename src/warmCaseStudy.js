@@ -1,10 +1,9 @@
-// Warms the case-study hero assets so the banner is already cached when a card is opened.
-// Purely additive: it only issues background fetches and never touches rendering or routing.
-const ASSETS = {
-  'epic-gains': ['/work/epic-gains/hero-banner.webp', '/work/epic-gains/hero-element.webp'],
-  crunchyroll: ['/work/crunchyroll/hero-banner.webp', '/work/crunchyroll/hero-element.webp'],
-  securelancer: ['/work/securelancer/hero_image.webp'],
-};
+import { projects } from './config.js';
+
+// Use the exact images rendered by HeroCover, including the separate mockup.
+const ASSETS = Object.fromEntries(projects.map(p => [
+  p.href.split('/').pop(), [p.image, p.mockup].filter(Boolean),
+]));
 const CHUNKS = {
   'epic-gains': () => import('./case-study/epic-gains/EpicGainsCase.jsx'),
   crunchyroll: () => import('./case-study/crunchyroll/CrunchyrollCase.jsx'),
@@ -17,26 +16,23 @@ function warmImages(slug) {
     const i = new Image();
     i.decoding = 'async';
     i.src = u;
+    i.decode?.().catch(() => {});
   });
 }
 
-function warm(slug, withChunk) {
+export function warm(slug, withChunk) {
   if (!ASSETS[slug]) return;
   if (!done.has(slug)) { done.add(slug); warmImages(slug); }
-  if (withChunk && !done.has('c:' + slug)) { done.add('c:' + slug); CHUNKS[slug]().catch(() => {}); }
+  if (withChunk && !done.has('c:' + slug)) { done.add('c:' + slug); Promise.all([import('./case-study/CaseStudyPage.jsx'), CHUNKS[slug]()]).catch(() => done.delete('c:' + slug)); }
 }
 
 export default function startWarmCaseStudy() {
   const onIntent = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href*="#/work/"]') : null;
-    if (!a) return;
+    if (!a || (e.type === 'pointerover' && e.relatedTarget instanceof Node && a.contains(e.relatedTarget))) return;
     const slug = (a.getAttribute('href').split('#/work/')[1] || '').replace(/\/$/, '');
     warm(slug, true);
   };
   ['pointerover', 'touchstart', 'focusin'].forEach((ev) => document.addEventListener(ev, onIntent, { passive: true, capture: true }));
 
-  // After the page has fully loaded and gone quiet, quietly cache the banners (images only).
-  const idle = () => setTimeout(() => Object.keys(ASSETS).forEach((s) => warm(s, false)), 3000);
-  if (document.readyState === 'complete') idle();
-  else addEventListener('load', idle, { once: true });
 }

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Harman — Gurdaspur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style-1.css"></head><body><div id="abg"><div class="al"></div><div class="al"></div></div>
+<canvas id="c"></canvas><div id="vig"></div><div id="focus"></div><div id="markers"></div><canvas id="nox"></canvas><canvas id="nxfx"></canvas><div id="cur"><img id="curimg" alt=""></div>
+<nav id="lab-tabs" aria-label="Lab">
+  <h1 class="mh">Map</h1>
+  <div id="ah">Audio</div>
+</nav>
+<div class="bar top" style="display:none"><button id="sr" class="on" title="Minimap" aria-label="Minimap"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><!-- PAUSED MODE (disabled)
+<button id="sf" title="Pause map" aria-label="Pause map"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
+--></div>
+<div class="hb t"></div><div class="hb b"></div><div class="ctl" id="lab-controls"><div class="g free"><button id="close-lab" type="button" aria-keyshortcuts="Escape"><b>Esc</b><span>Close Lab</span></button><div><b>Drag</b><span>Move map</span></div><div><b>Scroll</b><span>Zoom</span></div><div><b class="ak"><i>←</i><i>↑</i><i>↓</i><i>→</i></b><span>Browse pins</span></div><div><b>Enter</b><span>Open pin</span></div></div><div class="g lock"><div><b>F</b><span>Full view</span></div><div><b>Esc</b><span>Back</span></div></div></div>
+<script src="js/audio-data.js"></script><script src="js/01-map.js"></script><script src="js/02-photos-background.js"></script>
+<link rel="stylesheet" href="css/style-2.css">
+<aside id="qc" aria-live="polite"><div class="in"></div></aside><div id="qv" role="dialog" aria-label="Full view"></div><div id="sc" role="dialog" aria-label="Showcase"></div><template id="demo-booked"><!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshelf — Interaction Design by Harmanjeet Singh</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..900&family=Hanken+Grotesk:wght@300..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Hanken Grotesk',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:var(--bg-canvas,#111);color:#fff;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow-x:clip}
+:root {
+    --bg-canvas: #111111;
+    --nav-fill: rgba(23, 23, 23, 0.5); 
+    --nav-stroke: #282828;
+    --text-primary: #FFFFFF;
+    --text-secondary: #595959;
+        --text-tertiary: #d4d4d4;
+        --text-quaternary: #050142;
+    --text-dark: #111111;
+    --status-green: #1BFE06;
+    --status-green-glow: #054000;
+    --blue-accent: #3F56EE;
+    --blue-glow: rgba(63, 86, 238, 0.68);
+    --toggle-bg: #242424; 
+    
+    --navbar-fill: rgba(16, 16, 16, 0.93);
+    --navbar-stroke: rgba(255, 255, 255, 0.06);
+
+   
+    --layout-width: calc(100% - 40px);
+    --layout-max-width: 1024px;
+    --layout-top-offset: 0px;
+    
+    --line-color: rgba(255, 255, 255, 0.045);
+    --navbar-half-height: 28px;
+
+    --navbar-total-space: 44px; 
+    --hero-gap: 72px; 
+}
+@media (max-width: 768px) {
+:root {
+        --layout-width: calc(100% - 32px);
+        --layout-top-offset: 0px;
+        --navbar-total-space: 64px; 
+        --hero-gap: 60px; 
+        --navbar-half-height: 28px;
+    }
+}
+:root {
+        --about-card-bg: #161618;
+        --about-card-border: rgba(255, 255, 255, 0.07);
+        --about-muted: rgba(247, 247, 247, 0.6);
+        --grid-line-buffer: 60px;
+        --eject-x: 40px;
+      }
+.books-showcase {
+        width: var(--layout-width);
+        max-width: var(--layout-max-width);
+        margin: 0 auto;
+
+        padding: 40px var(--grid-line-buffer) 0px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+.books-section-header {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 60px;
+      }
+.books-section-header h2 {
+        font-size: clamp(18px, 2vw, 24px);
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: -20px;
+      }
+@media (max-width: 768px) {
+.books-section-header h2 {
+          margin-bottom: 20px;
+        }
+}
+.bookshelf-container {
+        display: flex;
+        align-items: center;
+
+        justify-content: safe center;
+
+        gap: clamp(24px, 4vw, 56px);
+
+        width: 100%;
+
+        padding: 100px 140px 100px 20px;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+
+        scrollbar-width: none;
+      }
+.bookshelf-container::-webkit-scrollbar {
+        display: none;
+      }
+.book-wrapper {
+        position: relative;
+        flex: none;
+        cursor: pointer;
+        width: 17px;
+        overflow: visible;
+        z-index: 1;
+        transition: margin-right 0.45s cubic-bezier(0.21, 0.83, 0.26, 1);
+      }
+.book-wrapper:not(:last-child):hover {
+        margin-right: 90px;
+      }
+.box-3d-group {
+        width: 17px;
+        height: 220px;
+        transform: perspective(2000px) rotateX(-38deg) rotateY(-40deg);
+        transform-origin: 50% 50%;
+        transform-style: preserve-3d;
+        transition: transform 0.45s cubic-bezier(0.21, 0.83, 0.26, 1);
+        position: relative;
+      }
+.book-wrapper:hover .box-3d-group {
+        transform: perspective(2000px) rotateX(-33deg) rotateY(-70deg);
+        transform-origin: 50% 50%;
+      }
+.box-spine {
+        width: 17px;
+        height: 220px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        z-index: 2;
+        background-color: #111;
+      }
+.box-spine-bg {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        filter: brightness(0.75);
+      }
+.box-spine-bg img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+.box-cover {
+        position: absolute;
+        width: 156px;
+        height: 220px;
+        top: 0;
+        left: 17px;
+        right: auto;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        background-color: var(--box-top-color, #222);
+        transform-origin: 0% 50%;
+        transform: rotateY(90deg);
+        z-index: 3;
+      }
+.box-cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+.box-cover-highlight {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.3) 0%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        pointer-events: none;
+      }
+.box-cover-light {
+        position: absolute;
+        width: 380px;
+        height: 200px;
+        top: -50px;
+        left: -160px;
+
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.15) 0%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        filter: blur(12px);
+        transform: rotate(115deg);
+        transform-style: preserve-3d;
+        pointer-events: none;
+        z-index: 5;
+      }
+.box-top-face {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 17px;
+        height: 156px;
+
+        background-color: #f7f7f7;
+        background-image: repeating-linear-gradient(
+          to right,
+          #ffffff 0px,
+          #ffffff 1.5px,
+          #d6d6d6 1.5px,
+          #d6d6d6 3px
+        );
+
+        transform-origin: top;
+        transform: rotateX(-90deg);
+        z-index: 1;
+        box-shadow: inset 0px -4px 12px rgba(0, 0, 0, 0.15);
+      }
+.box-top-line {
+        display: none;
+      }
+.box-info-label {
+        position: absolute;
+        bottom: -72px;
+
+        left: 15px;
+        right: auto;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 8px;
+
+        width: max-content;
+
+        z-index: 1;
+        pointer-events: none;
+
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(5px);
+        transition:
+          opacity 0.15s ease-in,
+          transform 0.15s ease-in,
+          filter 0.15s ease-in;
+      }
+.book-wrapper:hover .box-info-label {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+
+        transition:
+          opacity 0.2s ease-out 0.1s,
+          transform 0.3s cubic-bezier(0.21, 0.83, 0.26, 1) 0.1s,
+          filter 0.2s ease-out 0.1s;
+      }
+.box-info-title {
+        white-space: pre;
+        font-size: clamp(11px, 1.2vw, 13px);
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+.box-info-sub {
+        white-space: pre;
+        font-size: clamp(10px, 1vw, 11px);
+        font-weight: 600;
+        color: var(--about-muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+@media (max-width: 768px) {
+:root {
+          --grid-line-buffer: 24px;
+          --eject-x: 45px;
+        }
+.books-section-header {
+          margin-bottom: -10px;
+        }
+.bookshelf-container {
+          justify-content: flex-start;
+
+          padding: 80px 140px 100px 24px;
+
+          -webkit-mask-image: linear-gradient(
+            to right,
+            black 80%,
+            transparent 100%
+          );
+          mask-image: linear-gradient(to right, black 80%, transparent 100%);
+        }
+.box-spine {
+          width: 18px;
+          height: 220px;
+        }
+.box-cover {
+          width: 155px;
+          left: 18px;
+          right: auto;
+        }
+.box-top-face {
+          width: 18px;
+          height: 155px;
+          left: 0;
+          top: 0;
+        }
+}
+@media (max-width: 480px) {
+:root {
+          --eject-x: 38px;
+        }
+}
+.bookshelf-container,
+      .carousel-viewport,
+      .footer-icon,
+      .footer-initials-img {
+        animation: _force-visible 0s 0.8s forwards;
+      }
+
+</style>
+</head>
+<body>
+<section class="books-showcase" aria-label="Reading List">
+
+      <div class="bookshelf-container">
+        <div class="book-wrapper" style="--box-top-color: #e6c117">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-01.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-02.webp"
+                alt="The Design of Everyday Things"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title">The Design of Everyday Things</span>
+            <span class="box-info-sub">Don Norman</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #c97a22">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-03.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-04.webp"
+                alt="The Alchemist"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title">The Alchemist</span>
+            <span class="box-info-sub">Paulo Coelho</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #1a1a1a">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-05.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-06.webp"
+                alt="Steal Like an Artist"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title">Steal Like an Artist</span>
+            <span class="box-info-sub">Austin Kleon</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #4b8b3b">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-07.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-08.webp"
+                alt="100 Things Every Designer Needs to Know About People"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title"
+              >100 Things Every Designer<br />Needs to Know About People</span
+            >
+            <span class="box-info-sub">Susan Weinschenk</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #142230">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-09.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-10.webp"
+                alt="The Silent Patient"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title">The Silent Patient</span>
+            <span class="box-info-sub">Alex Michaelides</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #3c2854">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-11.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-12.webp"
+                alt="Harry Potter and the Prisoner of Azkaban"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title"
+              >Harry Potter & The<br />Prisoner of Azkaban</span
+            >
+            <span class="box-info-sub">J.K. Rowling</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #c42b1c">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-13.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-14.webp"
+                alt="The Monk Who Sold His Ferrari"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title"
+              >The Monk Who Sold<br />His Ferrari</span
+            >
+            <span class="box-info-sub">Robin Sharma</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #164573">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-15.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-16.webp"
+                alt="The Power of Your Subconscious Mind"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title"
+              >The Power of Your<br />Subconscious Mind</span
+            >
+            <span class="box-info-sub">Joseph Murphy</span>
+          </div>
+        </div>
+
+        <div class="book-wrapper" style="--box-top-color: #cfb53b">
+          <div class="box-3d-group">
+            <div class="box-spine">
+              <div class="box-spine-bg">
+                <img
+                  src="assets/images/books/book-17.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="box-cover">
+              <img
+                src="assets/images/books/book-18.webp"
+                alt="The Shining"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="box-cover-highlight"></div>
+              <div class="box-cover-light"></div>
+            </div>
+            <div class="box-top-face">
+              <div class="box-top-line"></div>
+            </div>
+          </div>
+          <div class="box-info-label">
+            <span class="box-info-title">The Shining</span>
+            <span class="box-info-sub">Stephen King</span>
+          </div>
+        </div>
+      </div>
+    </section>
+<script>
+// Trimmed click, embedded so it also works when index.html is opened from disk.
+const ctx = new AudioContext();
+let buffer;
+ctx.decodeAudioData(Uint8Array.from(atob(parent.AUDIO_DATA["book-click"]), (c) => c.charCodeAt(0)).buffer).then((b) => (buffer = b));
+["pointerdown", "keydown"].forEach((e) => addEventListener(e, () => ctx.resume()));
+document.querySelectorAll(".book-wrapper").forEach((book) => {
+  book.addEventListener("pointerenter", () => {
+    // Inside the site, use its audio engine (already unlocked); standalone, use our own
+    let out = ctx;
+    try { out = parent.__ac() || ctx; } catch (e) {}
+    if (!buffer || out.state !== "running") return;
+    const source = out.createBufferSource();
+    source.buffer = buffer;
+    source.connect(out.destination);
+    source.start();
+  });
+});
+
+</script>
+</body>
+</html>
+</template>
+<script src="js/07-audio.js"></script>
+<link rel="stylesheet" href="css/nutrabay.css">
+<link rel="stylesheet" href="css/cipher.css">
+<script src="js/cipher.js"></script>
+<script src="js/nutrabay.js"></script>
+<script src="js/03-cards-viewer.js"></script>
+<script src="js/04-cheat-sound.js"></script>
+<script src="js/05-snow.js"></script><script src="js/nox-data.js"></script><script src="js/06-nox.js"></script>
+<script src="js/08-legend.js"></script>
+<style>
+@media(max-width:760px){#legend{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<link rel="stylesheet" href="css/message.css">
+<aside id="map-message" role="status" hidden>
+  <div class="sender-photo"><img src="assets/images/harman-msg.webp" width="240" height="240" alt="" decoding="async"></div>
+  <div class="sender-copy">
+    <small>New message</small>
+    <div class="sender-name">Harman</div>
+    <p>Explore my side projects through the pins on the map.</p>
+  </div>
+  <button type="button" aria-label="Dismiss message"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14" stroke="currentColor" stroke-width="2"/></svg></button>
+</aside>
+<script src="js/portfolio.js"></script>
+</body></html>

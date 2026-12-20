@@ -5,6 +5,9 @@ import startSmoothScroll from './useSmoothScroll.js';
 import startWarmCaseStudy from './warmCaseStudy.js';
 import './index.css';
 
+import { reserveLift } from './components/sheet/idle.js';
+
+if (!location.hash || location.hash === '#/' || location.hash === '#') reserveLift();
 startSmoothScroll();
 startWarmCaseStudy();
 

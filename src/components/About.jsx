@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../landingTheme.js';
+import blueArt from '../hobbyBlueprint.json';
+import { printGloss } from './sheet/printGloss.js';
+import { scrollReveal } from './sheet/curl.js';
+import InterestCurl from './InterestCurl.jsx';
+import FluidHover from './FluidHover.jsx';
+import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, useReducedMotion } from 'framer-motion';
 import { APPEAR_EASE } from './Appear.jsx';
 import { about, profile } from '../config.js';
 
@@ -22,10 +28,7 @@ const HOVER_SHADOW = '0 24px 36px -14px rgba(0,0,0,0.34), 0 8px 16px -4px rgba(0
 function useReveal(delay = 0) {
   const reduce = useReducedMotion();
   return {
-    initial: reduce ? false : { opacity: 0.001, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.2 },
-    transition: { duration: 0.6, ease: APPEAR_EASE, delay },
+    ...scrollReveal(delay, APPEAR_EASE, reduce),
   };
 }
 
@@ -40,9 +43,10 @@ function PhotoLayer() {
   return (
     <motion.div {...useReveal(0)} className="mx-auto w-full max-w-[280px] md:col-span-2 md:mx-0 md:max-w-none md:self-start">
       <div
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] border-2 border-white bg-placeholder"
+        className="portrait-frame relative aspect-[4/5] w-full rounded-[3px] bg-placeholder"
         style={{ boxShadow: PHOTO_SHADOW }}
       >
+          <span aria-hidden="true" className="bp-grain" />
         {about.photo && !failed ? (
           <img loading="lazy" decoding="async" src={about.photo} alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
         ) : (
@@ -66,7 +70,7 @@ function Fact({ label, children }) {
 function ToolItem({ tool }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className="flex items-center" data-cursor="default" title={tool.name} aria-label={tool.name}>
+    <span className="landing-tool flex items-center" data-cursor="default" title={tool.name} aria-label={tool.name}>
       {failed ? (
         <span data-cursor="default" className="font-display text-base font-bold">{tool.name[0]}</span>
       ) : (
@@ -77,7 +81,7 @@ function ToolItem({ tool }) {
 }
 
 function IntroClassic() {
-  const phrase = 'interfaces that feel effortless';
+  const phrase = 'working prototypes';
   const i = about.bio.indexOf(phrase);
   const { before, highlight, after } = about.philosophy;
   const [role, place] = about.pills;
@@ -140,7 +144,7 @@ function Chip({ children }) {
 }
 
 function IntroCards() {
-  const phrase = 'interfaces that feel effortless';
+  const phrase = 'working prototypes';
   const i = about.bio.indexOf(phrase);
   const { before, highlight, after } = about.philosophy;
   const [role, place] = about.pills;
@@ -211,7 +215,7 @@ function Cell({ n, label, className = '', children }) {
 }
 
 function IntroSpec() {
-  const phrase = 'interfaces that feel effortless';
+  const phrase = 'working prototypes';
   const i = about.bio.indexOf(phrase);
   const { before, highlight, after } = about.philosophy;
   const [role, place] = about.pills;
@@ -260,12 +264,13 @@ function IntroSpec() {
 
 /* Variant D: design-tool inspector. Photo + bio are "selected layers" (blue frame, corner handles, type tag),
    the facts are a Properties panel with mono keys. Same blue as the text highlight. */
-const SEL = { image: '#0055B3', text: '#6D28D9', list: '#0E7A5F' };
-function Selection({ tag, color, className = '' }) {
+const SEL = { list: 'var(--hero-frame,#0055B3)' };
+function Selection({ tag, className = '' }) {
+  const color = 'var(--hero-frame,#0055B3)';
   const dot = 'absolute size-2 border bg-white';
   return (
     <span aria-hidden="true" className={`pointer-events-none absolute border ${className}`} style={{ borderColor: color }}>
-      <span className="absolute -top-[22px] -left-px rounded-[3px] px-1.5 py-[2px] font-body text-[11px] leading-none font-medium whitespace-nowrap text-white" style={{ background: color }}>{tag}</span>
+      <span className="layer-tag absolute -top-[22px] -left-px rounded-[3px] px-1.5 py-[2px] font-body text-[11px] leading-none font-medium whitespace-nowrap text-white" style={{ background: color }}>{tag}</span>
       {['-top-1 -left-1', '-top-1 -right-1', '-bottom-1 -left-1', '-bottom-1 -right-1'].map((c) => (
         <span key={c} className={`${dot} ${c}`} style={{ borderColor: color }} />
       ))}
@@ -278,14 +283,17 @@ function PhotoLayerSelected() {
   return (
     <motion.div {...useReveal(0)} className="mx-auto w-full max-w-[280px] pt-9 md:col-span-2 md:mx-0 md:max-w-none md:self-start md:pt-6">
       <div className="relative">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] border-2 border-white bg-placeholder" style={{ boxShadow: PHOTO_SHADOW }}>
+        <div className="portrait-frame relative aspect-[4/5] w-full rounded-[3px] bg-placeholder" style={{ boxShadow: PHOTO_SHADOW }}>
+          <span aria-hidden="true" className="bp-grain" />
           {about.photo && !failed ? (
-            <img loading="lazy" decoding="async" src={about.photo} alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
+            <FluidHover index={3} portrait>
+              <img loading="lazy" decoding="async" src={about.photo} alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
+            </FluidHover>
           ) : (
             <span className="flex size-full items-center justify-center font-groovy text-7xl text-ink-0">{profile.initials}</span>
           )}
         </div>
-        <Selection color={SEL.image} tag="Image · Profile" className="-inset-[6px] rounded-[2px]" />
+        <Selection tag="Image · Profile" className="-inset-[6px] rounded-[2px]" />
       </div>
     </motion.div>
   );
@@ -293,7 +301,7 @@ function PhotoLayerSelected() {
 
 function Prop({ k, children }) {
   return (
-    <div data-cursor="text" className="grid grid-cols-[84px_1fr] items-start gap-x-4 border-b border-ink-3/40 py-3.5 last:border-b-0 md:grid-cols-[104px_1fr]">
+    <div data-cursor="text" className="about-prop grid grid-cols-[84px_1fr] items-start gap-x-4 border-b border-ink-3/40 py-3.5 last:border-b-0 md:grid-cols-[104px_1fr]">
       <dt className="pt-px font-body text-[13px] leading-[22px] text-ink-2">{k}</dt>
       <dd className="m-0 font-body text-[16px] leading-[22px] font-medium text-ink-0">{children}</dd>
     </div>
@@ -301,7 +309,7 @@ function Prop({ k, children }) {
 }
 
 function Intro() {
-  const phrase = 'interfaces that feel effortless';
+  const phrase = 'working prototypes';
   const i = about.bio.indexOf(phrase);
   const { before, highlight, after } = about.philosophy;
   const [role, place] = about.pills;
@@ -317,11 +325,11 @@ function Intro() {
             </>
           )}
         </p>
-        <Selection color={SEL.text} tag="Text · Bio" className="inset-0 rounded-[2px]" />
+        <Selection tag="Text · Bio" className="inset-0 rounded-[2px]" />
       </div>
 
       <div data-cursor="text" className="relative px-3 py-2.5">
-        <Selection color={SEL.list} tag="List · Details" className="inset-0 rounded-[2px]" />
+        <Selection tag="List · Details" className="inset-0 rounded-[2px]" />
         <div data-cursor="text" className="flex items-center gap-2 border-b border-ink-3/40 pb-2.5 font-body text-[13px] font-medium text-ink-2">
           <span className="size-1.5 rounded-[1px]" style={{ background: SEL.list }} />
           At a glance
@@ -400,58 +408,56 @@ const deckVariants = {
 };
 
 const SWIPE_MS = 3200;
-// dir: 1 = next (slides in from the right), -1 = previous (from the left)
+// Animate transform directly so the browser can run both halves of a swipe
+// on its compositor. The overlap covers fractional pixels on rotated edges.
+const slideTiming = { duration: .75, ease: [.65, 0, .35, 1] };
 const swipe = {
-  enter: (dir) => ({ x: dir > 0 ? '100%' : '-100%' }),
-  center: { x: '0%', transition: { duration: 0.75, ease: [0.65, 0, 0.35, 1] } },
-  exit: (dir) => ({ x: dir > 0 ? '-100%' : '100%', transition: { duration: 0.75, ease: [0.65, 0, 0.35, 1] } }),
+  enter: d => ({ transform: 'translate3d(' + (d > 0 ? '100%' : '-100%') + ',0,0)' }),
+  center: { transform: 'translate3d(0%,0,0)', transition: slideTiming },
+  exit: d => ({ transform: 'translate3d(' + (d > 0 ? '-100%' : '100%') + ',0,0)', transition: slideTiming }),
 };
+function imageFor(src, blue) {
+  return blue && blueArt[src] || src;
+}
+function preloadSlide(src) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.fetchPriority = 'low';
+  img.src = src;
+  return img;
+}
 // softer than the old bounce: the card eases up, overlaps its neighbours and eases back
 // min distance (px) from a pill's end to its pointer, so the pointer never sits on the rounded corner
 const TAIL_MIN = 26;
 const LIFT_SPRING = { type: 'spring', stiffness: 210, damping: 24, mass: 0.9 };
 
-/** One poster / photo, with its own image fallback and optional hover video. */
-function Slide({ slide, hobby, label, play }) {
-  const videoRef = useRef(null);
-  const [imgOk, setImgOk] = useState(true);
-  const [videoOk, setVideoOk] = useState(true);
-  const [playing, setPlaying] = useState(false);
-  const [armed, setArmed] = useState(false); // the <video> only mounts (and downloads) after the first hover
+/** One poster / photo, with its own image fallback. */
+function Slide({ slide, hobby, label }) {
+  const blue = useTheme() === 'blueprint';
+  const [failed, setFailed] = useState({});
+  const url = imageFor(slide.image, blue);
+  // Keep the last decoded picture during theme changes. CSS provides the
+  // original duotone fallback until the lossless replacement is ready.
+  const [loaded, setLoaded] = useState(url);
   useEffect(() => {
-    if (play) setArmed(true);
-  }, [play]);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (play) {
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-      v.currentTime = 0;
-      setPlaying(false);
-    }
-  }, [play, armed]);
-
+    if (url === loaded || failed[url]) return;
+    let live = true;
+    const next = preloadSlide(url);
+    next.decode().then(() => {
+      if (live) setLoaded(url);
+    }, () => {
+      if (live) setFailed(errors => ({ ...errors, [url]: true }));
+    });
+    return () => { live = false; };
+  }, [url, loaded, failed]);
+  const src = failed[loaded] ? slide.image : loaded;
+  const imgOk = !failed[src];
   return (
     <>
       {imgOk && (
-        <img loading="lazy" decoding="async" src={slide.image} alt="" draggable={false} onError={() => setImgOk(false)} className="absolute inset-0 size-full select-none object-cover" />
-      )}
-      {slide.video && videoOk && armed && (
-        <video
-          ref={videoRef}
-          src={slide.video}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onError={() => setVideoOk(false)}
-          onPlaying={() => setPlaying(true)}
-          className="absolute inset-0 size-full object-cover transition-opacity duration-100"
-          style={{ opacity: playing ? 1 : 0 }}
-        />
+        <img loading="eager" decoding="async" src={src} alt={hobby.key === "reading" ? "Inspired by Marty Cagan" : ""}
+          draggable={false} onError={() => setFailed(errors => ({...errors, [src]: true}))}
+          className={'absolute inset-0 size-full select-none object-cover' + (src === slide.image ? ' hobby-source' : '')} />
       )}
       {!imgOk && (
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-4xl font-extrabold tracking-[-0.04em] text-white/70 select-none">
@@ -613,7 +619,7 @@ function PillIcon({ name }) {
   );
 }
 
-function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overlay, grid = false, deck = false, deckTop = true }) {
+const Hobby = memo(function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overlay, grid = false, deck = false, deckTop = true }) {
   const reduce = useReducedMotion();
   const [hover, setHover] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -635,23 +641,42 @@ function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overl
   // rounded corner. Clamp it so it always stays on the pill's flat bottom edge, whatever the text length.
   const tailPos = `min(${half}, calc(100% - ${TAIL_MIN}px))`;
   // a hobby is either a single image or a list of slides (Movies: top 7, auto-swiping)
-  const slides = hobby.slides ?? [{ image: hobby.image, video: hobby.video, pill: hobby.pill, icon: hobby.icon }];
+  const slides = hobby.slides ?? [{ image: hobby.image, pill: hobby.pill, icon: hobby.icon }];
   const multi = slides.length > 1;
   const current = slides[idx];
-  const interactive = slides.some((s) => s.video || s.pill);
+  const interactive = slides.some((s) => s.pill);
 
   const go = (d) => {
     setDir(d);
     setIdx((i) => (i + d + slides.length) % slides.length);
   };
 
-  // auto swipe: only once the strip has landed, paused while hovered / focused.
-  // idx is a dependency so the timer restarts after a manual swipe.
+  const mode = useTheme();
+  const blue = mode === 'blueprint';
+  const started = useRef(false);
+  // Prepare only the next slide. Keep the current one until decoding finishes,
+  // and cancel stale timers on hover, theme changes, swipes and deck rotation.
   useEffect(() => {
     if (!multi || !inView || !onScreen || hover || reduce || (deck && !deckTop)) return;
-    const t = setInterval(() => go(1), SWIPE_MS);
-    return () => clearInterval(t);
-  }, [multi, inView, onScreen, hover, reduce, slides.length, idx, deck, deckTop]);
+    const next = slides[(idx + 1) % slides.length].image;
+    const url = imageFor(next, blue);
+    const img = preloadSlide(url);
+    let live = true;
+    const ready = img.decode().catch(async () => {
+      if (live && next !== url) {
+        img.src = next;
+        await img.decode().catch(() => {});
+      }
+    });
+    const offset = !started.current && !deck && blue ? index * 1100 : 0;
+    const timer = setTimeout(async () => {
+      await ready;
+      if (!live) return;
+      started.current = true;
+      go(1);
+    }, SWIPE_MS + offset);
+    return () => { live = false; clearTimeout(timer); };
+  }, [multi, inView, onScreen, hover, reduce, slides, idx, deck, deckTop, blue, index]);
 
   const lift = (on) => {
     setHover(on);
@@ -662,7 +687,7 @@ function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overl
     if (grid && active !== index) setHover(false);
   }, [grid, active, index]);
 
-  // deck: a card that was sent to the back drops its pill / video
+  // deck: a card that was sent to the back drops its pill
   useEffect(() => {
     if (deck && !deckTop) {
       setHover(false);
@@ -677,7 +702,7 @@ function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overl
     if (index === active) shiftX = self;
     else if (index === active + 1) shiftX = next;
   }
-  // touch: horizontal swipe changes the slide, a plain tap toggles the hover state (pill / video)
+  // touch: horizontal swipe changes the slide, a plain tap toggles the hover state (pill)
   const onTouchDown = (e) => {
     if (e.pointerType === 'touch') touch.current = { x: e.clientX, y: e.clientY };
   };
@@ -728,60 +753,71 @@ function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overl
           })}
     >
       <div
-        tabIndex={interactive ? 0 : undefined}
+        data-cursor="default"
+        tabIndex={interactive && (!deck || deckTop) ? 0 : undefined}
         onPointerEnter={(e) => e.pointerType !== 'touch' && lift(true)}
         onPointerLeave={(e) => e.pointerType !== 'touch' && lift(false)}
         onPointerDown={onTouchDown}
         onPointerUp={onTouchUp}
         onPointerCancel={() => (touch.current = null)}
-        onFocus={() => lift(true)}
+        onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) lift(true); }}
         onBlur={() => lift(false)}
         style={{
           touchAction: multi ? 'pan-y' : 'auto',
           containerType: grid ? 'inline-size' : undefined,
+        }}
+        className="relative size-full outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      >
+        {/* Keep the hit area stationary when the artwork lifts and neighbours shift. */}
+        <div className="hobby-lift pointer-events-none relative size-full" style={{
           '--sx': `${reduce || grid ? 0 : shiftX}px`,
           '--ly': hover ? '-14px' : '0px',
           '--ls': hover ? 1.06 : 1,
           '--lr': hover ? `${-slot.r * 0.6}deg` : '0deg',
-        }}
-        className="hobby-lift relative size-full outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-      >
-        <span aria-hidden="true" className="hobby-shadow absolute inset-0 rounded-[18px]" style={{ boxShadow: CARD_SHADOW, opacity: hover ? 0 : 1 }} />
-        <span aria-hidden="true" className="hobby-shadow absolute inset-0 rounded-[18px]" style={{ boxShadow: HOVER_SHADOW, opacity: hover ? 1 : 0 }} />
-        <div
-          className="absolute inset-0 overflow-hidden rounded-[18px] border-2 border-white"
-          style={{ background: `linear-gradient(135deg, ${hobby.tint[0]}, ${hobby.tint[1]})` }}
-        >
-          <div className="hobby-lift absolute inset-0 overflow-hidden" style={{ '--sx': '0px', '--ly': '0px', '--lr': '0deg', '--ls': hover && !reduce ? 1.05 : 1 }}>
-            {multi ? (
-              <AnimatePresence initial={false} custom={dir}>
-                <motion.div key={idx} custom={dir} variants={swipe} initial="enter" animate="center" exit="exit" className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${hobby.tint[0]}, ${hobby.tint[1]})` }}>
-                  <Slide slide={current} hobby={hobby} label={`#${idx + 1}`} play={hover} />
-                </motion.div>
-              </AnimatePresence>
-            ) : (
-              <Slide slide={current} hobby={hobby} play={hover} />
-            )}
-          </div>
-
-          {/* swipe progress dots */}
-          {multi && (
-            <div aria-hidden="true" className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-1">
-              {slides.map((_, i) => (
-                <span key={i} className={`h-1.5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-all duration-300 ${i === idx ? 'w-4 opacity-100' : 'w-1.5 opacity-60'}`} />
-              ))}
-            </div>
-          )}
-
-          {/* frosted label tab, like the Work cards */}
-          {/* it overhangs the card edge by 2px (the card's overflow clip trims it flush), so no hairline
-              of the border/background can show between the tab and the card edge when cards tilt */}
-          <span
-            className="absolute -bottom-[2px] -left-[2px] z-10 rounded-tr-[12px] bg-white/85 px-3.5 py-2 font-display text-[15px] font-semibold tracking-[-0.01em] text-ink-0"
-            style={{ paddingLeft: 'calc(0.875rem + 2px)', paddingBottom: 'calc(0.5rem + 2px)' }}
+        }}>
+        <InterestCurl enabled={!reduce && fan}>
+          <span aria-hidden="true" className="hobby-shadow absolute inset-0 rounded-[4px]" style={{ boxShadow: CARD_SHADOW, opacity: hover ? 0 : 1 }} />
+          <span aria-hidden="true" className="hobby-shadow absolute inset-0 rounded-[4px]" style={{ boxShadow: HOVER_SHADOW, opacity: hover ? 1 : 0 }} />
+          <div
+            className="interest-media absolute inset-0 overflow-hidden rounded-[4px] border-2 border-white"
+            style={{ background: `linear-gradient(135deg, ${hobby.tint[0]}, ${hobby.tint[1]})` }}
           >
-            {hobby.name}
-          </span>
+          <span aria-hidden="true" className="bp-grain" />
+            <div className="hobby-lift absolute inset-0 overflow-hidden" style={{ '--sx': '0px', '--ly': '0px', '--lr': '0deg', '--ls': hover && !reduce ? 1.05 : 1 }}>
+              {multi ? (
+                <AnimatePresence initial={false} custom={dir}>
+                  <motion.div key={idx} custom={dir} variants={swipe} initial="enter" animate="center" exit="exit" className="hobby-slide absolute inset-0" style={{ background: `linear-gradient(135deg, ${hobby.tint[0]}, ${hobby.tint[1]})` }}>
+                    <Slide slide={current} hobby={hobby} label={`#${idx + 1}`} />
+                  </motion.div>
+                </AnimatePresence>
+              ) : (
+                <Slide slide={current} hobby={hobby} />
+              )}
+            </div>
+
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={printGloss} />
+
+            {/* swipe progress dots */}
+            {multi && (
+              <div aria-hidden="true" className="absolute top-3 left-1/2 z-10 flex -translate-x-1/2 gap-1">
+                {slides.map((_, i) => (
+                  <span key={i} className="hobby-dot h-1.5 w-1.5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)]"
+                    style={{ transform: 'translateX(' + (i < idx ? -5 : i > idx ? 5 : 0) + 'px)', opacity: i === idx ? 1 : .6 }} data-selected={i === idx || undefined} />
+                ))}
+              </div>
+            )}
+
+            {/* frosted label tab, like the Work cards */}
+            {/* it overhangs the card edge by 2px (the card's overflow clip trims it flush), so no hairline
+                of the border/background can show between the tab and the card edge when cards tilt */}
+            <span
+              className="interest-tab absolute -bottom-[2px] -left-[2px] z-10 rounded-tr-[12px] bg-white/85 px-3.5 py-2 font-display text-[15px] font-semibold tracking-[-0.01em] text-ink-0"
+              style={{ paddingLeft: 'calc(0.875rem + 2px)', paddingBottom: 'calc(0.5rem + 2px)' }}
+            >
+              {hobby.name}
+            </span>
+          </div>
+        </InterestCurl>
         </div>
 
         {/* Fan layout: the pill lives in a layer above ALL cards (see HobbyStrip), so a neighbouring card can
@@ -799,101 +835,77 @@ function Hobby({ hobby, index, inView, onScreen = true, active, setActive, overl
       </div>
     </Wrap>
   );
-}
+});
 
 /* ───────── phones: the hobbies as a swipeable deck ───────── */
-/*
- * Same mechanics as the "Swipeable Card Stack" reference. The top card is dragged with framer's own
- * drag (elastic 0.6) and tilts in 3D (perspective on the deck). A flick or a long drag tosses it a
- * short way, it then slides BEHIND the stack while the others spring forward, and the order rotates.
- * Difference from the reference: the drag is horizontal only, so the page still scrolls
- * vertically over the deck. The stack peeks out above, as in the reference; `offset` sets how far.
- */
+// Horizontal swipes tilt the top card, then return it behind the stack.
+// Vertical gestures stay available for scrolling the page.
 const DECK = { offset: 24, scaleStep: 0.05, perspective: 600, threshold: 100, velocity: 500, elastic: 0.6, maxRot: 15 };
-const TOSS = { type: 'spring', stiffness: 500, damping: 30 };
-const RETURN = { type: 'spring', stiffness: 150, damping: 20 };
-const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+const RETURN = { type: 'spring', stiffness: 300, damping: 34 };
 
 function DeckCard({ children, stackIndex, total, onSwipeComplete }) {
   const top = stackIndex === 0;
+  const reduce = useReducedMotion();
+  const card = useRef(null);
   const x = useMotionValue(0);
-  const rotateY = useMotionValue(0);
-  const rotateZ = useMotionValue(0);
-  const [phase, setPhase] = useState('idle'); // idle | exiting | returning
+  const rotateY = useTransform(x, [-200, 200], [-DECK.maxRot, DECK.maxRot]);
+  const rotateZ = useTransform(rotateY, v => v * 0.5);
   const busy = useRef(false);
-  const timers = useRef([]);
+  const origin = useRef(0);
 
-  useEffect(() => {
-    const off = x.on('change', (v) => {
-      rotateY.set(clamp((v / 200) * DECK.maxRot, DECK.maxRot));
-      rotateZ.set(clamp((v / 200) * DECK.maxRot * 0.5, DECK.maxRot * 0.5));
+  useEffect(() => () => x.stop(), [x]);
+
+  // Pan reports the gesture without starting a second momentum or snap animation.
+  const start = () => {
+    if (busy.current) return;
+    x.stop();
+    origin.current = x.get();
+  };
+  const move = (_, { offset }) => {
+    if (!busy.current) x.set(origin.current + offset.x * DECK.elastic);
+  };
+  const finish = (event, { offset, velocity }) => {
+    if (busy.current) return;
+    const horizontal = Math.abs(offset.x) > Math.abs(offset.y);
+    const swipe = Math.abs(offset.x) > DECK.threshold ||
+      (Math.abs(offset.x) >= 10 && Math.abs(velocity.x) > DECK.velocity);
+    if (event.type === 'pointercancel' || !horizontal || !swipe) {
+      animate(x, 0, reduce ? { duration: 0 } : RETURN);
+      return;
+    }
+    busy.current = true;
+    const distance = Math.max(Math.abs(x.get()), card.current.offsetWidth * 1.2);
+    // Change stacking order only once the departing card clears its neighbour.
+    animate(x, Math.sign(offset.x) * distance, {
+      duration: reduce ? 0 : 0.22, ease: [0.25, 0.65, 0.35, 1],
+      onComplete: () => {
+        busy.current = false;
+        onSwipeComplete();
+        animate(x, 0, reduce ? { duration: 0 } : RETURN);
+      },
     });
-    return () => {
-      off();
-      timers.current.forEach(clearTimeout);
-    };
-  }, [x, rotateY, rotateZ]);
-
-  const settle = (spring) => {
-    animate(x, 0, spring);
-    animate(rotateY, 0, spring);
-    animate(rotateZ, 0, spring);
   };
-
-  const onDragEnd = (_, { offset, velocity }) => {
-    if (!top || busy.current) return;
-    if (Math.abs(offset.x) > DECK.threshold || Math.abs(velocity.x) > DECK.velocity) {
-      busy.current = true;
-      setPhase('exiting');
-      const dir = Math.sign(offset.x) || Math.sign(velocity.x) || 1;
-      animate(x, dir * 120, { ...TOSS, velocity: velocity.x * 0.5 });
-      timers.current = [
-        setTimeout(() => {
-          setPhase('returning');
-          settle(RETURN);
-        }, 100),
-        setTimeout(() => {
-          setPhase('idle');
-          busy.current = false;
-          onSwipeComplete(); // the slide-back spring keeps running on its own, so nothing snaps
-        }, 400),
-      ];
-    } else {
-      settle(TOSS);
-    }
-  };
-
-  const last = total - 1;
-  let scale = 1 - stackIndex * DECK.scaleStep;
-  let ty = -stackIndex * DECK.offset;
-  if (top) {
-    if (phase === 'returning') {
-      scale = 1 - last * DECK.scaleStep;
-      ty = -last * DECK.offset;
-    } else {
-      scale = 1;
-      ty = 0;
-    }
-  }
 
   return (
     <motion.div
-      className="absolute inset-0"
-      style={{ x, rotateY, rotateZ, zIndex: top && phase !== 'idle' ? 0 : total - stackIndex, cursor: top && phase === 'idle' ? 'grab' : 'default', userSelect: 'none', WebkitUserSelect: 'none' }}
-      animate={{ scale, translateY: ty }}
-      transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-      drag={top && phase === 'idle' ? 'x' : false}
-      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      dragElastic={DECK.elastic}
-      onDragEnd={onDragEnd}
-      whileDrag={{ scale: 1.02 }}
+      ref={card}
+      className="deck-card absolute inset-0"
+      initial={false}
+      style={{ x, rotateY, rotateZ, zIndex: total - stackIndex,
+        cursor: top ? 'grab' : 'default', pointerEvents: top ? 'auto' : 'none',
+        touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none' }}
+      animate={{ scale: 1 - stackIndex * DECK.scaleStep, y: -stackIndex * DECK.offset }}
+      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 200, damping: 26 }}
+      onPanStart={top ? start : undefined}
+      onPan={top ? move : undefined}
+      onPanEnd={top ? finish : undefined}
     >
       {children}
     </motion.div>
   );
 }
 
-function HobbyDeck({ inView, active, setActive }) {
+function HobbyDeck({ inView, onScreen, active, setActive }) {
   const total = about.hobbies.length;
   const [order, setOrder] = useState(() => about.hobbies.map((_, i) => i)); // order[0] = card on top
   const rotate = () => setOrder((o) => [...o.slice(1), o[0]]);
@@ -901,14 +913,14 @@ function HobbyDeck({ inView, active, setActive }) {
   return (
     <div className="flex w-full flex-col items-center pb-2 md:col-span-6" style={{ paddingTop: 72 /* the stack peeks ~60px above the front card (tallest point); the tap pill sits inside that */ }}>
       <div
-        className="relative w-[min(100%,270px)]"
+        className="relative w-[min(calc(100%_-_48px),270px)]"
         style={{ aspectRatio: '220 / 290', perspective: DECK.perspective, marginBottom: 24 }}
       >
         {about.hobbies.map((h, i) => {
           const pos = order.indexOf(i);
           return (
             <DeckCard key={h.key} stackIndex={pos} total={total} onSwipeComplete={rotate}>
-              <Hobby hobby={h} index={i} inView={inView} active={active} setActive={setActive} grid deck deckTop={pos === 0} />
+              <Hobby hobby={h} index={i} inView={inView} onScreen={onScreen} active={active === i ? active : null} setActive={setActive} grid deck deckTop={pos === 0} />
             </DeckCard>
           );
         })}
@@ -921,6 +933,7 @@ function HobbyStrip() {
   const wrapRef = useRef(null);
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const inView = useInView(wrapRef, { once: true, amount: mobile ? 0.1 : 0.2, margin: '0px 0px 12% 0px' });
+  const near = useInView(wrapRef, { margin: '500px 0px' });
   const onScreen = useInView(wrapRef, { margin: '120px 0px 120px 0px' }); // live visibility: the Movies auto-swipe sleeps off-screen
   const [w, setW] = useState(STAGE_W);
   const [active, setActive] = useState(null);
@@ -936,67 +949,53 @@ function HobbyStrip() {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    const ro = new ResizeObserver(([e]) => setW(Math.min(STAGE_W, e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [mobile]);
 
-  // decode every hobby picture up front (idle time), so neither the reveal nor the Movies auto-swipe
-  // has to decode a big image on the frame it first appears
+  // Decode first faces during idle time before the entrance.
+  const blue = useTheme() === 'blueprint';
   useEffect(() => {
-    const urls = about.hobbies.flatMap((h) => (h.slides ?? [h]).map((x) => x.image)).filter(Boolean);
-    const run = () =>
-      urls.forEach((u) => {
-        const im = new Image();
-        im.src = u;
-        im.decode?.().catch(() => {});
-      });
-    // only warm the pictures once the About section is close to the viewport, so they never
-    // compete with the first screen on slow connections
-    const el = wrapRef.current;
-    if (!el || !('IntersectionObserver' in window)) {
-      const id = setTimeout(run, 4000);
-      return () => clearTimeout(id);
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 });
-        else setTimeout(run, 100);
-      },
-      { rootMargin: '900px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // once the reveal is over, release the GPU layers (CSS: [data-done])
-  useEffect(() => {
-    if (!inView) return;
-    const t = setTimeout(() => wrapRef.current?.setAttribute('data-done', ''), 2400);
-    return () => clearTimeout(t);
-  }, [inView]);
-
+    let stopped = false;
+    const prepare = async () => {
+      const images = wrapRef.current?.querySelectorAll('.interest-media img') ?? [];
+      for (const img of images) {
+        if (stopped) return;
+        try { await img.decode(); } catch { /* fallback handled by Slide */ }
+      }
+    };
+    const job = window.requestIdleCallback ? requestIdleCallback(prepare, {timeout: 1200}) : setTimeout(prepare, 400);
+    return () => {
+      stopped = true;
+      if (window.cancelIdleCallback) cancelIdleCallback(job);
+      else clearTimeout(job);
+    };
+  }, [blue, mobile]);
   // fit the 1000px stage to the column; on phones keep it readable and crop the outer cards instead
   const scale = Math.max(0.55, Math.min(1, w / STAGE_W));
 
   // phones: full-bleed (cancels the grid's px-6) and clipped sideways, so a tossed card can never widen the page
   if (mobile) {
     return (
-      <div ref={wrapRef} className="-mx-6 mt-4 overflow-x-clip md:col-span-6" style={{ overflowAnchor: 'none' }}>
-        <HobbyDeck inView={inView} active={active} setActive={setActive} />
+      <div ref={wrapRef} data-hobby-near={near ? "yes" : "no"} className="-mx-6 mt-4 overflow-x-clip md:col-span-6" style={{ overflowAnchor: 'none' }}>
+        <HobbyDeck inView={inView} onScreen={onScreen} active={active} setActive={setActive} />
       </div>
     );
   }
 
   return (
     <div className="-mx-6 mt-6 -mb-24 overflow-clip px-6 pt-4 pb-24 md:col-span-6">
-    <div ref={wrapRef} className="relative w-full" style={{ height: STAGE_H * scale }}>
+    <div ref={wrapRef} data-hobby-near={near ? "yes" : "no"} className="relative w-full" style={{ height: STAGE_H * scale }}>
       <div className="absolute top-0 left-1/2" style={{ width: STAGE_W, height: STAGE_H, marginLeft: -STAGE_W / 2, transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-        <div className="hobby-stage relative size-full" data-in={inView ? '' : undefined}>
+        <div className="hobby-stage relative size-full" data-in={inView ? '' : undefined}
+          onAnimationEnd={e => {
+            // Wait for the outermost card (the last stagger), not the shorter stage lift.
+            if (e.animationName === 'hobby-card-in' && e.target === e.currentTarget.firstElementChild)
+              e.currentTarget.setAttribute('data-ready', '');
+          }}>
           {about.hobbies.map((h, i) => (
-            <Hobby key={h.key} hobby={h} index={i} inView={inView} onScreen={onScreen} active={active} setActive={setActive} overlay={overlay} />
+            <Hobby key={h.key} hobby={h} index={i} inView={inView} onScreen={onScreen} active={active === i || active === i - 1 ? active : null} setActive={setActive} overlay={overlay} />
           ))}
           <div ref={setOverlay} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: 100 }} />
         </div>
@@ -1036,9 +1035,10 @@ function HeadingPill() {
           src={src}
           alt=""
           draggable={false}
-          className={`absolute inset-0 size-full object-cover transition-[opacity,transform] duration-[600ms] ease-out motion-reduce:transition-none ${n === idx ? 'scale-100 opacity-100' : 'scale-[1.15] opacity-0'}`}
+          className={`pill-art absolute inset-0 size-full object-cover transition-[opacity,transform] duration-[600ms] ease-out motion-reduce:transition-none ${n === idx ? 'scale-100 opacity-100' : 'scale-[1.15] opacity-0'}`}
         />
       ))}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={printGloss} />
     </button>
     </span>
   );
@@ -1052,6 +1052,23 @@ export default function About({ className = '' }) {
 
   return (
     <section id="about" className={`relative mx-auto flex w-full max-w-[1000px] scroll-mt-4 flex-col items-center gap-6 pb-10 md:pb-[max(8rem,calc(50svh_-_200px))] ${className}`}>
+      <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute pointer-events-none">
+        <defs>
+          <filter id="stack-sticker" x="-40%" y="-40%" width="180%" height="190%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="expanded" />
+            <feGaussianBlur in="expanded" stdDeviation="0.7" />
+            <feComponentTransfer result="edge">
+              <feFuncA type="linear" slope="4" intercept="-0.55" />
+            </feComponentTransfer>
+            <feFlood floodColor="#fff" />
+            <feComposite in2="edge" operator="in" result="paper" />
+            <feMerge>
+              <feMergeNode in="paper" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
       <div className="flex flex-col items-center gap-2 px-6 text-center">
         <motion.h2 {...head} className="font-display text-[clamp(28px,3.4vw,36px)] leading-[1.3] font-semibold tracking-[-0.03em] text-ink-0">
           About me
@@ -1066,8 +1083,8 @@ export default function About({ className = '' }) {
         <Intro />
 
         {/* the tidy "frame" ends here; below it is the unframed, messy side */}
-        <motion.div {...divider} aria-hidden="true" className="relative mt-8 h-px border-t border-dotted border-ink-3 md:col-span-6 md:mt-10">
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-main px-3 font-body text-[12px] font-medium tracking-[0.08em] whitespace-nowrap text-ink-2 uppercase">
+        <motion.div {...divider} aria-hidden="true" className="outside-divider relative mt-8 h-px md:col-span-6 md:mt-10">
+          <span className="shrink-0 px-3 font-body text-[12px] font-medium tracking-[0.08em] whitespace-nowrap text-ink-2 uppercase">
             Outside the frame
           </span>
         </motion.div>

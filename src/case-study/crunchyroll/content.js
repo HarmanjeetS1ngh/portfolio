@@ -16,7 +16,7 @@ export const meta = {
   ],
   tools: [
     { title: 'Figma', src: '/work/crunchyroll/figma-logo.svg' },
-    { title: 'Claude', src: '/work/crunchyroll/claude-logo.webp' },
+    { title: 'Claude', src: '/tools/claude-mark.svg' },
   ],
   credit: 'Designed & Built by [Your Name]',
   liveUrl: '#',
@@ -143,11 +143,9 @@ export const nextProjects = [
   {
     title: 'TheSecureLancer',
     href: '#/work/securelancer',
-    image: { src: '/work/crunchyroll/next-securelancer.webp', alt: 'TheSecureLancer case study, shown as a teal game cartridge', width: 1256, height: 1256 },
   },
   {
     title: 'Epic Gains',
     href: '#/work/epic-gains',
-    image: { src: '/work/crunchyroll/next-epic-gains.webp', alt: 'Epic Gains case study, shown as a blue game cartridge', width: 693, height: 724 },
   },
 ];

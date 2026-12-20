@@ -21,12 +21,14 @@ export default function Appear({
   duration = 0.6,
   rotate = 0,
   children,
+  elementRef,
   ...rest
 }) {
   const reduce = useReducedMotion();
   const Comp = motion[as];
   return (
     <Comp
+      ref={elementRef}
       initial={reduce ? false : { opacity: 0.001, y: 24, rotate: 0 }}
       animate={{ opacity: 1, y: 0, rotate }}
       transition={{ delay, duration, ease: APPEAR_EASE, type: 'tween' }}

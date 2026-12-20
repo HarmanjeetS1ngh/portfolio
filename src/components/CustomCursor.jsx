@@ -3,25 +3,16 @@ import cursorArrow from '../assets/cursors/cursor-arrow.svg';
 import cursorPointer from '../assets/cursors/cursor-pointer.svg';
 import cursorText from '../assets/cursors/cursor-text.svg';
 
-// Hotspot = the point in the source art (as a 0-1 fraction of SIZE) that
-// should sit exactly under the real mouse position (the "tip" of each
-// icon). Each SVG has a 24x24 viewBox but the visible glyph doesn't fill
-// it (there's padding for the drop-shadow filter), so hotspots are given
-// as fractions of the rendered size rather than raw source pixels.
+// Hotspots in CSS pixels, relative to each 32px SVG.
+const SIZE = 32;
 const CURSORS = {
-  default: { src: cursorArrow, hotspotXFrac: 7 / 24, hotspotYFrac: 3 / 24 },
-  pointer: { src: cursorPointer, hotspotXFrac: 9 / 24, hotspotYFrac: 5 / 24 },
-  text: { src: cursorText, hotspotXFrac: 12 / 24, hotspotYFrac: 12 / 24 },
+  default: { src: cursorArrow, x: 9, y: 6 },
+  pointer: { src: cursorPointer, x: 14, y: 4 },
+  text: { src: cursorText, x: 16, y: 16 },
 };
 
-// The source SVGs have internal padding around the visible glyph (for a
-// drop-shadow filter region), so rendering at 24px made the actual icon
-// look noticeably smaller than a native OS cursor. 40px brings the visible
-// glyph close to native size; tweak here if it still feels off.
-const SIZE = 40;
-
 // Block-level / inline text tags where the cursor should show as a text
-// (I-beam) caret — i.e. content someone would plausibly select or read as
+// (I-beam) caret â€” i.e. content someone would plausibly select or read as
 // running text, as opposed to a layout wrapper (div, section) or an image.
 const TEXT_TAGS = new Set([
   'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
@@ -53,7 +44,7 @@ function resolveCursorType(el) {
   }
 
   // Pass 1: explicit override or interactive element, closest wins, but an
-  // ancestor further up still beats no match at all — so scan the whole
+  // ancestor further up still beats no match at all â€” so scan the whole
   // chain for the first (closest) hit.
   for (const n of chain) {
     const explicit = n.dataset && n.dataset.cursor;
@@ -77,7 +68,7 @@ function resolveCursorType(el) {
     }
   }
 
-  // Pass 2: no interactive ancestor anywhere — fall back to the nearest
+  // Pass 2: no interactive ancestor anywhere â€” fall back to the nearest
   // plain-text tag, if any.
   for (const n of chain) {
     if (TEXT_TAGS.has(n.tagName)) return 'text';
@@ -140,7 +131,7 @@ export default function CustomCursor() {
 
     // mousemove only fires when the physical mouse moves. Scrolling while
     // the cursor sits still changes which element is underneath it, but
-    // fires no mousemove — so without this, the cursor type goes stale
+    // fires no mousemove â€” so without this, the cursor type goes stale
     // (e.g. stays "pointer" after a hovered button scrolls away) until the
     // next actual mouse jiggle. Re-resolve from the last known screen
     // position using elementFromPoint whenever the page scrolls.
@@ -184,7 +175,7 @@ export default function CustomCursor() {
 
   if (window.matchMedia('(pointer: coarse)').matches) return null;
 
-  const { src, hotspotXFrac, hotspotYFrac } = CURSORS[cursorType];
+  const { src, x, y } = CURSORS[cursorType];
 
   return (
     <div
@@ -192,23 +183,12 @@ export default function CustomCursor() {
       className="custom-cursor"
       style={{
         opacity: visible ? 1 : 0,
-        // translate3d positions the cursor at the raw mouse coords; the
-        // margin then shifts it so the hotspot (not the top-left corner)
-        // sits under the real cursor. Both live in this one React-owned
-        // style object — previously transform was written directly to the
-        // DOM node via the ref (bypassing React) while margin came from
-        // this style object, so whenever cursorType changed and React
-        // re-rendered, it overwrote the whole style attribute and
-        // clobbered the imperatively-set transform for one frame, causing
-        // a visible jump right as the icon swapped between states. Keeping
-        // both in the same state-driven object means React always applies
-        // them together, in one paint.
-        marginLeft: `-${hotspotXFrac * SIZE}px`,
-        marginTop: `-${hotspotYFrac * SIZE}px`,
+        marginLeft: -x,
+        marginTop: -y,
       }}
       aria-hidden="true"
     >
-      <img src={src} width={SIZE} height={SIZE} draggable={false} alt="" />
+      <img src={src} style={{ transformOrigin: `${x}px ${y}px`, filter: "drop-shadow(0 1px 1px #0005)" }} width={SIZE} height={SIZE} draggable={false} alt="" />
     </div>
   );
 }

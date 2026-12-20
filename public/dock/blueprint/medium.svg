@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Medium / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="mark" x2="0%" y2="100%">
+      <stop stop-color="#f4f7fe"/>
+      <stop offset="1" stop-color="#a7b0dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <g fill="url(#mark)">
+    <circle cx="65.5" cy="87.6" r="29.6"/>
+    <ellipse cx="112" cy="87.6" rx="14" ry="28.2"/>
+    <ellipse cx="135" cy="87.6" rx="6" ry="26"/>
+  </g>
+</svg>

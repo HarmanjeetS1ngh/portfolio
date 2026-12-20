@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <title>Work</title>
+  <defs>
+    <linearGradient id="pearl" x2="25%" y2="100%">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbd8d1"/>
+    </linearGradient>
+    <linearGradient id="frost" x2="35%" y2="100%">
+      <stop stop-color="#faf8f3" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#bfbcb5" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(21.6 21.6) scale(4.15)" fill="none" stroke="#f4f2ec" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 9V6q0-2 2-2h6q2 0 2 2v3"/>
+    <rect x="2.5" y="9" width="27" height="18.5" rx="4" fill="url(#frost)"/>
+    <path d="M3 15q13 6 26 0M16 17v4"/>
+  </g>
+</svg>

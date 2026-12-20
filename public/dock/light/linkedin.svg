@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Linkedin / light</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#171517"/>
+      <stop offset="1" stop-color="#302e30"/>
+    </linearGradient>
+    <linearGradient id="mark" x2="0%" y2="100%">
+      <stop stop-color="#7bd4ff"/>
+      <stop offset="1" stop-color="#33baff"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <g fill="url(#mark)">
+    <circle cx="49.5" cy="50" r="12.5"/>
+    <path d="M39 71.5h21V139H39Zm34.5 0h20v9C104 62 138.5 65 138.5 96v43h-21v-36c0-20-24-19-24 0v36h-20Z"/>
+  </g>
+</svg>

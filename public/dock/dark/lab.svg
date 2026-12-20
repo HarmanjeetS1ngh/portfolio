@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <title>Lab</title>
+  <defs>
+    <linearGradient id="pearl" x2="25%" y2="100%">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbd8d1"/>
+    </linearGradient>
+    <linearGradient id="frost" x2="35%" y2="100%">
+      <stop stop-color="#faf8f3" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#bfbcb5" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(21.6 21.6) scale(4.15)" fill="none" stroke="#f4f2ec" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#frost)" d="M12 4v8L4.5 24A3 3 0 0 0 7 28.5h18a3 3 0 0 0 2.5-4.5L20 12V4Z"/>
+    <path d="M10 4h12M8 19c6-5 10 4 16 0"/>
+    <circle cx="14" cy="23" r="1.25" fill="#fff" stroke="none"/>
+  </g>
+</svg>

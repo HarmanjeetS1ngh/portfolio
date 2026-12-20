@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Design System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101014;color:#f8f7fb;font:16px/1.55 system-ui,sans-serif}main{max-width:1350px;margin:auto;padding:clamp(30px,5vw,78px) 5%}header{display:grid;grid-template-columns: .82fr 1.38fr;align-items:center;gap:6%;border-bottom:1px solid #ffffff22;padding-bottom:clamp(28px,4vw,60px)}
+h1{font-size:clamp(44px,4.9vw,72px);line-height:1.02;letter-spacing:-.058em;margin:0}p{color:#bcbac7;max-width:40ch;margin:20px 0 24px;font-size:clamp(16px,1.28vw,19px)}
+a{display:inline-flex;align-items:center;gap:16px;background:#f8f6ff;color:#211638;font-weight:600;text-decoration:none;border-radius:10px;padding:12px 18px}a:hover{background:#d7caff}a:focus-visible,video:focus-visible{outline:3px solid #ae90ff;outline-offset:4px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,62px) 26px;padding-top:clamp(28px,4vw,60px)}
+figure{margin:0}img,video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#251940;outline:1px solid #ffffff12;outline-offset:-1px}
+figcaption{color:#bcbac7;font-size:16px;margin-top:16px;max-width:56ch}strong{display:block;font-size:clamp(21px,2vw,28px);line-height:1.2;letter-spacing:-.035em;color:white;margin-bottom:7px}
+@media(max-width:780px){header,section{grid-template-columns:1fr;gap:28px}main{max-width:620px}img,video{border-radius:12px}h1{font-size:clamp(38px,8vw,52px)}p{margin:14px 0 18px}figcaption{margin-top:12px}}
+</style></head><body><main>
+<header><div><h1>Nova Design System</h1><p>I built Nova in Figma to give SaaS interfaces a consistent set of colors, spacing rules and reusable components.</p>
+<a href="https://www.figma.com/design/0G84TmAVSjcXTtZDE9G9gC/Nova---Design-System?node-id=1-2" target="_blank" rel="noopener noreferrer">View in Figma <span aria-hidden="true">↗</span></a></div>
+<video controls muted loop playsinline poster="nova/media/actions.webp" src="nova/media/film.mp4" aria-label="Nova in motion, from design tokens to components"></video></header>
+<section aria-label="Selected work">
+<figure><img src="nova/media/foundations.webp" alt="Purple shades 100 to 900, spacing from 4 to 32 pixels and Inter typography"><figcaption><strong>Foundations</strong>I organized color, type and spacing into scales so I could reuse the same values across components.</figcaption></figure>
+<figure><img src="nova/media/tokens.webp" alt="Purple 600 maps to the primary action background and then to the default primary button"><figcaption><strong>Design tokens</strong>Purple 600 becomes the primary action color. The button uses that role for its default background.</figcaption></figure>
+<figure><img loading="lazy" src="nova/media/actions.webp" alt="Buttons, an icon button, a link, keyboard focus, loading and status badges"><figcaption><strong>Actions and feedback</strong>A ring shows keyboard focus, a spinner signals progress, and badges distinguish success, warnings and errors.</figcaption></figure>
+<figure><img loading="lazy" src="nova/media/navigation.webp" alt="Nova logo, avatar, workspace switcher, tabs, breadcrumbs and pagination"><figcaption><strong>Identity and navigation</strong>The logo, avatar and workspace switcher identify the account. Tabs, breadcrumbs and pagination help people find their way.</figcaption></figure>
+</section></main>
+<script>
+const film=document.querySelector('video')
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)film.play().catch(()=>{})
+if(parent!==window){
+ const send=type=>parent.postMessage('nova-'+type,'*')
+ addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!document.fullscreenElement){e.preventDefault();send('close')}
+ if(e.code==='KeyF'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&document.activeElement!==film&&!e.repeat)send('hold')
+ })
+ addEventListener('keyup',e=>{if(e.code==='KeyF')send('release')})
+ addEventListener('blur',()=>send('release'))
+}
+</script></body></html>

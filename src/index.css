@@ -62,13 +62,6 @@
     overflow-y: scroll; /* always reserve scrollbar space so the fixed dock does not shift between pages */
   }
 
-  /* Custom cursor: hide the native cursor once the JS cursor is live
-     (fine-pointer devices only — CustomCursor.jsx skips itself on touch). */
-  html.custom-cursor-active,
-  html.custom-cursor-active * {
-    cursor: none !important;
-  }
-
   body {
     background-color: #fffefc;
     color: var(--color-ink);
@@ -156,30 +149,15 @@
 .work-media {
   aspect-ratio: var(--work-ratio);
 }
-.work-img {
-  transition:
-    transform 0.3s cubic-bezier(0.44, 0, 0.56, 1),
-    filter 0.3s cubic-bezier(0.44, 0, 0.56, 1);
-}
-.work-media:hover .work-img,
-.work-card:focus-visible .work-img {
-  transform: scale(1.02);
-  filter: brightness(1.05);
-}
 .work-mockup {
+  /* Let the projected cover carry the mockup and its shadows together. */
   filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.15))
     drop-shadow(0 12px 18px rgba(0, 0, 0, 0.15));
-  transition:
-    transform 0.3s cubic-bezier(0.44, 0, 0.56, 1);
-}
-.work-media:hover .work-mockup,
-.work-card:focus-visible .work-mockup {
-  transform: translateY(-6px) scale(1.015);
 }
 .work-card:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 @media (max-width: 810px) {
   .work-grid {
@@ -210,31 +188,6 @@
   .work-card--tall {
     grid-column: span 1;
     width: 100%;
-  }
-}
-
-/* Custom cursor visuals (same as the case study) */
-.custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  pointer-events: none;
-  will-change: transform, opacity;
-  transition: opacity 0.25s ease;
-}
-.custom-cursor img {
-  display: block;
-  transition: transform 0.1s ease;
-}
-.custom-cursor.is-pressed img {
-  transform: scale(0.9);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .custom-cursor,
-  .custom-cursor img {
-    transition: none;
   }
 }
 
@@ -302,7 +255,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
-.lenis.lenis-scrolling iframe { pointer-events: none; }
+.lenis.lenis-scrolling iframe:not(.lab-map) { pointer-events: none; }
 
 /* Footer curtain reveal, driven by the browser's scroll timeline (compositor-synced, zero JS lag).
    Range = footer's top meets the viewport bottom (0%) -> footer's bottom meets it (100%), same as the reference. */
@@ -324,14 +277,18 @@ html.lenis, html.lenis body { height: auto; }
     #footer.footer-rise { animation: none; }
   }
 }
-/* ───────── hobbies reveal: compositor-driven (transform + opacity only) ─────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ hobbies reveal: compositor-driven (transform + opacity only) â”€â”€â”€â”€â”€â”€â”€â”€â”€
    Same choreography as the old framer springs (stack rotated -40deg below -> rises -> cards peel
    into their slots, middle card first), but it runs on the GPU compositor, so main-thread work
    (scroll, video/image loading, React) can no longer make it stutter. The spring curves are
    sampled into linear() easings. */
 .hobby-stage, .hobby-card { will-change: transform; }
-[data-done] .hobby-stage, [data-done] .hobby-card { will-change: auto; }
+[data-hobby-near="no"] .hobby-stage, [data-hobby-near="no"] .hobby-card { will-change: auto; }
 .hobby-stage { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* A card should not start a second hover spring while flying under a stationary pointer. */
+  .hobby-stage:not([data-ready]) { pointer-events: none; }
+}
 .hobby-card { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
 .hobby-stage[data-in] {
   opacity: 1;
@@ -365,11 +322,14 @@ html.lenis, html.lenis body { height: auto; }
   .hobby-stage[data-in], .hobby-stage[data-in] .hobby-card { animation: none; }
 }
 
-/* ───────── hobbies hover: GPU transitions (transform + opacity only, no per-frame paint) ───────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ hobbies hover: GPU transitions (transform + opacity only, no per-frame paint) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .hobby-lift {
   transform: translate3d(var(--sx, 0px), var(--ly, 0px), 0) scale(var(--ls, 1)) rotate(var(--lr, 0deg));
   transition: transform 0.54s var(--hobby-ease-lift);
   will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .interest-media > .hobby-lift { transition-duration: 0.38s; }
 }
 .hobby-shadow { transition: opacity 0.35s ease; will-change: opacity; }
 .hobby-pill { transition: transform 0.45s var(--hobby-ease-pill), opacity 0.18s linear; }
@@ -387,16 +347,10 @@ html.lenis, html.lenis body { height: auto; }
   .hobby-lift, .hobby-shadow, .hobby-pill { transition: none; }
 }
 
-/* ───────── scroll-time hygiene for the hobbies strip ─────────
-   Lenis scrolls from JS, so a resting cursor "enters/leaves" cards as they slide underneath it; every one of
-   those would re-render React, start a lift transition and kick a video. Ignore the pointer while the page
-   is scrolling (hover resumes the moment it stops). Also keep the permanent GPU layers to one per card. */
 .hobby-lift .hobby-lift, .hobby-shadow { will-change: auto; }
-/* Perf: during FAST scrolling cards sliding under a resting cursor must not start hover work. The class is set by
-   useSmoothScroll only above a speed threshold, so as the scroll decelerates the lock lifts while the page is
-   still moving and the browser re-evaluates hover on its own (no stuck hover after the scroll stops). */
-html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: none; }
-.custom-cursor { contain: layout style; }
+[data-hobby-near="yes"] .hobby-stage[data-ready] .interest-media > .hobby-lift { will-change: transform; }
+[data-hobby-near="yes"] .hobby-stage[data-ready] .hobby-shadow { will-change: opacity; }
+
 
 /* Footer heading: soft white bloom + a static, barely-there red/blue split (no animation). */
 .footer-glitch {
@@ -463,13 +417,13 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
 
 /* Crunchyroll hero: the real flattened banner (manga collage + orange-to-white
    fade, baked together as one image in Figma) instead of trying to recreate
-   that look with a live gradient + multiply-blended line-art layer — the
+   that look with a live gradient + multiply-blended line-art layer â€” the
    live version never matched the source closely enough.
 
    Because it's one raster now, background-size: cover (not the old
    width-locked 100% auto) is what makes it work at every viewport: cover
    always fills the box's full height first, so the fade painted into the
-   image finishes at the bottom edge no matter how tall the box gets — it's
+   image finishes at the bottom edge no matter how tall the box gets â€” it's
    the width that gets cropped instead, center-cropped so the fade and the
    top of the artwork stay framed the same way on any screen.
 
@@ -478,7 +432,7 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
    own top edge to reach the very top of the page. That top edge sits at a
    different distance from the page top on mobile vs. desktop (the sticky
    nav's height plus the hero's own margin-top, which flips from negative to
-   positive at the md breakpoint — see the .crunchy-hero-bleed div), so the
+   positive at the md breakpoint â€” see the .crunchy-hero-bleed div), so the
    offset is tuned per breakpoint rather than a single value that only works
    on one. */
 .crunchy-hero-bleed::before {
@@ -531,7 +485,7 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
   Shared text column: every piece of running text (headings, paragraphs,
   quotes, callouts, captions) uses this so the whole page reads as one
   consistent, centered column. Cards, grids and images intentionally do
-  NOT use this — they're allowed to use the full content width.
+  NOT use this â€” they're allowed to use the full content width.
 
   Fixed px (not `ch`) on purpose: `ch` is relative to each element's own
   font-size, so a heading (bigger font) and a paragraph (smaller font)
@@ -553,7 +507,7 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
     Lets a dense figure (small multi-cell text, e.g. the journey map) grow
     past the page's 1000px column on roomy screens, so its cell text stays
     legible instead of shrinking with everything else. Centered the same
-    way as the rest of the page — just occasionally wider than it.
+    way as the rest of the page â€” just occasionally wider than it.
     Below 1000px it's identical to a plain full-width figure (no breakout).
 
     The growth from 960px -> 1200px is a continuous function of the viewport
@@ -571,7 +525,7 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
   /*
     --bo is the per-side overhang past the 960px parent, in px. It's 0 at
     viewport 1000px (where the parent itself stops growing) and eases up to
-    120px by viewport 1240px, then holds — that 120px-per-side cap is what
+    120px by viewport 1240px, then holds â€” that 120px-per-side cap is what
     yields the same 960 + 2*120 = 1200px final width as before. Deriving
     width/margins from the *same* --bo keeps them in lockstep, so the
     overhang can never exceed the space the (viewport - 1000)/2 math proves
@@ -589,32 +543,1362 @@ html.fast-scroll .work-card, html.fast-scroll .hobby-stage { pointer-events: non
     }
   }
 }
-/* Custom cursor visuals + viewport fade (see CustomCursor.jsx) */
-.custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+.sheet-card { position:absolute; inset:0; border-radius: inherit; }
+/* Prepare the cover layers before the first scroll passes through the work grid. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .work-card { will-change: transform, opacity; }
+  .work-media > .sheet-card, .portrait-frame > .sheet-card { will-change: transform; }
+}
+
+.sheet-card canvas {
+  position:absolute; display:none; pointer-events:none;
+  left:-80px; top:-80px; width:calc(100% + 160px); height:calc(100% + 160px);
+}
+.work-card:has(.sheet-card[data-open="1"]) { position:relative; z-index:2; }
+
+/* The moving mesh and its own shadow replace the static frame until landing. */
+.work-media:has(.sheet-card[data-lifted="1"]) {
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+/* Native hit-testing keeps hover aligned during wheel, keyboard and nested scrolling. */
+@media (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --arrow: url('./assets/cursors/cursor-arrow.svg') 9 6, default;
+    --hand: url('./assets/cursors/cursor-pointer.svg') 14 4, pointer;
+    --beam: url('./assets/cursors/cursor-text.svg') 16 16, text;
+    --pressed-hand: url('./assets/cursors/pressed.svg') 14 4, pointer;
+    cursor: var(--arrow);
+  }
+  /* The fixed dock and footer are siblings of the themed landing surface. */
+  :root:has(.dock-layer[data-palette="dark"], .portfolio-lab) {
+    --arrow: url('./assets/cursors/dark/cursor-arrow.svg') 9 6, default;
+    --hand: url('./assets/cursors/dark/cursor-pointer.svg') 14 4, pointer;
+    --beam: url('./assets/cursors/dark/cursor-text.svg') 16 16, text;
+    --pressed-hand: url('./assets/cursors/dark/pressed.svg') 14 4, pointer;
+    cursor: var(--arrow);
+  }
+  :where(p,h1,h2,h3,h4,h5,h6,span,strong,em,b,i,small,li,blockquote,figcaption,textarea,input,[contenteditable=true],[data-cursor=text]) {
+    cursor: var(--beam);
+  }
+  :is([data-cursor=default],[data-cursor=default] *) { cursor: var(--arrow); }
+  :is(a,button,summary,label,select,[role=button],[role=link],.cursor-pointer,[data-cursor=pointer],input:is([type=checkbox],[type=radio],[type=submit],[type=button],[type=range])) {
+    cursor: var(--hand) !important;
+  }
+  :is(a,button,summary,label,[role=button],[role=link],.cursor-pointer,[data-cursor=pointer]) * {
+    cursor: inherit;
+  }
+  :is(button,input,select,textarea):disabled { cursor: var(--arrow) !important; }
+  /* The footer is always a dark ground: use the white cursor set in every theme. */
+  #footer {
+    --arrow: url('./assets/cursors/dark/cursor-arrow.svg') 9 6, default;
+    --hand: url('./assets/cursors/dark/cursor-pointer.svg') 14 4, pointer;
+    --beam: url('./assets/cursors/dark/cursor-text.svg') 16 16, text;
+    --pressed-hand: url('./assets/cursors/dark/pressed.svg') 14 4, pointer;
+    cursor: var(--arrow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a,button,summary,label,[role=button],[role=link],.cursor-pointer,[data-cursor=pointer]):active:not(:disabled) {
+      cursor: var(--pressed-hand) !important;
+    }
+  }
+}
+
+/* Hero letters: a soft spring (stiffness 170, damping 21), run by CSS so it
+   stays smooth while the rest of the page is still loading */
+.hero-letter {
+  will-change: transform, opacity; /* own GPU layer, painted before the drop starts */
+  animation: hero-letter-drop 0.85s both;
+  animation-fill-mode: backwards;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* fallback without linear() */
+  animation-timing-function: linear(0, 0.0218, 0.0773, 0.1541, 0.2427, 0.3358, 0.4283, 0.5166, 0.5982, 0.6719, 0.7369, 0.7933, 0.8412, 0.8813, 0.9142, 0.9408, 0.9618, 0.9781, 0.9904, 0.9994, 1.0057, 1.0099, 1.0124, 1.0137, 1.0140, 1.0137, 1.0128, 1.0117, 1.0105, 1.0092, 1.0079, 1.0067, 1.0055, 1.0045, 1.0036, 1.0028, 1.0022, 1.0016, 1.0012, 1.0008, 1.0005, 1.0003, 1.0001, 1.0000, 0.9999, 0.9999, 0.9998, 0.9998, 0.9998, 0.9998, 1);
+}
+@keyframes hero-letter-drop {
+  from { transform: translateY(-80px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Independent mirrored tracks preserve translate-before-rotate composition. */
+@keyframes hero-bob { from { transform: translateY(0); } to { transform: translateY(var(--bob-end, -12px)); } }
+@keyframes hero-tilt { to { transform: rotate(var(--tilt-end)); } }
+
+.portrait-frame:has(.sheet-card[data-lifted="1"]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+/* Landing page. The footer sits outside this surface and inherits the original tokens. */
+/* Back the curved edge as the footer finishes rising. */
+:where(main, .landing-content):has(> .landing-surface[data-theme="dark"]) {
+  background-color: #1C1B19;
+}
+.landing-surface {
+  background: linear-gradient(180deg, var(--color-main) calc(100% - 56px), var(--color-surface-1) 100%);
+}
+.landing-surface[data-theme="dark"] {
+  color-scheme: dark;
+  --color-main: #1C1B19;
+  --color-ink-0: #f8f7f4;
+  --color-ink: #e9e7e2;
+  --color-ink-2: #ccc9c2;
+  --tertiary: #b3b0a9;
+  --color-ink-3: rgba(224,221,213,.39);
+  --color-line-soft: rgba(235,232,224,.19);
+  --color-placeholder: #35332f;
+  --color-accent: #E01B24;
+  --color-accent-dark: #fff;
+  --color-surface-1: #242320;
+  --color-surface-2: #292825;
+  --color-surface-3: #242320;
+  --color-line: #4b4943;
+  --color-accent-soft: rgb(224 27 36 / 20%);
+  --hero-frame: var(--color-accent);
+  --sel-image: var(--color-accent);
+  --sel-type: var(--color-accent);
+  --sel-list: var(--color-accent);
+  --grid-line: rgba(231,228,220,.063);
+  --grid-mark: rgba(244,241,233,.24);
+  color: var(--color-ink);
+  background: var(--color-main);
+}
+.landing-surface[data-theme="dark"] ::selection {
+  color: #fff; background: #E01B24;
+}
+.landing-surface[data-theme="dark"] :is(.project-meta, dt, .outside-divider, .outside-divider > span, #selected-work h2 + p, #about h2 + p) {
+  color: var(--tertiary);
+}
+.landing-surface[data-theme="dark"] :is(.hero-size,.layer-tag) {
+  color: #fff;
+  font-weight: 600;
+}
+.landing-surface[data-theme="dark"] .hero-size { background: var(--hero-frame); }
+.landing-surface[data-theme="dark"] .location-pill {
+  background: #2d2c29;
+  outline: 1px solid #54514a;
+  outline-offset: -1px;
+}
+.landing-surface[data-theme="dark"] .location-pill:focus-visible {
+  outline: 2px solid var(--color-accent); outline-offset: 3px;
+}
+/* The expanded alpha follows each logo without changing its layout box. */
+.landing-surface[data-theme="dark"] .landing-tool img {
+  filter: url("#stack-sticker") drop-shadow(0 1.5px 1.5px rgb(5 4 3 / 45%));
+}
+/* Paint rims over a constant image box. A layout border makes the
+   sheet ResizeObserver repaint and re-upload each cover on theme changes. */
+.landing-surface :is(.work-media, .interest-media) {
+  border-width: 0;
+}
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) :is(.work-media > .sheet-card, .interest-media)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  transition: opacity 0.25s ease;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px white;
+}
+/* Case study cards: no white frame around the thumbnail. */
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) .work-media > .sheet-card::after { box-shadow: none; }
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) .interest-media::after { z-index: 11; }
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) .work-media > .sheet-card[data-lifted="1"]::after {
+  visibility: hidden;
+}
+.landing-surface[data-theme="dark"] .interest-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  /* Paint only the rim. A masked backdrop blur can bleed across the
+     image and label when the hover transform changes compositor layers. */
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 19%),
+    inset 1px 1px 0 1px rgb(255 255 255 / 20%),
+    inset 0 0 6px rgb(255 255 255 / 14%);
+}
+.landing-surface[data-theme="dark"] .interest-tab {
+  color: #f6f5f2;
+  background: rgba(28,27,25,.94);
+}
+.landing-surface[data-theme="dark"] .hobby-pill,
+.landing-surface[data-theme="dark"] .hobby-pill > span:last-child {
+  background: #302f2c;
+}
+.landing-surface[data-theme="dark"] .hobby-pill { box-shadow: 0 5px 16px #09080666, inset 0 0 0 1px #ffffff21; }
+.landing-surface[data-theme="dark"] .hobby-pill svg { color: #e5e2db !important; }
+.outside-divider { display: flex; align-items: center; }
+.outside-divider::before, .outside-divider::after {
+  content: ""; flex: 1; border-top: 1px dotted var(--color-ink-3);
 }
 
-.custom-cursor img {
-  display: block;
-  transition: transform 0.1s ease;
+/* Desktop and mobile share the same frosted surface. */
+.dock-layer[data-palette="dark"] .dock-glass {
+  background: var(--rim, linear-gradient(155deg,#ffffff30,#e5e2db0d)) center / 100% 100% no-repeat border-box,
+    rgb(28 27 25 / var(--fill, 32%));
+  border-color: #f6f3ec35;
+  -webkit-backdrop-filter: blur(var(--frost,18.56px));
+  backdrop-filter: blur(var(--frost,18.56px)) var(--lens, opacity(1));
+  box-shadow: 0 12px 34px #08070552, inset 0 1px #ffffff14;
+}
+.dock-layer[data-palette="dark"] nav.dock-glass a::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 53%, #f9f6ee16 0%, #f9f6ee0b 42%, transparent 72%);
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.dock-layer[data-palette="dark"] nav.dock-glass a:is(:hover,:focus-visible)::before {
+  opacity: 1;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dock-layer[data-palette="dark"] .dock-glass { background-color: #282724; }
 }
 
-.custom-cursor.is-pressed img {
-  transform: scale(0.9);
+/* Override Motion's entrance opacity only during the footer fade. */
+.dock-layer[data-fading] :is(.dock-glass,.theme-toggle) {
+  opacity: var(--dock-fade) !important;
 }
+.dock-layer[data-palette="dark"] .dock-tile {
+  border-radius: 2px;
+  background-color: rgb(28 27 25 / 18%);
+  box-shadow: inset 0 0 0 1px #ffffff17, 0 2px 4px #0807051a;
+}
+.theme-toggle {
+  position: absolute;
+  top: max(18px,env(safe-area-inset-top));
+  right: max(56px,env(safe-area-inset-right));
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  background: transparent;
+  color: #0b0a0e;
+  --mode-back: #fffefc;
+}
+.theme-toggle[aria-checked="true"] { color: #fff; --mode-back: #1C1B19; }
+.mode-key {
+  width: 27px;
+  height: 27px;
+  margin: auto;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: transform .14s ease-out;
+}
+.theme-toggle:focus-visible { outline: 2px solid #9980ec; outline-offset: 4px; }
+@media (hover:hover) {
+  .theme-toggle:hover .mode-key { transform: translateY(-1px); }
+}
+.theme-toggle:active .mode-key { transform: translateY(2px); transition-duration: 50ms; }
+@media (prefers-reduced-motion:no-preference) {
+  .mode-key svg { animation: pixel-on .18s steps(6,end); }
+  @keyframes pixel-on { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+}
+@media (max-width:1023px) {
+  .theme-toggle { right: max(16px,env(safe-area-inset-right)); top: max(8px,env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mode-key, .dock-layer[data-palette="dark"] nav.dock-glass a::before { transition:none; }
+}
+
+/* Keep the old page still under a single expanding disk of the new palette. */
+:root[data-eclipse]::view-transition-group(root) { animation: none; }
+:root[data-eclipse]::view-transition-old(root),
+:root[data-eclipse]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-eclipse]::view-transition-new(root) {
+  /* Soft-edged disk (vibemedia style): mask grows from the button while the new theme un-blurs. */
+  -webkit-mask-image: radial-gradient(closest-side,#000 72%,#0000 100%);
+  mask-image: radial-gradient(closest-side,#000 72%,#0000 100%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: reveal-palette 650ms cubic-bezier(.32,.04,.16,1) both, reveal-blur-in 650ms ease-out both;
+}
+:root[data-eclipse]::view-transition-old(root) { animation: reveal-blur-out 650ms ease-out both; }
+/* Keep the old snapshot visible while the new surface gets its first paint. */
+:root[data-prepaint]::view-transition-new(root) {
+  clip-path: none !important;
+  opacity: .003;
+}
+@keyframes reveal-palette {
+  from { -webkit-mask-size: 0 0; mask-size: 0 0;
+         -webkit-mask-position: var(--eclipse-x) var(--eclipse-y); mask-position: var(--eclipse-x) var(--eclipse-y); }
+  to { -webkit-mask-size: calc(var(--eclipse-r) * 2.78) calc(var(--eclipse-r) * 2.78); mask-size: calc(var(--eclipse-r) * 2.78) calc(var(--eclipse-r) * 2.78);
+       -webkit-mask-position: calc(var(--eclipse-x) - var(--eclipse-r) * 1.39) calc(var(--eclipse-y) - var(--eclipse-r) * 1.39);
+       mask-position: calc(var(--eclipse-x) - var(--eclipse-r) * 1.39) calc(var(--eclipse-y) - var(--eclipse-r) * 1.39); }
+}
+@keyframes reveal-blur-in { from { filter: blur(10px); } to { filter: blur(0); } }
+@keyframes reveal-blur-out { from { filter: blur(0); } to { filter: blur(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  :root[data-eclipse]::view-transition-new(root) { animation: none; }
+}
+
+
+/* Keep both floating pieces below the copy even when text wraps or the
+   viewport is short. The section can grow past the first screen. */
+@media (width < 768px) {
+  .landing-hero {
+    --float-size: clamp(64px, 19vw, 100px);
+    --float-bottom: clamp(74px, calc(12 * var(--landing-vh, 1svh)), 118px);
+    min-height: 0;
   }
-  .custom-cursor,
-  .custom-cursor img {
-    transition: none;
+  .landing-hero .hero-copy {
+    min-height: calc(86 * var(--landing-vh, 1svh));
+    padding-top: calc(116px + env(safe-area-inset-top));
+    padding-bottom: calc(var(--float-size) + var(--float-bottom) + 52px);
+    padding-inline: clamp(22px, 7vw, 40px);
+  }
+  .landing-hero .hero-float {
+    bottom: var(--float-bottom);
+    width: var(--float-size);
+    height: var(--float-size);
+  }
+  .landing-hero h1 { font-size: min(17.5vw, 104px); white-space: nowrap; }
+  .landing-hero .hero-copy > p { text-wrap: balance; max-width: 28em; }
+  .landing-hero .location-pill { min-height: 44px; }
+  #selected-work { padding-top: clamp(28px, calc(6 * var(--landing-vh, 1svh)), 56px); gap: 24px; }
+  #selected-work .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px clamp(16px, 5vw, 32px) 0;
+    row-gap: 36px;
+  }
+  #selected-work .work-card { grid-column: 1 / -1; min-width: 0; }
+  #selected-work .work-media + div { margin-top: 12px; gap: 3px 12px; }
+  #selected-work .project-meta { white-space: normal; }
+  #about > .grid { max-width: 580px; }
+  #about .about-prop { grid-template-columns: minmax(66px, 22%) minmax(0, 1fr); column-gap: 12px; }
+  #about dd { overflow-wrap: anywhere; }
+  #about .outside-divider { margin-top: 20px; }
+  .footer-email, .footer-email button { max-width: 100%; }
+  .footer-email button { min-height: 44px; gap: 8px; padding-inline: 10px; }
+  .footer-email button > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .footer-rise nav { gap: clamp(20px, 10vw, 56px); }
+  .footer-rise nav a { display: inline-flex; align-items: center; min-height: 30px; }
+}
+@media (width < 380px) {
+  .footer-email button { flex-direction: column; gap: 6px; }
+  .footer-email button > span[aria-live] { justify-content: center; }
+  #about .about-prop { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+}
+
+/* Keep the floating pieces beside the name on short, wide phones. */
+@media (min-width: 600px) and (max-width: 960px) and (max-height: 500px) {
+  .landing-hero .hero-copy { min-height: calc(100 * var(--landing-vh, 1svh)); padding: 106px 24px 96px; }
+  .landing-hero h1 { font-size: 11vw; }
+  .landing-hero .hero-copy > p { max-width: min(68vw, 30em); margin-top: 68px; text-wrap: balance; }
+  .landing-hero .hero-float { top: 34%; bottom: auto; width: 12vw; height: 12vw; translate: 0 -50%; }
+  .landing-hero .hero-float:first-child { right: 6vw; left: auto; }
+  .landing-hero .hero-float ~ .hero-float { left: 6vw; right: auto; }
+}
+
+/* Landscape phones can cross the desktop navigation breakpoint. */
+@media (min-width: 768px) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .landing-controls .dock-desktop { display: none; }
+  .landing-controls .dock-mobile { display: flex; }
+}
+
+/* Static dots are painted with the page. The cursor is a separate, small overlay. */
+.landing-dots::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(9px + var(--dot-step) / 2);
+  background: radial-gradient(circle, var(--dot-color) .32px, transparent 1px)
+    0 calc(var(--dot-step) / -2) / var(--dot-step) var(--dot-step) repeat;
+}
+.landing-surface[data-theme="dark"] { --dot-color: rgb(222 219 211 / 17%); background-color: #1C1B19; }
+.landing-surface[data-theme="light"] { --dot-color: #e6e6e6; }
+@media (width < 768px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .landing-surface[data-theme="dark"] { --dot-color: rgb(222 219 211 / 8%); }
+  .landing-surface[data-theme="light"] { --dot-color: rgb(45 38 60 / 7%); }
+}
+.grid-pin { display: contents; }
+@media (pointer: coarse), (width < 768px) {
+  /* The projected card canvas has transparent bleed outside the viewport.
+     Clip at the page edge, keeping the shadows and native vertical scrolling. */
+  .landing-surface { overflow-x: clip; }
+  @supports not (overflow: clip) {
+    .sheet-card { clip-path: inset(-100px 0); }
+  }
+  .landing-surface .grid-pin {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 0;
+    z-index: 1;
+  }
+  .grid-pin .grid-guides {
+    position: static;
+    overflow: visible;
+    height: calc(100 * var(--landing-vh, 1svh));
   }
 }
+
+/* Mobile landing only. Keep the document stationary and give touch,
+   keyboard, and section links a single native scrolling element. */
+html:has(#landing-scroll), body:has(#landing-scroll) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.landing-window {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+#landing-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+#landing-scroll::-webkit-scrollbar { display: none; }
+#landing-scroll:focus-visible { outline: 2px solid #9980ec; outline-offset: -2px; }
+/* The outer tablet hero also has a viewport minimum. Keep it on the
+   same reference as its inner copy when a phone is held sideways. */
+@media (min-width: 768px) {
+  #landing-scroll .landing-hero,
+  #landing-scroll .hero-copy { min-height: calc(100 * var(--landing-vh, 1svh)); }
+  #landing-scroll #about { padding-bottom: max(8rem, calc(50 * var(--landing-vh, 1svh) - 200px)); }
+}
+
+.footer-address { -webkit-user-select: text; user-select: text; }
+.copy-feedback { position: absolute; inset: 100% 0 auto; padding-top: 5px; font-size: 12px; text-align: center; color: #eee; }
+@media (width < 768px), (pointer: coarse) and (max-width: 960px) {
+  #footer .footer-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+    padding-inline: clamp(14px, 5vw, 24px);
+    padding-top: clamp(36px, 7svh, 64px);
+  }
+  #footer .footer-content > div { align-items: center; text-align: center; width: 100%; min-width: 0; gap: 14px; }
+  #footer .footer-glitch { max-width: 14em; font-size: clamp(22px, 7.7vw, 36px); }
+  #footer .footer-email { width: min(100%, 320px); margin-top: 6px; }
+  #footer .footer-email button {
+    display: flex; width: 100%; flex-direction: row; justify-content: space-between;
+    padding: 10px 14px; min-height: 48px; gap: 8px;
+    font-size: clamp(13px, 3.94vw, 15px); touch-action: manipulation;
+  }
+  #footer .footer-email .copy-indicator { width: 20px; justify-content: center; color: #ddd; }
+  #footer .copy-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #footer nav {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 auto; padding: 0; width: min(100%, 320px); gap: 12px; text-align: center;
+  }
+  #footer nav > div { gap: 0; align-items:center; }
+  #footer nav > div > span { margin-bottom: 5px; color: #aaa; }
+  #footer nav a { display:flex; width: 100%; min-height:44px; align-items:center; justify-content:center; touch-action:manipulation; }
+  #footer nav a:active, #footer .footer-email button:active { background: #ffffff1c; }
+  #footer .footer-signoff { bottom: max(14px, env(safe-area-inset-bottom)); gap:6px; font-size:clamp(11px, 3.3vw, 13px); }
+  #footer .footer-signoff button { touch-action: manipulation; }
+}
+
+[data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
+/* The faded-out dock is not painted at all, so its blur costs nothing over the garden. */
+.dock-layer[aria-hidden="true"] :is(.dock-glass,.theme-toggle) { visibility: hidden; }
+
+/* Frosted white pills: a static grain stands in for blur, so nothing is recomputed per frame. */
+#footer .frost-pill, .case-pill {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"), rgb(255 255 255 / .74);
+  border: 1px solid rgb(255 255 255 / .9);
+  box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+  color: #102016;
+  text-shadow: none;
+}
+
+/* Avoid invalidating every element and pseudo-element during a palette reveal. */
+:root[data-eclipse] :is(.transition-colors, .transition-all, .transition) {
+  transition: none !important;
+}
+
+/* Toggle inverts whatever is behind it. It must sit outside .dock-layer to blend with the page. */
+.theme-blend { --switch-ink: #0b0a0e; position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.theme-blend[data-palette="dark"] { --switch-ink: #fff; }
+/* One colour source for both controls: no blending, so no backdrop can tint either one. */
+.theme-blend .theme-toggle, .theme-blend .theme-toggle[aria-checked="true"] { position: fixed; color: var(--switch-ink); mix-blend-mode: normal; }
+
+/* Local time: shares the toggle's style and height, mirrored to the top-left. */
+.theme-toggle.live-time {
+  right: auto;
+  left: max(56px,env(safe-area-inset-left));
+  width: auto;
+  height: 39px;
+  padding: 0 10.5px; /* same inset the toggle's icon has inside its 39px box */
+  display: flex;
+  align-items: center;
+  gap: 2.625px;
+}
+@media (max-width:1023px) {
+  .theme-toggle.live-time { right: auto; left: max(16px,env(safe-area-inset-left)); }
+}
+
+/* Touch screens: keep the reveal moving into the far corner, with no slow tail. */
+@media (pointer: coarse), (width < 768px) {
+  :root[data-eclipse]::view-transition-new(root) { animation-timing-function: cubic-bezier(.45,0,.75,.75); }
+}
+
+/* Light mode: soft neutral grey glows over white and greyish white. */
+.landing-surface[data-theme="light"] {
+  --grid-line: rgba(0,0,0,.052);
+  --grid-mark: rgba(0,0,0,.144);
+  background:
+    radial-gradient(ellipse 72% 65svh at 18% 0%, #ebebed 0%, transparent 96%),
+    radial-gradient(ellipse 62% 64svh at 94% 64svh, #eeeef0 0%, transparent 95%),
+    radial-gradient(ellipse 60% 19% at 4% 44%, #efeff1 0%, transparent 100%),
+    radial-gradient(ellipse 72% 21% at 96% 74%, #ededef 0%, transparent 100%),
+    radial-gradient(ellipse 56% 12% at 22% 98%, #f0f0f2 0%, transparent 100%),
+    linear-gradient(180deg, var(--color-main) 0%, var(--color-surface-1) 35%, var(--color-main) 68%, var(--color-surface-1) 100%);
+}
+
+/* Toggle icon at 75% so its dots match the clock's. */
+.mode-key svg { width: 18px; height: 18px; }
+
+
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Case studies: dark mode (same switch and palette family as the landing page) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.case-study[data-theme="dark"] {
+  color-scheme: dark;
+  --color-main: #1C1B19;
+  --color-surface-1: #242320;
+  --color-surface-2: #292825;
+  --color-surface-3: #242320;
+  --color-placeholder: #35332f;
+  --color-ink-0: #f8f7f4;
+  --color-ink: #e9e7e2;
+  --color-ink-2: #ccc9c2;
+  --color-ink-3: #bebbb4;
+  --color-line: #4b4943;
+  --color-line-soft: rgba(235,232,224,.19);
+  --color-accent: #E01B24;
+  --color-accent-dark: #fff;
+  --color-accent-soft: #302f2c;
+  --color-tools-blue: var(--color-accent);
+  --color-good: #f7f6f3;
+  --color-good-bg: #34332f;
+  --color-bad: #dedbd5;
+  --color-bad-bg: #292825;
+  --color-mint-2: #292825;
+  --fidelity-hi: #fff;
+  color: var(--color-ink);
+}
+/* Page chrome outside the case study (overscroll, scrollbar, first paint). */
+:root:has(.case-study[data-theme="dark"]) { color-scheme: dark; background-color: #1C1B19; }
+:root:has(.case-study[data-theme="dark"]) body { background-color: #1C1B19; }
+.case-study[data-theme="dark"] ::selection { color: #fff; background: #E01B24; }
+
+/* White fills (toggle knobs, avatars) and white text on pale-green fills. */
+.case-study[data-theme="dark"] .bg-white { background-color: #34322f; }
+.case-study[data-theme="dark"] .bg-good.text-white { background: var(--color-accent); color: white; }
+
+/* Hero banners: dim the artwork and fade it into the page instead of into white. */
+.case-study[data-theme="dark"] .hero-bleed::before {
+  background: linear-gradient(to bottom, #393834 0%, #262523 68%, #1C1B19 100%);
+}
+.case-study[data-theme="dark"] :is(.crunchy-hero-bleed, .epic-hero-bleed)::before {
+  filter: brightness(.55);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+/* Neutral surfaces keep the red accent distinct from the body copy. */
+.case-study[data-theme="dark"] .shadow-sm { box-shadow: 0 1px 3px #0000006b; }
+.case-study[data-theme="dark"] .bp-card {
+  background-color: #2b2a27;
+  border-color: #514f4a;
+  box-shadow: inset 0 0 0 1px #514f4a;
+}
+.case-study[data-theme="dark"] .bp-badge {
+  color: white;
+  background-color: var(--color-accent);
+}
+.case-study[data-theme="dark"] .bp-callout {
+  background: #272623;
+  border-left-color: var(--color-accent);
+}
+.case-study[data-theme="dark"] .bp-hook path:last-child { fill: var(--color-accent); }
+.case-study[data-theme="dark"] .bp-callout-bridge { background-color: var(--color-accent) !important; }
+.case-study[data-theme="dark"] .bp-callout-icon { color: white; background-color: var(--color-accent); }
+.case-study[data-theme="dark"] .bp-callout :is(strong, span:not(.bp-callout-bridge)) { color: #f8f7f4; }
+.case-study[data-theme="dark"] :is(.border-emerald-200,.border-gray-100) { border-color: #dedbd5; }
+.case-study[data-theme="dark"] .text-accent:not(svg) { color: #fff; }
+#root .case-study[data-theme="dark"] .case-tool {
+  background-color: #f5f4f2;
+  box-shadow: inset 0 0 0 1px #cccac6;
+}
+
+/* Sharper cards and callouts: 2px radius everywhere (all themes). */
+.case-study :is(.bp-card, .bp-callout, [class*="rounded-[10px]"]) { border-radius: 2px; }
+
+.landing-surface[data-theme="light"][data-wash-light] {
+  background: #fffefc var(--wash-light) center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal]:not([data-arrived]) { opacity: .001; will-change: opacity, transform; }
+  .interest-surface { will-change: transform; }
+}
+
+.sheet-card .fold-canvas { will-change: opacity; }
+.sheet-card[data-curled] > div { opacity: 0; }
+.sheet-card[data-curled][data-lifted] > .fold-canvas,
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) .work-media > .sheet-card[data-curled]::after {
+  visibility: hidden;
+}
+.portrait-frame:has(.sheet-card[data-curled]) { background: transparent; }
+
+/* Let the browser rasterize the fan before its entrance starts. */
+.hobby-stage:not([data-in]) { opacity: .001; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .hobby-stage:not([data-in]) { opacity: 1; will-change: auto; } }
+
+
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Blueprint theme (third mode, white + blue; landing page and case studies) â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Light and dark above are untouched. One blue on white, hairline grid, uppercase tight type. */
+:is(.landing-surface, .case-study)[data-theme="blueprint"] {
+  --bp-blue: #344dbb;
+  --bp-blue-dark: #293ca9;
+  --bp-line: rgba(52,77,187,.46);
+  --bp-grid: rgba(52,77,187,.15);
+  color-scheme: light;
+  --color-main: #f3f6ff;
+  --color-surface-1: #fff;
+  --color-surface-2: #fff;
+  --color-surface-3: #fff;
+  --color-placeholder: #eef1fb;
+  --color-ink-0: var(--bp-blue);
+  --color-ink: var(--bp-blue);
+  --color-ink-2: var(--bp-blue);
+  --tertiary: var(--bp-blue);
+  --color-ink-3: rgba(52,77,187,.55);
+  --color-line: var(--bp-line);
+  --color-line-soft: rgba(52,77,187,.22);
+  --color-accent: var(--bp-blue);
+  --color-accent-dark: var(--bp-blue-dark);
+  --color-accent-soft: rgba(52,77,187,.08);
+  --color-mint-2: #eaf0ff;
+  --grid-line: var(--bp-grid);
+  --grid-mark: var(--bp-line);
+  --dot-color: rgba(52,77,187,.2);
+  color: var(--bp-blue);
+  background-color: #f3f6ff; /* faint blue paper, distinct from light's warm white */
+}
+:is(.landing-surface, .case-study)[data-theme="blueprint"] ::selection { color: #fff; background: var(--bp-blue); }
+:is(.landing-surface, .case-study)[data-theme="blueprint"] :is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) { border-radius: 4px; }
+:is(.landing-surface, .case-study)[data-theme="blueprint"] :is(.shadow-sm, .shadow-md, .shadow-lg, .shadow-xl) { box-shadow: none; }
+:is(.landing-surface, .case-study)[data-theme="blueprint"] .bg-white { background-color: #fff; }
+.landing-surface[data-theme="blueprint"] :is(.hero-size, .layer-tag) { background: var(--bp-blue); color: #fff; }
+.landing-surface[data-theme="blueprint"] .location-pill { outline: 1px solid var(--bp-blue); outline-offset: -1px; background: #fff; }
+/* Blue monochrome on landing artwork (not on the case-study screenshots, which must stay legible). */
+.landing-surface[data-theme="blueprint"] :is(.work-media, .portrait-frame) :is(img, video, canvas:not(.fold-canvas)) {
+  filter: url(#bp-duo);
+}
+/* Cached sRGB artwork replaces the live filter on the whole animated stack.
+   Retain a fallback for new images without a generated Blueprint version. */
+.landing-surface[data-theme="blueprint"] .interest-media .hobby-source { filter: url(#bp-duo); }
+.landing-surface[data-theme="blueprint"] .interest-media,
+.landing-surface[data-theme="blueprint"] .hobby-slide { background: #d8def7 !important; }
+.interest-media { contain: paint; isolation: isolate; }
+.hobby-slide > img { width: calc(100% + 1px); left: -.5px; }
+.hobby-dot { position: relative; }
+.hobby-dot::before {
+  content: ""; position: absolute; inset: 0 -5px; border-radius: 10px;
+  background: white; transform: scaleX(.375);
+}
+.hobby-dot[data-selected]::before { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .hobby-dot, .hobby-dot::before { transition: transform .3s ease, opacity .3s ease; }
+}
+.landing-surface[data-theme="blueprint"] :is(.work-media > .sheet-card, .interest-media)::after { box-shadow: inset 0 0 0 1px var(--bp-blue) !important; }
+.case-study[data-theme="blueprint"] :is(.crunchy-hero-bleed, .epic-hero-bleed)::before {
+  filter: url(#bp-duo);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+:root:has(.case-study[data-theme="blueprint"]) { background-color: #f3f6ff; }
+.theme-blend[data-mode="blueprint"] { --switch-ink: #344dbb; }
+.theme-blend[data-mode="light"], .theme-blend[data-palette="light"] { --switch-ink: #0b0a0e; }
+.theme-blend[data-mode="blueprint"][data-palette="light"] { --switch-ink: #344dbb; }
+
+/* Blueprint: duotone on the cat, the seal, the tool stack, the hover pills and the footer garden. */
+.landing-surface[data-theme="blueprint"] :is(.hero-float, .landing-tool img) { filter: url(#bp-duo); }
+.landing-surface[data-theme="blueprint"] .hobby-pill {
+  background: #fff; color: var(--bp-blue); box-shadow: none; outline: 1px solid var(--bp-blue); outline-offset: -1px;
+}
+.landing-surface[data-theme="blueprint"] .hobby-pill :is(svg, span) { color: var(--bp-blue) !important; }
+.landing-surface[data-theme="blueprint"] .interest-tab { background: rgba(255,255,255,.92); color: var(--bp-blue); }
+/* Footer sits outside the themed surface: give it the blueprint ground and recolour the flowers. */
+:root:has([data-theme="blueprint"]) #footer {
+  --color-ink: #344dbb; --color-ink-0: #293ca9;
+}
+:root:has([data-theme="blueprint"]) #footer canvas { filter: url(#bp-duo); }
+.bp-grain { display: none; }
+.landing-surface[data-theme="blueprint"] .bp-grain {
+  display: block; position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+  pointer-events: none; z-index: 12; opacity: .55; mix-blend-mode: multiply;
+}
+.landing-surface[data-theme="blueprint"] .work-media:has(.sheet-card[data-lifted="1"]) .bp-grain { display: none; }
+/* Reuse the same noise tile. Offset the overscan by half a tile to preserve its phase. */
+.landing-surface[data-theme="blueprint"] .bp-grain::before {
+  content: ""; position: absolute; inset: -80px;
+  background: url('/hobbies/blueprint/grain-1.webp') 80px 80px / 160px 160px;
+  background-image: image-set(url('/hobbies/blueprint/grain-1.webp') 1x,
+    url('/hobbies/blueprint/grain-2.webp') 2x, url('/hobbies/blueprint/grain-3.webp') 3x);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-surface[data-theme="blueprint"] .bp-grain::before { animation: bp-grain .7s steps(1) infinite; }
+  @keyframes bp-grain {
+    0% { transform: translate3d(0,0,0); } 17% { transform: translate3d(-40px,25px,0); } 33% { transform: translate3d(62px,-48px,0); }
+    50% { transform: translate3d(-18px,-70px,0); } 67% { transform: translate3d(80px,36px,0); } 83% { transform: translate3d(-66px,58px,0); }
+  }
+}
+
+/* Blueprint: blue-tinted heading pills, readable availability dot. */
+.landing-surface[data-theme="blueprint"] .pill-art { filter: url(#bp-duo); }
+.landing-surface[data-theme="blueprint"] button:has(> .pill-art) { box-shadow: 0 0 0 1.5px var(--bp-blue); }
+:root:has([data-theme="blueprint"]) #footer .status-dot { background: #9db0f5; }
+:root:has([data-theme="blueprint"]) #footer .status-dot > span { background: #fff; box-shadow: 0 0 20px 4px #fff; }
+
+/* Controls turn white as the blue footer reaches them (driven by --footer-mix from Dock). */
+.theme-blend[data-mode="blueprint"][data-palette] { --switch-ink: color-mix(in srgb, #fff calc(var(--footer-mix, 0) * 100%), #344dbb); }
+
+/* Blueprint: the hover pill's tail gets the same blue outline as the pill. */
+.landing-surface[data-theme="blueprint"] .hobby-pill > span:last-child {
+  background: #fff; border-right: 1px solid var(--bp-blue); border-bottom: 1px solid var(--bp-blue);
+}
+
+/* Blueprint footer pills: keep the frosted ground for contrast, blue text, and a compact arrow-only back-to-top. */
+:root:has([data-theme="blueprint"]) :is(#footer .frost-pill, .case-pill) { color: #344dbb; border-color: #fff; }
+#footer .top-pill, .case-pill.top-pill { gap: 0; padding-inline: 14px; width: auto; }
+#footer .top-pill .top-label, .case-pill.top-pill .top-label { display: none; }
+#footer .top-pill svg, .case-pill.top-pill svg { stroke-width: 1.8; }
+#footer :is(.top-pill, .footer-signoff > span.frost-pill), .case-pill { border-radius: 2px; }
+
+/* Mobile: the clock and theme toggle fade out with the scroll (scroll-linked) once their starting spot leaves the viewport, and fade back in at the top. */
+@media (max-width: 767px) {
+  .theme-blend { opacity: calc(1 - var(--away, 0)); }
+  .theme-blend[data-away] { visibility: hidden; }
+  .theme-blend[data-mode="blueprint"][data-palette] { --switch-ink: #344dbb; }
+  .theme-blend[data-mode="light"][data-palette] { --switch-ink: #0b0a0e; }
+}
+
+/* Light theme: the footer is dark, so the controls fade to white as it reaches them. */
+.theme-blend[data-mode="light"][data-palette] { --switch-ink: color-mix(in srgb, #fff calc(var(--footer-mix, 0) * 100%), #0b0a0e); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-travel, .marquee-top, .marquee-left {
+    animation: frame-travel var(--drag-duration) cubic-bezier(.65,0,.35,1) var(--drag-delay) backwards;
+    transform-origin: top left;
+  }
+  .marquee-top { animation-name: frame-x; }
+  .marquee-left { animation-name: frame-y; }
+}
+@keyframes frame-travel { from { transform: translate3d(-100%,-100%,0); } to { transform: translate3d(0,0,0); } }
+@keyframes frame-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes frame-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Suspend only the grain of distant work cards. Keep the entrance timeline independent. */
+[data-grain-asleep] .bp-grain::before { animation-play-state: paused !important; }
+
+
+/* Bring back the print texture and frame under the settling hover mesh. */
+.work-media > .sheet-card[data-landing] > canvas:not(.fold-canvas) { z-index: 1; }
+.landing-surface:is([data-theme="light"],[data-theme="blueprint"]) .work-media > .sheet-card[data-lifted][data-landing]:not([data-curled])::after {
+  visibility: visible;
+}
+.landing-surface[data-theme="blueprint"] .work-media:has(.sheet-card[data-lifted="1"][data-landing]) .bp-grain {
+  display: block;
+}
+.work-media:has(.sheet-card[data-lifted="1"][data-landing]) {
+  box-shadow: var(--resting-project-shadow) !important;
+  transition: box-shadow 165ms ease-in-out;
+}
+
+/* Keep grain inside the print and stop compositing it away from the viewport. */
+[data-hobby-near="no"] .interest-media .bp-grain::before { animation-play-state: paused !important; }
+
+/* While the fan is opening, composite each whole print as a unit. Its
+   inner zoom, shadows and film texture become independent on landing. */
+.hobby-stage:not([data-ready]) .hobby-lift { will-change: auto; transform: none; }
+.hobby-stage:not([data-ready]) .interest-media .bp-grain::before {
+  animation: none !important;
+}
+
+/* Hobby cards, blueprint: the grain is blue with its own alpha, so plain alpha compositing
+   looks the same as multiply but needs no per-frame backdrop blend. The grain tile gets its
+   own layer, is clipped by its card, and stops animating while the section is off screen. */
+.landing-surface[data-theme="blueprint"] .interest-media .bp-grain {
+  mix-blend-mode: normal; opacity: .6; contain: strict; transform: translateZ(0);
+}
+.landing-surface[data-theme="blueprint"] .interest-media .bp-grain::before { will-change: transform; }
+[data-hobby-near="no"] .interest-media .bp-grain::before { animation-play-state: paused !important; will-change: auto; }
+/* No live SVG filter on a moving slide: it forces a software re-filter every frame. */
+.landing-surface[data-theme="blueprint"] .interest-media .hobby-slide { backface-visibility: hidden; }
+
+/* Hobby deck on touch screens (blueprint): no tap flash, pre-promoted layers, static grain. */
+@media (max-width: 767px), (pointer: coarse) {
+  [data-hobby-near], [data-hobby-near] * {
+    -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  [data-hobby-near] .interest-media:focus, [data-hobby-near] *:focus { outline: none; }
+  /* Touch: the tap only shows the pill. Re-scaling a big layer on touch makes the browser
+     re-rasterise it, and the card shows blank white for a frame while that happens. */
+  [data-hobby-near] .hobby-lift { transform: none !important; transition: none !important; will-change: transform; }
+  [data-hobby-near] .hobby-shadow { transition: none !important; will-change: opacity; transform: translateZ(0); }
+  [data-hobby-near] .interest-media { contain: layout paint; }
+  /* The pill scales 0 -> 1 on tap; that spawns and drops a compositor layer over the artwork and flashes it.
+     On touch it only fades, from a layer that is always promoted. */
+  [data-hobby-near] .hobby-pill { transform: translateZ(0) !important; transition: opacity .18s linear !important; will-change: opacity; }
+  [data-hobby-near] .hobby-pill, [data-hobby-near] .hobby-pill * { backface-visibility: hidden; }
+  [data-hobby-near] .hobby-card, [data-hobby-near] .hobby-stage { -webkit-transform-style: flat; }
+  [data-hobby-near] .hobby-slide, [data-hobby-near] .hobby-slide > img {
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform;
+  }
+  .landing-surface[data-theme="blueprint"] [data-hobby-near] .bp-grain::before { animation: none !important; }
+  .landing-surface[data-theme="blueprint"] [data-hobby-near] .bp-grain { opacity: .5; }
+  /* Opaque ground behind the artwork so a late decode never shows white. */
+  .landing-surface[data-theme="blueprint"] [data-hobby-near] .hobby-slide,
+  .landing-surface[data-theme="blueprint"] [data-hobby-near] .interest-media { background-color: #d8def7 !important; background-image: none !important; }
+}
+
+/* Deck swipe (Chrome Android): the card goes from flat to 3D-rotated on the first drag frame,
+   and Chrome builds and paints that layer late, flashing white. Keep it 3D and promoted from the start. */
+.deck-card {
+  will-change: transform; transform-style: flat; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: translate3d(0,0,0) rotateY(0.001deg); contain: layout style;
+}
+.deck-card .interest-media { transform: translateZ(0); }
+
+/* Tap then drag (Chrome Android): the pill and shadows changing inside the card forced the whole
+   card layer to repaint, which shows as a white flash. Give them their own layers so a tap
+   only repaints those, never the artwork. */
+[data-hobby-near] .hobby-pill { will-change: transform, opacity; backface-visibility: hidden; transform-style: flat; }
+[data-hobby-near] .hobby-pill > span:last-child { will-change: auto; }
+
+
+/* Card <-> case-study handoff: page chrome waits for the overlay, then fades in. */
+.case-nav, #root > header, .dock-layer { transition: opacity .7s ease .15s; }
+html.hero-handoff :is(.case-nav, #root > header, .dock-layer) { opacity: 0 !important; transition: none; }
+
+
+/* ───────── Case-study refinements ───────── */
+/* Back button: stroke in the text colour so it separates from the page (light + blueprint). */
+#root .case-study:is([data-theme="light"],[data-theme="blueprint"]) .case-pill.case-pill { border-color: currentColor; }
+
+/* Sleek media boxes: sharper corners all the way in. */
+.case-study .fig-box.fig-box :is(.rounded-lg,.rounded-xl,.rounded-2xl,.rounded-3xl) { border-radius: 2px; }
+
+/* Theme controls: white while the case cover is underneath, blending to the theme ink as it scrolls away. */
+.theme-blend[data-page="case"][data-mode="light"][data-palette] { --switch-ink: color-mix(in srgb, #fff calc(var(--footer-mix, 0) * 100%), #0b0a0e); }
+.theme-blend[data-page="case"][data-mode="blueprint"][data-palette] { --switch-ink: color-mix(in srgb, #fff calc(var(--footer-mix, 0) * 100%), #344dbb); }
+
+/* Blueprint: high-contrast chips, blue cards and badges, blue callouts. */
+.case-study[data-theme="blueprint"] .bp-chip { background: var(--bp-blue); color: #fff; }
+.case-study[data-theme="blueprint"] .bp-card { background: rgba(52,77,187,.1); box-shadow: inset 0 0 0 1px var(--bp-line); }
+.case-study[data-theme="blueprint"] .bp-badge { background: #fff; color: var(--bp-blue) !important; box-shadow: inset 0 0 0 1px var(--bp-blue); }
+.case-study[data-theme="blueprint"] .bp-badge :is(svg, span) { color: var(--bp-blue) !important; }
+.case-study[data-theme="blueprint"] .bp-callout { border-left-color: var(--bp-blue); background-color: rgba(52,77,187,.09); }
+.case-study[data-theme="blueprint"] .bp-callout .bp-hook path:last-child { fill: var(--bp-blue); }
+.case-study[data-theme="blueprint"] .bp-callout .bp-callout-bridge { background-color: var(--bp-blue) !important; }
+.case-study[data-theme="blueprint"] .bp-callout .bp-callout-icon { background-color: #ebeef9; color: var(--bp-blue); }
+.case-study[data-theme="blueprint"] .bp-callout :is(strong, span:not(.bp-callout-bridge)) { color: var(--bp-blue) !important; }
+
+/* Blueprint section markers: a crosshair before case-study sub-headings (hidden in light/dark). */
+.bp-plus { display: none; }
+.case-study[data-theme="blueprint"] .bp-plus {
+  display: inline-block; position: relative; width: .6em; height: .6em;
+  margin-right: .55em; vertical-align: .04em; color: var(--bp-blue);
+  border: 1.5px solid currentColor; border-radius: 50%; box-sizing: border-box;
+}
+.case-study[data-theme="blueprint"] .bp-plus::before,
+.case-study[data-theme="blueprint"] .bp-plus::after {
+  content: ""; position: absolute; background: currentColor;
+}
+.case-study[data-theme="blueprint"] .bp-plus::before { left: -35%; right: -35%; top: calc(50% - .75px); height: 1.5px; }
+.case-study[data-theme="blueprint"] .bp-plus::after { top: -35%; bottom: -35%; left: calc(50% - .75px); width: 1.5px; }
+
+/* Blueprint: blue duotone on case-study illustrations (UI screenshots stay in colour so they remain legible). */
+.case-study[data-theme="blueprint"] .bp-art { filter: url(#bp-duo); }
+
+/* Crunchyroll illustrations in blueprint: plain blue duotone, same as the other illustrations. */
+.case-study[data-theme="blueprint"] :is(img[src*="review-quotes"], img[src*="user-journey"], img[src*="learnings-notebook"], img[src*="result-metrics"], img[src*="user-flows"]) { filter: url(#bp-duo); }
+
+/* The posters, WebM and MP4 encodings share normalized device outlines.
+   Clip just the static outer matte, never the changing pixels inside the screen. */
+.case-study video[data-device="upright"]:not(:fullscreen) {
+  clip-path: polygon(
+    14.491% 9.676%,
+    13.380% 10.880%,
+    12.639% 12.917%,
+    12.546% 24.028%,
+    12.083% 24.398%,
+    12.083% 27.083%,
+    12.454% 27.269%,
+    12.454% 30.324%,
+    12.083% 30.509%,
+    12.083% 36.620%,
+    12.361% 36.620%,
+    12.546% 36.898%,
+    12.546% 38.565%,
+    12.083% 38.750%,
+    12.083% 44.861%,
+    12.546% 45.046%,
+    12.546% 85.231%,
+    12.824% 87.731%,
+    13.009% 87.824%,
+    13.194% 88.565%,
+    14.213% 89.861%,
+    15.694% 90.972%,
+    17.824% 91.991%,
+    20.509% 92.731%,
+    23.009% 93.009%,
+    74.491% 93.102%,
+    78.657% 92.824%,
+    80.787% 92.361%,
+    83.380% 91.343%,
+    85.602% 89.769%,
+    86.620% 88.380%,
+    87.176% 85.880%,
+    87.176% 42.731%,
+    87.824% 42.546%,
+    87.824% 32.824%,
+    87.176% 32.546%,
+    87.176% 13.935%,
+    86.806% 11.898%,
+    85.972% 10.417%,
+    84.398% 9.028%,
+    81.991% 7.824%,
+    79.398% 7.083%,
+    75.509% 6.713%,
+    24.213% 6.713%,
+    20.787% 6.991%,
+    19.120% 7.361%,
+    16.620% 8.287%);
+}
+.case-study video[data-device="landscape"]:not(:fullscreen) {
+  clip-path: polygon(
+    9.714% 20.880%,
+    9.401% 22.361%,
+    9.245% 23.843%,
+    9.245% 25.139%,
+    9.141% 25.509%,
+    9.141% 74.120%,
+    9.401% 77.269%,
+    10.130% 80.046%,
+    11.276% 82.361%,
+    12.682% 84.028%,
+    13.776% 84.676%,
+    14.870% 84.954%,
+    16.901% 85.139%,
+    25.703% 85.139%,
+    25.807% 85.509%,
+    28.516% 85.509%,
+    28.568% 85.139%,
+    31.484% 85.139%,
+    31.693% 85.602%,
+    37.474% 85.602%,
+    37.422% 85.324%,
+    37.526% 85.139%,
+    39.349% 85.139%,
+    39.505% 85.602%,
+    45.234% 85.602%,
+    45.339% 85.139%,
+    83.151% 85.139%,
+    86.224% 84.676%,
+    87.266% 84.028%,
+    88.568% 82.546%,
+    89.401% 81.065%,
+    90.234% 78.843%,
+    90.599% 77.083%,
+    90.859% 73.194%,
+    90.859% 26.528%,
+    90.755% 24.306%,
+    90.495% 21.898%,
+    90.391% 21.806%,
+    90.130% 20.417%,
+    89.245% 18.194%,
+    88.255% 16.620%,
+    87.161% 15.509%,
+    85.964% 14.861%,
+    83.984% 14.491%,
+    43.307% 14.583%,
+    43.151% 14.398%,
+    43.099% 13.935%,
+    33.828% 13.935%,
+    33.672% 14.491%,
+    16.016% 14.491%,
+    15.703% 14.676%,
+    13.984% 14.861%,
+    13.047% 15.324%,
+    12.109% 16.157%,
+    11.328% 17.176%,
+    10.547% 18.565%);
+}
+
+.persona-panel:first-child { --matte: url(#persona-matte-0); }
+.persona-panel:last-child { --matte: url(#persona-matte-1); }
+.persona-panel img { filter: var(--matte); }
+.case-study[data-theme="dark"] .persona-panel img { filter: none; }
+.case-study[data-theme="blueprint"] .persona-panel img { filter: var(--matte) url(#bp-duo); }
+.case-study[data-theme="dark"] .persona-panel { background: #2b2a27; }
+
+/* Anamorphic encodings and their square-pixel posters share a single display box. */
+.case-study video[data-device="upright"] { aspect-ratio: 9 / 16; object-fit: fill; }
+.case-study video[data-device="landscape"] { aspect-ratio: 16 / 9; object-fit: fill; }
+
+/* Match the Epic Gains tool tiles across every case study. */
+.case-study .case-tool {
+  box-shadow: inset 0 0 0 2px var(--color-line), 0 2px 5px rgb(0 0 0 / 6%);
+}
+.case-study:not([data-theme="blueprint"]) .case-tool[data-brand="Claude"] {
+  background-color: #f1ebd9;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 6%);
+}
+.case-study:not([data-theme="blueprint"]) .case-tool[data-brand="Notion"] {
+  box-shadow: inset 0 0 0 2px #000, 0 2px 5px rgb(0 0 0 / 6%);
+}
+.case-study[data-theme="blueprint"] .case-tool {
+  background-color: #fff;
+  border-color: var(--color-main);
+  box-shadow: inset 0 0 0 2px var(--bp-line);
+  margin-right: -8px;
+}
+.case-study[data-theme="blueprint"] .case-tool:last-child { margin-right: 0; }
+
+/* Dark mode uses the same warm charcoal on first paint, overscroll and navigation. */
+:root:has(.landing-surface[data-theme="dark"]),
+:root:has(.landing-surface[data-theme="dark"]) body { background-color: #1C1B19; color-scheme: dark; }
+:root:has(.dock-layer[data-palette="dark"]) :is(.theme-toggle, #landing-scroll):focus-visible { outline-color: #E01B24; }
+
+.landing-surface[data-theme="dark"] .hobby-dot[data-selected]::before,
+:root:has(.landing-surface[data-theme="dark"]) #footer .status-dot > span {
+  background: #E01B24;
+  box-shadow: none;
+}
+.landing-surface[data-theme="dark"] .led-clock[data-hover="true"] .led-dot[data-on="true"] { fill: #E01B24; }
+.landing-surface[data-theme="dark"] .sel-hl { background-image: linear-gradient(#e01b2433,#e01b2433); }
+:root:has(.landing-surface[data-theme="dark"]) #footer ::selection { background: #E01B24; color: white; }
+.dock-layer[data-palette="dark"], .theme-blend[data-mode="dark"] { --color-accent: #E01B24; }
+.dock-layer[data-palette="dark"] a[aria-current="page"] .dock-tile {
+  box-shadow: inset 0 -2px #E01B24;
+}
+
+.case-study[data-theme="dark"] .bp-badge :is(span,svg) { color: white; }
+:root:has(.dock-layer[data-palette="dark"]) .led-clock[data-hover="true"] .led-dot[data-on="true"] { fill: #E01B24; }
+:root:has(.dock-layer[data-palette="dark"]) :focus-visible { outline-color: #E01B24; }
+:root:has(.dock-layer[data-palette="dark"]) {
+  accent-color: #E01B24;
+  scrollbar-color: #777672 #1C1B19;
+}
+:root:has(.dock-layer[data-palette="dark"]) :is(#footer .frost-pill, .case-pill) {
+  color: #1C1B19;
+  background: #f6f5f3;
+}
+:root:has(.dock-layer[data-palette="dark"]) :is(#footer .top-pill, .case-pill):is(:hover,:focus-visible) {
+  background: #E01B24;
+  border-color: #E01B24;
+  color: white;
+}
+
+
+/* Source SVGs live in crunchyroll/diagrams. Each part can be themed independently. */
+.case-vector { display: block; min-width: 0; width: 100%; }
+.illustration-art { display: block; }
+.case-vector > svg, .illustration-art > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.case-vector text { font-family: var(--font-body); letter-spacing: normal; }
+.case-vector[data-diagram="banner-wireframes"] > svg { max-height: clamp(220px, 58vw, 760px); }
+.case-study[data-theme="blueprint"] .case-vector:not([data-diagram="banner-wireframes"]) { filter: url(#bp-duo); }
+.case-study[data-theme="dark"] .case-vector {
+  --flow-paper: #43413d;
+  --flow-ink: #fff;
+  --flow-line: #cccac5;
+  --result-ink: #fff;
+  --result-paper: #373532;
+}
+.case-study[data-theme="dark"] .flow-shape { fill: var(--flow-paper); stroke: var(--flow-line); }
+.case-study[data-theme="dark"] .flow-links { stroke: var(--flow-line); }
+.case-study[data-theme="dark"] [data-flow] text { fill: var(--flow-ink); }
+.case-study[data-theme="dark"] [data-column] { --cell-ink: var(--flow-ink); --cell-fill: var(--flow-paper); }
+.case-study[data-theme="dark"] [data-column="after"] { --cell-ink: var(--result-ink); --cell-fill: var(--result-paper); }
+.case-study[data-theme="dark"] [data-column] text { fill: var(--cell-ink); }
+.case-study[data-theme="dark"] [data-column] [data-row] rect { stroke: var(--cell-ink); }
+.case-study[data-theme="dark"] [data-column="before"] [data-row]:not([data-row="0"]) text { fill: #f7f5f0; }
+.case-study[data-theme="dark"] :is([data-column="tasks"] [data-row], [data-column] [data-row="0"]) rect { fill: var(--cell-fill); stroke: none; }
+.case-study[data-theme="dark"] :is(.wire-label,.wire-note) { fill: #f7f5f0; }
+.case-study[data-theme="dark"] .wire-links { stroke: #ddd9d1; }
+.case-study[data-theme="dark"] .wire-note rect { fill: #363430; fill-opacity: 1; stroke: #dedbd5; }
+.case-study[data-theme="dark"] .wire-note[data-direction="B"] { fill: var(--flow-ink); }
+.case-study[data-theme="dark"] .wire-note[data-direction="B"] rect { fill: var(--flow-paper); stroke: var(--flow-line); }
+
+/* Dark illustration panels and white-on-red marks. */
+.case-study[data-theme="dark"] .case-vector { --panel: #2b2a27; --panel-edge: #514f4a; }
+.case-study[data-theme="dark"] .bp-chip.bg-bad { background: #494743; color: white; }
+.case-study[data-theme="dark"] .bp-chip:is(.bg-bad, .bg-accent) .opacity-55 { opacity: 1; }
+.case-study[data-theme="dark"] img[src$="/prime-video-logo.svg"] { filter: brightness(0) invert(1); }
+.case-study[data-theme="dark"] [data-flow] [data-step="0"] .flow-shape,
+.case-study[data-theme="dark"] [data-column] [data-row="0"] rect {
+  fill: var(--color-accent);
+  stroke: none;
+}
+.case-study[data-theme="dark"] .wire-note[data-direction] rect { fill: var(--panel); stroke: var(--panel-edge); }
+
+
+.figure-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--color-line);
+}
+.figure-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 10px 6px 12px;
+  font: 600 clamp(12px, 2.5vw, 15px)/1.25 var(--font-body);
+  text-wrap: balance;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.figure-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+}
+.figure-tabs button:is([aria-selected="true"], :hover) { color: var(--color-ink); }
+.figure-tabs button[aria-selected="true"]::after { transform: scaleX(1); }
+.figure-tabs button:focus-visible { outline: 2px solid var(--color-accent-dark); outline-offset: -3px; }
+.figure-panels {
+  position: relative;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  overflow-anchor: none;
+}
+.figure-panels > [role="tabpanel"] {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 1;
+}
+.figure-panels > [aria-hidden="true"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .figure-tabs button::after { transition: transform .22s ease; }
+  .figure-panels { transition: padding-bottom 420ms cubic-bezier(.22,.75,.24,1); }
+  .figure-panels > [role="tabpanel"] { transition: opacity 220ms ease-in-out; }
+}
+@media (max-width: 767px) {
+  .case-vector:is([data-diagram="user-journey"], [data-diagram$="-before-after"], [data-diagram="result-metrics"]) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .case-vector[data-diagram$="-before-after"] .illustration-art { min-width: 1040px; }
+  .case-vector[data-diagram="result-metrics"] > svg { min-width: 680px; }
+  .case-vector[data-diagram="user-journey"] :is(.illustration-art, .dot-figures) { min-width: 1440px; }
+}
+
+/* Case-study footer navigation uses the destination's full-size cover. */
+.case-change {
+  opacity: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  touch-action: none;
+  isolation: isolate;
+}
+/* The sticky nav and fixed switch both use the full available page width.
+   Using the larger safe inset keeps the pair symmetric in landscape. */
+.case-nav, .theme-blend[data-page="case"] {
+  --case-control-size: 36px;
+  --case-top: max(24px, env(safe-area-inset-top, 0px));
+  --case-side: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+@media (min-width: 48rem) {
+  .case-nav, .theme-blend[data-page="case"] {
+    --case-top: max(40px, env(safe-area-inset-top, 0px));
+    --case-side: max(48px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+  /* Preserve the desktop space previously occupied by the inline nav and gap. */
+  .case-study .cover-space { margin-top: calc(2rem + 60px); }
+}
+@media (min-width: 64rem) {
+  .case-nav, .theme-blend[data-page="case"] {
+    --case-side: max(64px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+}
+.case-nav {
+  top: var(--case-top);
+  height: 0;
+  padding-inline: var(--case-side);
+}
+.case-nav .case-pill, .theme-blend[data-page="case"] .theme-toggle {
+  height: var(--case-control-size);
+}
+.theme-blend[data-page="case"] .theme-toggle {
+  top: var(--case-top);
+  right: var(--case-side);
+  width: var(--case-control-size);
+  display: grid;
+  place-items: center;
+}
+
+/* Use identical bounds during the flight, footer fade and final layout. */
+.project-cover-frame {
+  position: absolute;
+  inset: 8px 8px auto;
+  height: calc(100svh - 16px);
+  overflow: hidden;
+  border-radius: 4px;
+  background: #111;
+}
+.project-mockup { object-fit: contain; }
+.case-change-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+@media (width < 48rem), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .project-cover-frame {
+    --compact-cover: 1;
+    width: calc(100% - 16px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  #selected-work .work-media { aspect-ratio: 16 / 9; }
+  /* Override the desktop per-project width/height on all four surfaces. */
+  .project-mockup {
+    /* Keep the natural width for the scroll canvas too. */
+    width: auto !important;
+    height: var(--device-height, 82%) !important;
+    flex: none;
+  }
+  .mock-crunchyroll { --device-height: 65%; }
+  .mock-epic-gains { --device-height: 86%; }
+  .case-nav .case-pill {
+    width: var(--case-control-size);
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+  .case-nav .case-pill span { display: none; }
+  .case-study .cover-space {
+    align-self: center;
+    width: calc(100% + 2rem - 16px);
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin-top: calc(8px - 1.5rem);
+    margin-bottom: calc(28px - 2.5rem);
+  }
+}
+@media (min-width: 48rem) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .case-study .cover-space {
+    width: calc(100% + 2.5rem - 16px);
+    margin-top: calc(8px - 2.5rem);
+    margin-bottom: calc(28px - 60px);
+  }
+}
+
+/* One inset for case-study content, with captions outside the frame.
+   Standalone artwork stays on the page background. */
+.case-study { --media-inset: 8px; }
+@media (min-width: 48rem) {
+  .case-study { --media-inset: 16px; }
+}
+.case-study :is(.fig-box, .media-inset) {
+  box-sizing: border-box;
+  padding: var(--media-inset);
+  min-width: 0;
+}
+.case-study .fig-box > figure { gap: var(--media-inset); }
+.case-study .comparison-size { container-type: inline-size; }
+.case-study .comparison-stage {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: min(calc(100cqw * var(--active-ratio)), clamp(220px, 58vw, 760px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-study .comparison-stage { transition: height 420ms cubic-bezier(.22,.75,.24,1); }
+}
+
+/* Match the vertical limits of the two existing phone clip paths.
+   The recording keeps its native proportions and only hidden pixels overhang. */
+.case-study .device-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--video-ratio) / var(--visible-height);
+  overflow: hidden;
+}
+.device-viewport[data-orientation="upright"] {
+  --video-ratio: .5625;
+  --visible-height: .86389;
+  --mask-top: 6.713%;
+}
+.device-viewport[data-orientation="landscape"] {
+  --video-ratio: 1.77777778;
+  --visible-height: .71667;
+  --mask-top: 13.935%;
+}
+.case-study .device-viewport video:not(:fullscreen) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: translateY(calc(-1 * var(--mask-top)));
+}
+
+/* A short case by default, with the original evidence available on demand. */
+.case-brief, .case-detail {min-width:0;color:var(--color-ink-0)}
+.case-brief h2, .case-detail summary, .case-recording summary {
+  font-family:var(--font-display); font-weight:700; line-height:1.25; letter-spacing:-.02em;
+}
+.case-brief p {font: 500 1.0625rem/1.6 var(--font-body);color:var(--color-ink-2);max-width:70ch;margin:10px 0 22px}
+.brief-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin:24px 0}
+.brief-grid > div {border-top:2px solid var(--color-line);padding-top:16px}
+.brief-grid h2,.case-brief aside h2 {font-size:1.18rem}
+.brief-grid p {font-size:1rem;margin-bottom:0}
+.case-brief article {margin:clamp(38px,6vw,72px) 0}
+.case-brief article h2 {font-size:clamp(24px,3vw,34px);max-width:38ch}
+.case-brief aside {border-left:3px solid var(--color-accent);padding:18px 24px;background:var(--color-surface-1);margin-bottom:52px}
+.case-brief aside p {margin-bottom:0}
+.case-detail, .case-recording {border-block-start:1px solid var(--color-line)}
+.case-detail {margin-top:-2.5rem}
+@media(min-width:48rem){.case-detail{margin-top:-60px}}
+.case-detail summary,.case-recording summary {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0;font-size:clamp(18px,2vw,22px);cursor:pointer;list-style:none}
+.case-detail summary::-webkit-details-marker,.case-recording summary::-webkit-details-marker {display:none}
+.case-detail summary::after,.case-recording summary::after {content:'+';font:500 24px/1 var(--font-mono-ui)}
+.case-detail[open]>summary::after,.case-recording[open]>summary::after {content:'−'}
+.case-detail summary:focus-visible,.case-recording summary:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.detail-content {padding:18px 0 40px}
+.case-recording iframe,.case-recording video {width:100%;aspect-ratio:16/9;background:#111}
+.brief-live,.case-recording a {display:inline-block;text-decoration:underline;text-underline-offset:4px;margin-block:12px}
+@media(max-width:700px){.brief-grid{grid-template-columns:1fr}.brief-grid>div{padding-top:12px}.brief-grid p{margin-top:5px}}
+
+/* Deck swipe: each card is ONE promoted layer. Inner will-change / translateZ / backface layers
+   multiplied by the stack size get evicted and rebuilt when the stack reorders, which flashes white. */
+.deck-card *, .deck-card *::before, .deck-card *::after { will-change: auto !important; backface-visibility: visible !important; -webkit-backface-visibility: visible !important; }
+.deck-card .hobby-shadow, .deck-card .bp-grain, .deck-card .hobby-pill.hobby-pill, .deck-card .interest-media { transform: none !important; }
+.deck-card .hobby-card { animation: none !important; }
+.deck-card { will-change: transform !important; backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important; }
+
+/* Deck: a slight lift on tap/hover. Position only (no scale or rotate), so the card is never re-rasterised. */
+.deck-card .hobby-lift:not(.overflow-hidden) { transform: translateY(calc(var(--ly, 0px) * .55)) !important; transition: transform .32s cubic-bezier(.2,.9,.3,1) !important; }
+@media (prefers-reduced-motion: reduce) { .deck-card .hobby-lift:not(.overflow-hidden) { transition: none !important; } }

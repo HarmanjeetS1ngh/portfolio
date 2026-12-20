@@ -1,13 +1,13 @@
 # Harmanjeet Singh
 
-> Portfolio of Harmanjeet Singh, a Product Designer making interfaces feel less like work and more like instinct.
+> Portfolio of Harmanjeet Singh, a UX Designer based in Punjab, India, working with Figma, UX research and AI-assisted prototypes.
 
 ## Case studies
 
-- [Crunchyroll redesign](https://portfolio-enhanced.harman150304.workers.dev/#/work/crunchyroll): UX case study
-- [TheSecureLancer](https://portfolio-enhanced.harman150304.workers.dev/#/work/securelancer): Client website design and development
-- [Epic Gains](https://portfolio-enhanced.harman150304.workers.dev/#/work/epic-gains): Fitness app redesign
+- [Crunchyroll redesign](https://www.theharmonicone.me/#/work/crunchyroll): UX case study
+- [TheSecureLancer](https://www.theharmonicone.me/#/work/securelancer): Client design and AI-assisted implementation as delivered
+- [Epic Gains](https://www.theharmonicone.me/#/work/epic-gains): Second-place fitness prototype at ProtoThon 2026
 
 ## Other
 
-- [Lab](https://portfolio-enhanced.harman150304.workers.dev/#/lab): Experiments and photography
+- [Lab](https://www.theharmonicone.me/#/lab): Gurdaspur map, design systems, prototypes and photography

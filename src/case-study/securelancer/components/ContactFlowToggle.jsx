@@ -53,7 +53,7 @@ const EmojiTraveler = ({ stepSpacing, isAfter = false, emojiList }) => {
           transition={{ duration: 0.15 }}
           className="absolute w-6 h-6 flex items-center justify-center"
         >
-          <Player
+          <Player className="bp-art"
             src={emojiList[step]}
             autoplay
             loop
@@ -199,12 +199,12 @@ export default function ContactFlowToggle() {
 
   return (
     <figure className="flex flex-col gap-4">
-      <div className="mx-auto inline-flex items-center gap-0.5 rounded-full border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
+      <div className="mx-auto inline-grid auto-cols-fr grid-flow-col items-center rounded-[2px] border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
         <button
           type="button"
           onClick={() => setShowAfter(false)}
           aria-pressed={!showAfter}
-          className={`relative z-10 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 rounded-[2px] px-6 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             !showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
@@ -214,20 +214,20 @@ export default function ContactFlowToggle() {
           type="button"
           onClick={() => setShowAfter(true)}
           aria-pressed={showAfter}
-          className={`relative z-10 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 rounded-[2px] px-6 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
           After
         </button>
         <motion.div
-          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-full border border-line-soft bg-white shadow-sm z-0"
-          animate={{ left: showAfter ? 'calc(50% + 3px)' : '6px' }}
+          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-[2px] border border-line-soft bg-white shadow-sm z-0"
+          animate={{ left: showAfter ? '50%' : '6px' }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
         />
       </div>
 
-      <div className="mx-auto w-full max-w-lg overflow-hidden rounded-lg border border-line-soft bg-placeholder p-6 md:p-10">
+      <div className="mx-auto w-full max-w-lg overflow-hidden rounded-[2px]">
         <AnimatePresence mode="wait">
           {showAfter ? <AfterView key="after" /> : <BeforeView key="before" />}
         </AnimatePresence>

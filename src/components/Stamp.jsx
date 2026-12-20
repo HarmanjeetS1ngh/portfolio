@@ -1,34 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
 import { APPEAR_EASE } from './Appear.jsx';
 
 /**
- * The red seal (picture only). Behaviour is modelled on the floating 3D pieces in the
+ * The perforated foil seal. Behaviour is modelled on the floating 3D pieces in the
  * td-royfolio Framer reference, which are built from three layered effects:
  *
- *   1. APPEAR  – opacity 0 -> 1 and scale 1.2 -> 1 (spring, bounce .2, 1.1s). Here it starts at
+ *   1. APPEAR  â€“ opacity 0 -> 1 and scale 1.2 -> 1 (spring, bounce .2, 1.1s). Here it starts at
  *                `startAt`, the same moment as the intro paragraph, so the two arrive together.
- *   2. FLOAT   – a "mirror" loop: it eases out to an offset and back again, forever
+ *   2. FLOAT   â€“ a "mirror" loop: it eases out to an offset and back again, forever
  *                (3.5s for the lift, 5.2s for the tilt, ease [.44,0,.56,1]).
- *   3. SCROLL  – position is tied to scrollY (linear, not time-based) and run through the same
+ *   3. SCROLL  â€“ position is tied to scrollY (linear, not time-based) and run through the same
  *                stiff spring the reference uses (stiffness 400, damping 40, mass .1). Scrolling
  *                down carries the seal to the right edge; scrolling up returns it to its spot.
  *
  * Mount it directly inside the hero <section> (position: relative):
- *   <Stamp reduce={reduce} startAt={DRAG_DONE + 0.2} />
+ *   <Stamp progress={progress} reduce={reduce} startAt={DRAG_DONE + 0.2} />
  */
-const SRC = '/stamp/stamp-final.webp';
-const SCROLL_RANGE = 0.6; // the move completes after this fraction of a viewport of scrolling
+// Cycles renders sampled at equal angles between -7 and +7 degrees.
+const LAST = 12;
+const foil = Array.from({ length: LAST + 1 }, (_, i) => '/stamp/satin-' + i + '.webp');
+const floatEase = 'cubic-bezier(.44,0,.56,1)';
 const MAX_TRAVEL = 120; // px, the most the seal slides sideways on scroll (it stops at the edge if that is nearer)
 const TUCK = 0.3; // fraction of the seal that slides past the right edge when scrolled away
 const LIFT = 24; // px the seal also drifts upward while scrolling away (minimum)
 const LIFT_RATIO = 0.2; // ...and it grows to this fraction of the horizontal trip
 const LIFT_MAX = 72; // px cap
 const REST_ROTATE = -6; // deg, resting tilt
-const SOFT = [0.44, 0, 0.56, 1]; // the reference's loop easing
 
-export default function Stamp({ reduce, startAt = 0.2 }) {
+export default function Stamp({ progress, reduce, startAt = 0.2 }) {
   const box = useRef(null);
+  const bob = useRef(null);
+  const stack = useRef(null);
+  const art = useRef(null);
   const mountedAt = useRef(performance.now());
   // null until the picture is decoded; then the time left until `startAt`, so it never pops in
   // half-loaded and still lands exactly with the text.
@@ -36,23 +40,19 @@ export default function Stamp({ reduce, startAt = 0.2 }) {
 
   useEffect(() => {
     let alive = true;
-    const img = new Image();
-    img.src = SRC;
+    const img = art.current;
     const done = () => {
       if (!alive) return;
       const elapsed = (performance.now() - mountedAt.current) / 1000;
       setDelay(Math.max(0, startAt - elapsed));
     };
-    (img.decode ? img.decode() : new Promise((r) => (img.onload = r))).then(done, done);
+    (img.decode ? img.decode() : img.complete ? Promise.resolve() : new Promise(r => img.addEventListener("load", r, { once: true }))).then(done, done);
     return () => {
       alive = false;
     };
   }, [startAt]);
 
   // ---- scroll-linked position (reversible) -------------------------------------------------
-  const { scrollY } = useScroll();
-  const raw = useTransform(scrollY, (v) => Math.min(1, Math.max(0, v / (window.innerHeight * SCROLL_RANGE))));
-  const progress = useSpring(raw, { stiffness: 400, damping: 40, mass: 0.1 });
   // distance to the right edge, measured from the resting box (the outer box is never transformed)
   const tc = useRef(null); // cached travel distance: no layout read per scroll frame
   useEffect(() => {
@@ -76,12 +76,39 @@ export default function Stamp({ reduce, startAt = 0.2 }) {
   const shown = delay !== null;
   const d = delay ?? 0;
 
+  useEffect(() => {
+    if (!shown || reduce) return;
+    const lift = bob.current.getAnimations().find(a => a.animationName === 'hero-bob');
+    if (!lift) return;
+    let disposed = false;
+    const fades = [];
+    const plates = Array.from(stack.current.children);
+    // Keep the first plate visible until all of the reflection angles are ready.
+    // Share the lift's clock, including its delay and reverse half, even on slow loads.
+    Promise.all([lift.ready, ...plates.map(img => img.decode())]).then(() => {
+      if (disposed || lift.startTime == null) return;
+      const { duration, delay, direction, iterations } = lift.effect.getTiming();
+      plates.forEach((img, i) => {
+        const keys = [{ offset: i / LAST, opacity: 1 }];
+        if (i > 0) keys.unshift({ offset: (i - 1) / LAST, opacity: 0 });
+        if (i < LAST) keys.push({ offset: (i + 1) / LAST, opacity: 0 });
+        if (i > 1) keys.unshift({ offset: 0, opacity: 0 });
+        if (i < LAST - 1) keys.push({ offset: 1, opacity: 0 });
+        const fade = img.animate(keys, {
+          duration, delay, direction, iterations, easing: floatEase, fill: 'both',
+        });
+        fade.startTime = lift.startTime;
+        fades.push(fade);
+      });
+    }).catch(() => { /* A missing plate leaves the still render in place. */ });
+    return () => { disposed = true; fades.forEach(fade => fade.cancel()); };
+  }, [shown, reduce, d]);
+
   return (
-    // blend on the outer wrapper so the picture's white multiplies away against the page
     <div
       ref={box}
       aria-hidden="true"
-      className="pointer-events-none absolute right-[clamp(12px,4vw,72px)] bottom-32 z-0 size-[clamp(72px,13vw,150px)] md:top-[46%] md:right-auto md:bottom-auto md:left-[min(calc(50%_+_2.115*clamp(60px,16vw,200px)_+_64px),calc(75%_+_1.0575*clamp(60px,16vw,200px)_-_var(--s)/2))] md:[--s:clamp(72px,min(13vw,calc(16.16vw_-_32px)),150px)] md:size-[var(--s)] md:-translate-y-1/2"
+      className="hero-float pointer-events-none absolute right-[clamp(12px,4vw,72px)] bottom-32 z-0 size-[clamp(72px,13vw,150px)] md:top-[46%] md:right-auto md:bottom-auto md:left-[min(calc(50%_+_2.115*clamp(60px,16vw,200px)_+_64px),calc(75%_+_1.0575*clamp(60px,16vw,200px)_-_var(--s)/2))] md:[--s:clamp(72px,min(13vw,calc(16.16vw_-_32px)),150px)] md:size-[var(--s)] md:-translate-y-1/2"
     >
       {/* 3. scroll */}
       <motion.div className="size-full" style={reduce ? { rotate: REST_ROTATE } : { x, y, rotate: spin }}>
@@ -96,17 +123,29 @@ export default function Stamp({ reduce, startAt = 0.2 }) {
           }}
         >
           {/* 2. float (mirror loop, starts once the appear has settled) */}
-          <motion.div
-            className="size-full"
-            initial={{ y: 0, rotate: REST_ROTATE }}
-            animate={reduce || !shown ? { y: 0, rotate: REST_ROTATE } : { y: -12, rotate: -2 }}
-            transition={{
-              y: { delay: d + 0.7, duration: 3.5, ease: SOFT, repeat: Infinity, repeatType: 'mirror' },
-              rotate: { delay: d + 1.0, duration: 5.2, ease: SOFT, repeat: Infinity, repeatType: 'mirror' },
-            }}
-          >
-            <img src={SRC} alt="" draggable="false" decoding="async" className="size-full object-contain select-none" />
-          </motion.div>
+          <div ref={bob} className="size-full" style={reduce || !shown ? undefined : {
+            animation: 'hero-bob 3.5s ' + floatEase + ' ' + (d + .7) + 's infinite alternate'
+          }}>
+            <div className="size-full" style={{
+              transform: 'rotate(' + REST_ROTATE + 'deg)',
+              '--tilt-end': '-2deg',
+              animation: reduce || !shown ? undefined : 'hero-tilt 5.2s cubic-bezier(.44,0,.56,1) ' + (d + 1) + 's infinite alternate'
+            }}>
+              <div ref={stack} className="relative isolate size-full">
+                {(reduce ? [foil[6]] : shown ? foil : [foil[0]]).map((src, i) => (
+                  <img key={i} ref={i === 0 ? art : undefined} src={src} alt=""
+                    draggable="false" decoding="async" fetchPriority={i ? 'low' : 'auto'}
+                    onError={i ? undefined : e => {
+                      const img = e.currentTarget;
+                      if (img.getAttribute('src') === src) img.src = '/stamp/satin-still.png';
+                    }}
+                    className="absolute inset-0 size-full select-none"
+                    style={{ opacity: i ? 0 : 1, mixBlendMode: i ? 'plus-lighter' : 'normal' }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </motion.div>
       </motion.div>
     </div>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Email / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="100%" y2="100%">
+      <stop stop-color="#bcc3e6"/>
+      <stop offset="1" stop-color="#dce0f4"/>
+    </linearGradient>
+    <linearGradient id="seal" x2="100%" y2="100%">
+      <stop stop-color="#7d8aca"/>
+      <stop offset="1" stop-color="#a4addb"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <rect x="31" y="36" width="114" height="104" rx="22" fill="url(#paper)"/>
+  <path fill="url(#seal)" d="M31 58a22 22 0 0 1 22-22h70a22 22 0 0 1 22 22v11l-47 35q-10 7-20 0L31 68Z"/>
+</svg>

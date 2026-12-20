@@ -1,12 +1,33 @@
 import Hero from './components/Hero.jsx';
 import Reveal from './components/Reveal.jsx';
-import Icon from './components/Icon.jsx';
-import ContactFlowToggle from './components/ContactFlowToggle.jsx';
+import Icon from '../Icon.jsx';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Recon from './components/Recon.jsx';
 import NextProjects from './components/NextProjects.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
-import { SectionDivider, H3, P, HighlightCard, HighlightVideoPair, BeforeAfterToggle, RailStepper, TagChip, DecisionCard, Callout, QuoteCallout, DesignChallenge, toneAt } from './components/ui.jsx';
+import { FigFrame, SectionDivider, H3, P, HighlightCard, HighlightVideoPair, BeforeAfterToggle, FigureTabs, TagChip, DecisionCard, Callout, QuoteCallout, DesignChallenge, toneAt } from '../ui.jsx';
 import { meta, stats, highlights, processTags, interactionModels, trustSignals } from './content.js';
+
+const ContactFlowToggle = lazy(() => import('./components/ContactFlowToggle.jsx'));
+
+// Keep Lottie and its eight animations off the cover's critical path.
+function ContactFlow() {
+  const ref = useRef(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '900px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="min-h-[340px]">
+    {ready && <Suspense fallback={null}><ContactFlowToggle /></Suspense>}
+  </div>;
+}
 
 export default function App() {
   return (
@@ -54,13 +75,13 @@ export default function App() {
       {/* Highlights */}
       <Reveal>
         <SectionDivider label="Highlights" />
-        <div className="flex flex-col gap-8 rounded-2xl bg-accent-soft p-4 md:gap-10 md:p-8">
-          {highlights.map((h) => (
-            <HighlightCard key={h.n} n={h.n} type={h.type} src={h.src} poster={h.poster} video={h.video} alt={h.alt} width={h.width} height={h.height}>
+        {highlights.map((h) => (
+          <FigFrame key={h.n}>
+            <HighlightCard n={h.n} type={h.type} src={h.src} poster={h.poster} video={h.video} alt={h.alt} width={h.width} height={h.height}>
               {h.caption}
             </HighlightCard>
-          ))}
-        </div>
+          </FigFrame>
+        ))}
       </Reveal>
 
       {/* Context & Problem */}
@@ -81,7 +102,7 @@ export default function App() {
           rather than distinctly belonging to this particular consultant.
         </P>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame>
           <BeforeAfterToggle
             n={1}
             before={{ src: '/work/securelancer/before-homepage.webp', alt: 'The original TheSecureLancer homepage', width: 1949, height: 1150 }}
@@ -89,7 +110,7 @@ export default function App() {
           >
             Before and after: the homepage redesign.
           </BeforeAfterToggle>
-        </div>
+        </FigFrame>
       </Reveal>
 
       {/* Process */}
@@ -153,7 +174,7 @@ export default function App() {
           might need.
         </P>
 
-        <div className="mt-10 mb-10 flex flex-col gap-10 rounded-2xl bg-accent-soft p-4 md:gap-14 md:p-8">
+        <FigFrame>
           <HighlightCard
             n={2}
             type="IMG"
@@ -162,7 +183,8 @@ export default function App() {
           >
             The original 26-service wall.
           </HighlightCard>
-
+        </FigFrame>
+        <FigFrame>
           <HighlightCard
             n={3}
             type="VID"
@@ -175,7 +197,7 @@ export default function App() {
           >
             Chunked into categories and cards.
           </HighlightCard>
-        </div>
+        </FigFrame>
         <P>
           For the <strong>FAQs</strong>, I looked at the kinds of questions people commonly ask during initial scope
           conversations and the general queries found on expert freelance profiles. I then used{' '}
@@ -183,7 +205,7 @@ export default function App() {
           process every question at once.
         </P>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame>
           <HighlightCard
             n={4}
             type="VID"
@@ -196,7 +218,7 @@ export default function App() {
           >
             FAQs collapsed by default.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Reducing the jargon</H3>
         <P>
@@ -228,7 +250,7 @@ export default function App() {
 
         {/* width/height = each clip's true display ratio (the tablet clip has a non-square pixel
             aspect ratio, so it is 695:861, not its 1390x1080 encoded size) */}
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame>
           <HighlightVideoPair
             n={5}
             type="VID"
@@ -236,22 +258,22 @@ export default function App() {
               {
                 src: '/work/securelancer/drawer-tablet.mp4',
                 poster: '/work/securelancer/drawer-tablet-poster.webp',
-                width: 695,
-                height: 861,
+                width: 232,
+                height: 281,
                 alt: 'Screen recording of the service drawer interaction on tablet',
               },
               {
                 src: '/work/securelancer/drawer-mobile.mp4',
                 poster: '/work/securelancer/drawer-mobile-poster.webp',
-                width: 267,
-                height: 530,
+                width: 540,
+                height: 1051,
                 alt: 'Screen recording of the service drawer interaction on mobile',
               },
             ]}
           >
             Service drawer interaction on tablet and mobile.
           </HighlightVideoPair>
-        </div>
+        </FigFrame>
 
         <P>
           I chose the <strong>side drawer</strong> because it allowed visitors to{' '}
@@ -269,8 +291,8 @@ export default function App() {
           need or <strong>diagnose their own cybersecurity problem</strong>.
         </P>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <RailStepper
+        <FigFrame>
+          <FigureTabs
             n={6}
             steps={[
               { src: '/work/securelancer/before-contact-1.webp', alt: 'Old contact flow step 1 of 4: basic contact details', label: 'Contact details', width: 913, height: 765 },
@@ -279,8 +301,8 @@ export default function App() {
             ]}
           >
             The original 4-step contact flow.
-          </RailStepper>
-        </div>
+          </FigureTabs>
+        </FigFrame>
 
         <Callout icon="Info" tone="green">
           The original step counter had a UI bug where it displayed <strong>"of 3"</strong> until the visitor
@@ -293,9 +315,9 @@ export default function App() {
           "I need guidance," urgency, a short description, and availability.
         </P>
 
-        <div className="mt-10 mb-10">
-          <ContactFlowToggle />
-        </div>
+        <FigFrame>
+          <ContactFlow />
+        </FigFrame>
 
         <P>
           Before finalizing it, I ran an <strong>informal usability test</strong> with my sister and father, both
@@ -313,7 +335,7 @@ export default function App() {
           assumptions, but it showed exactly where testing could reveal something my reasoning had missed.
         </P>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame>
           <HighlightCard
             n={7}
             type="VID"
@@ -326,7 +348,7 @@ export default function App() {
           >
             Blur and arrow signal more below.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
 
         <H3>Designing trust with what already existed</H3>
@@ -350,7 +372,7 @@ export default function App() {
           })}
         </div>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame>
           <HighlightCard
             n={8}
             type="IMG"
@@ -361,7 +383,7 @@ export default function App() {
           >
             Testimonials on a dotted world map.
           </HighlightCard>
-        </div>
+        </FigFrame>
       </Reveal>
 
       {/* Proposal */}
@@ -375,7 +397,7 @@ export default function App() {
           follow as visitors move from understanding the brand to evaluating its work.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame mb="mb-4">
           <HighlightCard
             n={9}
             type="VID"
@@ -388,7 +410,7 @@ export default function App() {
           >
             Full website walkthrough.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>A low-effort path to the expert</H3>
         <P>
@@ -398,7 +420,7 @@ export default function App() {
           what they need, and move directly toward availability.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame mb="mb-4">
           <HighlightCard
             n={10}
             type="VID"
@@ -411,7 +433,7 @@ export default function App() {
           >
             Final contact experience.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Making case studies easier to relate to</H3>
         <P>
@@ -425,7 +447,7 @@ export default function App() {
           <strong>remove a small barrier</strong> between the visitor and the proof they are trying to understand.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame mb="mb-4">
           <HighlightCard
             n={11}
             type="VID"
@@ -438,7 +460,7 @@ export default function App() {
           >
             Multilingual case study experience.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Recon: a little help before the conversation</H3>
         <P>
@@ -451,7 +473,7 @@ export default function App() {
           <strong>one relevant case study and one relevant service</strong>. When they're ready, it can prepare a
           short summary for the booking flow.
         </P>
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame mb="mb-4">
           <HighlightCard
             n={12}
             type="VID"
@@ -464,7 +486,7 @@ export default function App() {
           >
             Recon conversation.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Testing Recon before it met a visitor</H3>
         <P>
@@ -523,7 +545,7 @@ export default function App() {
           from me and AI, so real visitors could still behave differently.
         </P>
         <P>
-          Most importantly, Recon hasn't been used by real visitors yet. After launch, I'd review{' '}
+          Most importantly, Recon hasn't been used by real visitors yet. With the site live, I'd review{' '}
           <strong>real conversations</strong> to find failure patterns that synthetic testing can't predict.
         </P>
 
@@ -554,14 +576,15 @@ export default function App() {
         </Callout>
 
         <P>
-          The site isn't live yet, so there is <strong>no post-launch data</strong>, and the previous version never had
-          enough real traffic to establish a reliable baseline. My usability testing was also{' '}
+          The website is live and working, but I don't have access to its analytics, so{' '}
+          <strong>I can't share post-launch metrics</strong>. The previous version never had enough real traffic to
+          establish a reliable baseline either. My usability testing was also{' '}
           <strong>informal and limited to two people</strong> close to me — so I don't claim that the redesign has
           already improved conversion or usability at scale.
         </P>
 
         <P>
-          Once the site launches, I'll validate the experience through <strong>booking completion</strong>, use of{' '}
+          With access to the analytics, I'd validate the experience through <strong>booking completion</strong>, use of{' '}
           <strong>"I need guidance,"</strong> and whether <strong>Recon conversations</strong> lead to service views,
           case-study reads, or bookings. Those signals will show whether the redesign is actually helping someone with a
           live security problem reach the expert more efficiently.

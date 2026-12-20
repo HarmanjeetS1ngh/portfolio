@@ -67,12 +67,10 @@ export const nextProjects = [
   {
     title: 'TheSecureLancer',
     href: '#/work/securelancer',
-    image: { src: '/work/epic-gains/next-securelancer.webp', alt: 'TheSecureLancer case study, shown as a teal game cartridge', width: 1182, height: 1194 },
   },
   {
     title: 'Crunchyroll',
     href: '#/work/crunchyroll',
-    image: { src: '/work/epic-gains/next-crunchyroll.webp', alt: 'Crunchyroll case study, shown as an orange game cartridge', width: 682, height: 724 },
   },
 ];
 

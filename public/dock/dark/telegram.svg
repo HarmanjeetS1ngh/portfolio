@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <title>Telegram</title>
+  <defs>
+    <linearGradient id="pearl" x2="25%" y2="100%">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbd8d1"/>
+    </linearGradient>
+    <linearGradient id="frost" x2="35%" y2="100%">
+      <stop stop-color="#faf8f3" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#bfbcb5" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(21.6 21.6) scale(4.15)" fill="none" stroke="#f4f2ec" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#frost)" d="m4 14 23-10q2.5-1 2 2l-5 21q-.5 2-2.5.7L12 20l-8-3q-3-1.5 0-3Z"/>
+    <path d="m12 20 10-9"/>
+  </g>
+</svg>

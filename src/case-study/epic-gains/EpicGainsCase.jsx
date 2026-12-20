@@ -1,6 +1,10 @@
+import Projection from '../Projection.jsx';
+import review_quotes from './diagrams/review-quotes.svg?raw';
+import { FigureImage } from '../ui.jsx';
+import { useTheme } from '../../landingTheme.js';
 import Hero from "./components/Hero.jsx";
 import Reveal from "./components/Reveal.jsx";
-import Icon from "./components/Icon.jsx";
+import Icon from "../Icon.jsx";
 import NextProjects from "./components/NextProjects.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import {
@@ -11,11 +15,12 @@ import {
   BeforeAfterToggle,
   AutoCarousel,
   TagChip,
+  FigFrame,
   DecisionCard,
   QuoteCallout,
   DesignChallenge,
   toneAt,
-} from "./components/ui.jsx";
+} from "../ui.jsx";
 import {
   meta,
   stats,
@@ -27,13 +32,11 @@ import {
 
 /** Soft blue figure wrapper + figure (placeholder until the real asset is dropped in via `src`). */
 const Fig = ({ n, type = "IMG", wide = false, children, ...rest }) => (
-  <div
-    className={`${wide ? "breakout-lg " : ""}mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8`}
-  >
+  <FigFrame wide={wide}>
     <HighlightCard n={n} type={type} video={type === "VID"} {...rest}>
       {children}
     </HighlightCard>
-  </div>
+  </FigFrame>
 );
 
 const Cards = ({ items }) => (
@@ -52,6 +55,7 @@ const Cards = ({ items }) => (
 );
 
 export default function EpicGainsCase() {
+  const dark = useTheme() === 'dark';
   return (
     <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-4 py-6 md:gap-[60px] md:px-5 md:py-10">
       <Hero />
@@ -163,15 +167,17 @@ export default function EpicGainsCase() {
           muscle groups, and workout structures.
         </P>
 
-        <img
-          src="/work/epic-gains/review-quotes.webp"
-          alt="Beginner feedback: never having gone to the gym and feeling lost, being unsure why the Pokémon exists, not knowing exercise names, and finding repeated set logging annoying"
-          width={2540}
-          height={1108}
-          loading="lazy"
-          decoding="async"
-          className="mx-auto mb-10 block h-auto w-full max-w-[880px]"
-        />
+        <div className="media-inset mb-10">
+          <FigureImage
+            src={dark ? {diagram: 'review-quotes', dots: 'epic', svg: review_quotes} : '/work/epic-gains/review-quotes.webp'}
+            alt="Beginner feedback: never having gone to the gym and feeling lost, being unsure why the Pokémon exists, not knowing exercise names, and finding repeated set logging annoying"
+            width={2540}
+            height={1108}
+            loading="lazy"
+            decoding="async"
+            className="bp-art mx-auto block h-auto w-full max-w-[880px]"
+          />
+        </div>
 
         <P>
           Rather than treating those as separate features to fix, we saw a{" "}
@@ -264,7 +270,7 @@ export default function EpicGainsCase() {
           The companion should support the workout, not compete with it.
         </QuoteCallout>
 
-        <div className="breakout-lg mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame wide mb="mb-4">
           <BeforeAfterToggle
             n="3"
             type="IMG"
@@ -285,7 +291,7 @@ export default function EpicGainsCase() {
           >
             First concept to revised post-workout state.
           </BeforeAfterToggle>
-        </div>
+        </FigFrame>
 
         <H3>We turned the first few questions into a starting point</H3>
         <P>
@@ -402,7 +408,7 @@ export default function EpicGainsCase() {
           action could stand apart from the supporting cards.
         </P>
 
-        <div className="breakout-lg mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame wide mb="mb-4">
           <BeforeAfterToggle
             n="6"
             type="IMG"
@@ -421,7 +427,7 @@ export default function EpicGainsCase() {
           >
             Accessibility: before / after.
           </BeforeAfterToggle>
-        </div>
+        </FigFrame>
       </Reveal>
 
       {/* Proposal */}
@@ -435,11 +441,11 @@ export default function EpicGainsCase() {
           prototype used to demonstrate the core flow.
         </P>
 
-        <div className="breakout-lg mt-10 mb-10 overflow-hidden rounded-2xl bg-accent-soft py-4 md:py-8">
+        <FigFrame wide boxClassName="overflow-hidden">
           <AutoCarousel n="7" slides={walkthrough}>
             Final prototype walkthrough, from welcome to re-engagement.
           </AutoCarousel>
-        </div>
+        </FigFrame>
 
         <P>
           We deliberately paced progression:{" "}
@@ -474,23 +480,28 @@ export default function EpicGainsCase() {
           behaves:
         </P>
 
-        <picture>
-          <source
-            media="(max-width: 767px)"
-            srcSet="/work/epic-gains/moods-vertical.webp"
-            width={732}
-            height={2378}
-          />
-          <img
-            src="/work/epic-gains/moods.webp"
-            alt="Squirtle's three mood states: energetic and proud with fists raised, quiet and still sitting down, and back turned lying down with its shell facing up"
-            width={1760}
-            height={556}
-            loading="lazy"
-            decoding="async"
-            className="mx-auto mt-10 mb-10 block h-auto w-full max-w-[880px] max-md:max-w-[366px]"
-          />
-        </picture>
+        <div className="media-inset my-10">
+          <div className="mood-stage mx-auto block w-full max-w-[880px] max-md:max-w-[366px]">
+            <picture>
+            <source
+              media="(max-width: 767px)"
+              srcSet={dark ? '/work/dots/mobile-cards.webp' : '/work/epic-gains/moods-vertical.webp'}
+              width={732}
+              height={2378}
+            />
+            <img
+              src={dark ? '/work/dots/moods-cards.webp' : '/work/epic-gains/moods.webp'}
+              alt="Squirtle's three mood states: energetic and proud with fists raised, quiet and still sitting down, and back turned lying down with its shell facing up"
+              width={1760}
+              height={556}
+              loading="lazy"
+              decoding="async"
+              className="bp-art block h-auto w-full"
+            />
+            </picture>
+            {dark && <Projection layout="moods" />}
+          </div>
+        </div>
 
         <P>
           That back-turned pose was meant to read as{" "}
@@ -605,15 +616,17 @@ export default function EpicGainsCase() {
       <Reveal>
         <SectionDivider label="Learnings" />
 
-        <img
-          src="/work/epic-gains/learnings-notes.webp"
-          alt="Three sticky notes: 'A fun mechanism becomes useful when it gives the user's actions a clear purpose', 'Limited time forces you to focus on the parts of the experience that matter most', and 'Removing unnecessary elements can make the remaining interaction clearer and more meaningful'"
-          width={1064}
-          height={894}
-          loading="lazy"
-          decoding="async"
-          className="mx-auto mb-10 block h-auto w-full max-w-lg"
-        />
+        <div className="media-inset mb-10">
+          <img
+            src={dark ? '/work/epic-gains/learnings-notes.dark.webp' : '/work/epic-gains/learnings-notes.webp'}
+            alt="Three sticky notes: 'A fun mechanism becomes useful when it gives the user's actions a clear purpose', 'Limited time forces you to focus on the parts of the experience that matter most', and 'Removing unnecessary elements can make the remaining interaction clearer and more meaningful'"
+            width={1064}
+            height={894}
+            loading="lazy"
+            decoding="async"
+            className="bp-art mx-auto block h-auto w-full max-w-lg"
+          />
+        </div>
 
         <H3>Separate a fun mechanic from a useful mechanic</H3>
         <P>
@@ -661,3 +674,4 @@ export default function EpicGainsCase() {
     </div>
   );
 }
+

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
 import { APPEAR_EASE } from './Appear.jsx';
 
 /**
@@ -7,35 +7,44 @@ import { APPEAR_EASE } from './Appear.jsx';
  *   1. SCROLL - tied to scrollY, smoothed by the shared spring; drifts left and up, fully reversible.
  *   2. APPEAR - opacity 0 -> 1, scale 1.2 -> 1, once the video can play (so it never pops in half-loaded).
  *   3. FLOAT  - mirror loop on y and rotate.
- * Mount inside the hero <section>: <Cat reduce={reduce} startAt={DRAG_DONE + 0.5} />
+ * Mount inside the hero <section>: <Cat progress={progress} reduce={reduce} startAt={DRAG_DONE + 0.5} />
  */
-const SCROLL_RANGE = 0.6;
 const MAX_TRAVEL = 120;
 const TUCK = 0.3;
 const LIFT = 24;
 const LIFT_RATIO = 0.2;
 const LIFT_MAX = 72;
 const REST_ROTATE = 6;
-const SOFT = [0.44, 0, 0.56, 1];
 
-export default function Cat({ reduce, startAt = 0.2 }) {
+export default function Cat({ progress, reduce, startAt = 0.2 }) {
   const box = useRef(null);
   const mountedAt = useRef(performance.now());
   const [delay, setDelay] = useState(null);
   const vid = useRef(null);
-  // stop decoding the video while the hero is off-screen (it kept eating frame time through About / footer)
+  // WebKit can play VP9 without preserving its transparent background.
+  const [fallback, setFallback] = useState(() =>
+    typeof document !== 'undefined' && (
+      !document.createElement('video').canPlayType('video/webm; codecs="vp9"') ||
+      CSS.supports('-webkit-touch-callout', 'none') ||
+      /Version\/.*Safari\//.test(navigator.userAgent)
+    )
+  );
+  const [near, setNear] = useState(true);
   useEffect(() => {
-    const el = box.current;
-    if (!el || reduce) return undefined;
-    const io = new IntersectionObserver(([e]) => {
-      const v = vid.current;
-      if (!v) return;
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
-    }, { rootMargin: '100px' });
-    io.observe(el);
+    if (reduce) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '100px' });
+    io.observe(box.current);
     return () => io.disconnect();
   }, [reduce]);
+
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    if (near) v.play().catch(err => {
+      if (err.name !== 'AbortError') setFallback(true);
+    });
+    else v.pause();
+  }, [near, reduce, fallback]);
 
   const onReady = () => {
     if (delay !== null) return;
@@ -43,9 +52,6 @@ export default function Cat({ reduce, startAt = 0.2 }) {
     setDelay(Math.max(0, startAt - elapsed));
   };
 
-  const { scrollY } = useScroll();
-  const raw = useTransform(scrollY, (v) => Math.min(1, Math.max(0, v / (window.innerHeight * SCROLL_RANGE))));
-  const progress = useSpring(raw, { stiffness: 400, damping: 40, mass: 0.1 });
   const tc = useRef(null); // cached travel distance: no layout read per scroll frame
   useEffect(() => {
     const inv = () => { tc.current = null; };
@@ -71,7 +77,7 @@ export default function Cat({ reduce, startAt = 0.2 }) {
     <div
       ref={box}
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-32 left-[clamp(12px,4vw,72px)] z-0 size-[clamp(72px,13vw,150px)] md:top-[64%] md:bottom-auto md:left-auto md:right-[min(calc(50%_+_2.115*clamp(60px,16vw,200px)_+_64px),calc(75%_+_1.0575*clamp(60px,16vw,200px)_-_var(--s)/2))] md:[--s:clamp(72px,min(13vw,calc(16.16vw_-_32px)),150px)] md:size-[var(--s)] md:-translate-y-1/2"
+      className="hero-float pointer-events-none absolute bottom-32 left-[clamp(12px,4vw,72px)] z-0 size-[clamp(72px,13vw,150px)] md:top-[64%] md:bottom-auto md:left-auto md:right-[min(calc(50%_+_2.115*clamp(60px,16vw,200px)_+_64px),calc(75%_+_1.0575*clamp(60px,16vw,200px)_-_var(--s)/2))] md:[--s:clamp(72px,min(13vw,calc(16.16vw_-_32px)),150px)] md:size-[var(--s)] md:-translate-y-1/2"
     >
       <motion.div className="size-full" style={reduce ? { rotate: REST_ROTATE } : { x, y, rotate: spin }}>
         <motion.div
@@ -83,30 +89,32 @@ export default function Cat({ reduce, startAt = 0.2 }) {
             scale: { delay: d, type: 'spring', bounce: 0.2, duration: 1.1 },
           }}
         >
-          <motion.div
-            className="size-full"
-            initial={{ y: 0, rotate: REST_ROTATE }}
-            animate={reduce || !shown ? { y: 0, rotate: REST_ROTATE } : { y: -12, rotate: 2 }}
-            transition={{
-              y: { delay: d + 0.7, duration: 3.5, ease: SOFT, repeat: Infinity, repeatType: 'mirror' },
-              rotate: { delay: d + 1.0, duration: 5.2, ease: SOFT, repeat: Infinity, repeatType: 'mirror' },
-            }}
-          >
-            <video
-              ref={vid}
-              muted
-              loop
-              playsInline
-              autoPlay={!reduce}
-              preload="metadata"
-              onCanPlay={onReady}
-              onLoadedData={onReady}
-              className="size-full object-contain select-none"
-            >
-              <source src="/cat/cat.webm" type="video/webm" />
-              <source src="/cat/cat.mp4" type="video/mp4" />
-            </video>
-          </motion.div>
+          <div className="size-full" style={reduce || !shown ? undefined : {
+            animation: 'hero-bob 3.5s cubic-bezier(.44,0,.56,1) ' + (d + .7) + 's infinite alternate'
+          }}>
+            <div className="size-full" style={{
+              transform: 'rotate(' + REST_ROTATE + 'deg)',
+              '--tilt-end': '2deg',
+              animation: reduce || !shown ? undefined : 'hero-tilt 5.2s cubic-bezier(.44,0,.56,1) ' + (d + 1) + 's infinite alternate'
+            }}>
+              {/* Eight paw waves per seven-second satin sweep, rendered with alpha. */}
+              {reduce || fallback ? (
+                <img
+                  src={reduce || !near ? '/cat/satin.png' : '/cat/satin.webp'}
+                  alt="" draggable="false" decoding="async" onLoad={onReady}
+                  className="size-full object-contain select-none"
+                />
+              ) : (
+                <video
+                  ref={vid} muted loop playsInline preload="auto"
+                  src="/cat/satin.webm"
+                  onError={() => setFallback(true)}
+                  onCanPlay={onReady} onLoadedData={onReady}
+                  className="size-full object-contain select-none"
+                />
+              )}
+            </div>
+          </div>
         </motion.div>
       </motion.div>
     </div>

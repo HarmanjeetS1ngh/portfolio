@@ -1,4 +1,4 @@
-import Icon from './Icon.jsx';
+import Icon from '../../Icon.jsx';
 import { recon } from '../content.js';
 
 function Column({ data, tone }) {
@@ -6,7 +6,7 @@ function Column({ data, tone }) {
   return (
     <div className="flex flex-col gap-3">
       <div
-        className={`flex items-center justify-between gap-3 rounded-xl px-6 py-[22px] font-mono-ui text-sm leading-tight font-bold tracking-[0.06em] text-white uppercase ${
+        className={`bp-chip flex items-center justify-between gap-3 rounded-[2px] px-6 py-[22px] font-mono-ui text-sm leading-tight font-bold tracking-[0.06em] text-white uppercase ${
           isDoes ? 'bg-accent' : 'bg-bad'
         }`}
       >
@@ -17,12 +17,12 @@ function Column({ data, tone }) {
         {data.items.map((item) => (
           <div
             key={item.text}
-            className={`flex flex-col items-center justify-start gap-3.5 rounded-xl border px-3.5 pt-6 pb-[22px] text-center font-body text-sm leading-[1.45] font-medium text-ink min-[380px]:min-h-[132px] ${
+            className={`bp-card flex flex-col items-center justify-start gap-3.5 rounded-[2px] border px-3.5 pt-6 pb-[22px] text-center font-body text-sm leading-[1.45] font-medium text-ink min-[380px]:min-h-[132px] ${
               isDoes ? 'border-accent/20 bg-accent-soft' : 'border-bad/20 bg-bad-bg'
             }`}
           >
             <span
-              className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+              className={`bp-badge flex size-10 shrink-0 items-center justify-center rounded-full ${
                 isDoes ? 'bg-accent/15 text-accent-dark' : 'bg-bad/15 text-bad'
               }`}
             >

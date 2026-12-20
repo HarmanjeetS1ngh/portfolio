@@ -17,11 +17,11 @@ export const meta = {
   ],
   tools: [
     { title: 'Figma', src: '/work/securelancer/figma-logo.svg' },
-    { title: 'Claude', src: '/work/securelancer/claude-logo.webp' },
+    { title: 'Claude', src: '/tools/claude-mark.svg' },
     { title: 'Notion', src: '/work/securelancer/notion-logo.svg' },
   ],
   credit: 'Designed & Built by [Your Name]',
-  liveUrl: '#',
+  liveUrl: 'https://thesecurelancer.pages.dev/', // snapshot of the version I built; the live site may change
   nextUrl: '#',
 };
 
@@ -212,11 +212,9 @@ export const nextProjects = [
   {
     title: 'Crunchyroll',
     href: '#/work/crunchyroll',
-    image: { src: '/work/securelancer/next-crunchyroll.webp', alt: 'Crunchyroll case study, shown as an orange game cartridge', width: 682, height: 724 },
   },
   {
     title: 'Epic Gains',
     href: '#/work/epic-gains',
-    image: { src: '/work/securelancer/next-epic-gains.webp', alt: 'Epic Gains case study, shown as a blue game cartridge', width: 693, height: 724 },
   },
 ];

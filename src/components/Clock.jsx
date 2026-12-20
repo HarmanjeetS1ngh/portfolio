@@ -1,5 +1,6 @@
+import { landingY } from '../landingScroll.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useSpring, useTransform } from 'framer-motion';
 import { hometown } from '../config.js';
 
 /**
@@ -26,25 +27,31 @@ const SCROLL_DX = -70;
 const SCROLL_DY = -70;
 const SCROLL_WINDOW = 270; // px of scroll over which the move plays out
 
+let formatter, zone;
 function readTime(timeZone) {
   try {
-    return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+    if (!formatter || zone !== timeZone) formatter = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    zone = timeZone;
+    return formatter.format();
   } catch {
     return new Date().toLocaleTimeString('en-GB', { hour12: false });
   }
 }
 
-function useTime(timeZone) {
+function useTime(timeZone, open, pill) {
   const [t, setT] = useState(() => readTime(timeZone));
   useEffect(() => {
+
     let id;
     const tick = () => {
-      setT(readTime(timeZone));
+      const next = readTime(timeZone);
+      if (open) setT(next);
+      else pill.current?.setAttribute('aria-label', hometown.city + ' local time ' + next);
       id = setTimeout(tick, 1000 - (Date.now() % 1000) + 4);
     };
     tick();
     return () => clearTimeout(id);
-  }, [timeZone]);
+  }, [timeZone, open, pill]);
   return t;
 }
 
@@ -68,7 +75,9 @@ function useIntroCorner(root) {
     const measure = () => {
             const { x, y } = offsetIn(intro, section);
       const above = window.innerWidth < 1024; // small screens: no room on the left, so sit above the wordmark's top-left, left-aligned
-      setPos(above ? { left: x, top: y - 36, above } : { left: x - 36, top: y - 36, above }); // pill's bottom-right corner sits just off the wordmark's top-left (selection frame is 12px out)
+      const left = above ? x : x - 36;
+      const top = y - 36;
+      setPos(prev => prev?.left === left && prev.top === top && prev.above === above ? prev : { left, top, above }); // pill's bottom-right corner sits just off the wordmark's top-left (selection frame is 12px out)
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -83,33 +92,30 @@ function useIntroCorner(root) {
   return pos;
 }
 
-export default function Clock({ reduce, startAt = 0.2 }) {
+export default function Clock({ scrollY, reduce, startAt = 0.2 }) {
   const root = useRef(null);
   const [open, setOpen] = useState(false);
   const wasOpen = useRef(false); // was the pill already open when this press began?
-  const time = useTime(hometown.timeZone);
+  const pill = useRef(null);
+  const time = useTime(hometown.timeZone, open, pill);
   const pos = useIntroCorner(root);
 
   // ---- 1. scroll: 0 -> 1 across the 270px window that starts when the hero's bottom hits the viewport bottom
   const heroBottomRef = useRef(null);
-  const roRef = useRef(null);
-  const { scrollY } = useScroll();
-  const progress = useTransform(scrollY, (v) => {
+  useLayoutEffect(() => {
     const section = root.current?.closest('section');
-    if (!section) return 0;
-    // cached: reading layout every scroll frame forces a sync reflow; refreshed on resize / section size change
-    let heroBottom = heroBottomRef.current;
-    if (heroBottom == null) {
-      heroBottom = section.getBoundingClientRect().bottom + window.scrollY;
-      heroBottomRef.current = heroBottom;
-      if (!roRef.current) {
-        const inv = () => { heroBottomRef.current = null; };
-        roRef.current = new ResizeObserver(inv);
-        roRef.current.observe(section);
-        roRef.current.observe(document.body);
-        addEventListener('resize', inv);
-      }
-    }
+    if (!section) return;
+    const measure = () => { heroBottomRef.current = section.getBoundingClientRect().bottom + landingY(); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(section);
+    ro.observe(document.body);
+    addEventListener('resize', measure);
+    return () => { ro.disconnect(); removeEventListener('resize', measure); };
+  }, []);
+  const progress = useTransform(scrollY, (v) => {
+    const heroBottom = heroBottomRef.current;
+    if (heroBottom == null) return 0;
     const c = heroBottom - window.innerHeight;
     const start = Math.max(c, 0);
     const end = Math.max(c + SCROLL_WINDOW, 0);
@@ -135,11 +141,10 @@ export default function Clock({ reduce, startAt = 0.2 }) {
           transition={{ type: 'spring', bounce: 0.2, duration: 1.1, delay: startAt }}
         >
           {/* 3. float */}
-          <motion.div
-            initial={{ y: 0 }}
-            animate={reduce ? { y: 0 } : { y: -10 }}
-            transition={{ y: { delay: startAt + 0.1, duration: 3.5, ease: [0.44, 0, 0.56, 1], repeat: Infinity, repeatType: 'mirror' } }}
-          >
+          <div style={reduce ? undefined : {
+            '--bob-end': '-10px',
+            animation: 'hero-bob 3.5s cubic-bezier(.44,0,.56,1) ' + (startAt + .1) + 's infinite alternate'
+          }}>
             {/* invisible copy of the resting pill: keeps the anchor box fixed while the real pill grows */}
             <div aria-hidden="true" className="invisible p-3 font-[Inter,system-ui,sans-serif] text-[12px] leading-[1.2] font-semibold whitespace-pre">
               {hometown.city}
@@ -150,8 +155,9 @@ export default function Clock({ reduce, startAt = 0.2 }) {
               layout
               transition={PILL_SPRING}
               style={{ borderRadius: 8 }}
+              ref={pill}
               role="group"
-              aria-label={`${hometown.city} local time ${time}`}
+              aria-label={`${hometown.city} local time ${open ? time : readTime(hometown.timeZone)}`}
               tabIndex={0}
               onHoverStart={() => setOpen(true)}
               onHoverEnd={() => setOpen(false)}
@@ -166,7 +172,7 @@ export default function Clock({ reduce, startAt = 0.2 }) {
                 }
                 wasOpen.current = false;
               }}
-              className={`pointer-events-auto absolute top-0 ${pos?.above ? 'left-0' : 'right-0'} flex w-min cursor-pointer flex-col items-start justify-center gap-2 overflow-hidden bg-[#2d2d3b] p-3 font-[Inter,system-ui,sans-serif] text-white shadow-[0.3px_0.6px_0.7px_-0.8px_rgba(0,0,0,0.16),1px_1.9px_2.2px_-1.6px_rgba(0,0,0,0.15),2.6px_5.1px_5.7px_-2.4px_rgba(0,0,0,0.14),8px_16px_17.9px_-3.3px_rgba(0,0,0,0.09)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-main`}
+              className={`location-pill pointer-events-auto absolute top-0 ${pos?.above ? 'left-0' : 'right-0'} flex w-min cursor-pointer flex-col items-start justify-center gap-2 overflow-hidden bg-[#2d2d3b] p-3 font-[Inter,system-ui,sans-serif] text-white shadow-[0.3px_0.6px_0.7px_-0.8px_rgba(0,0,0,0.16),1px_1.9px_2.2px_-1.6px_rgba(0,0,0,0.15),2.6px_5.1px_5.7px_-2.4px_rgba(0,0,0,0.14),8px_16px_17.9px_-3.3px_rgba(0,0,0,0.09)] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-main`}
             >
               <motion.span layout transition={PILL_SPRING} className="text-[12px] leading-[1.2] font-semibold whitespace-pre">
                 {hometown.city}
@@ -177,7 +183,7 @@ export default function Clock({ reduce, startAt = 0.2 }) {
                 </motion.span>
               )}
             </motion.div>
-          </motion.div>
+          </div>
         </motion.div>
       </motion.div>
     </div>

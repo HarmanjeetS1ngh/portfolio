@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-78 0 1540 2030" width="1540" height="2030">
+<title>Inspired by Marty Cagan, second edition</title>
+<defs>
+<linearGradient id="band" y2=".1"><stop stop-color="#b6bee3"/><stop offset=".22" stop-color="#cbd1ec"/><stop offset=".6" stop-color="#aab3de"/><stop offset=".9" stop-color="#c9cfeb"/><stop offset="1" stop-color="#c4cbe9"/></linearGradient>
+<linearGradient id="foil" x2=".24" y2=".02" spreadMethod="reflect"><stop stop-color="#dfe3f5"/><stop offset=".18" stop-color="#e1e5f6"/><stop offset=".23" stop-color="#c4cbe9"/><stop offset=".4" stop-color="#d2d7ef"/><stop offset=".51" stop-color="#e7ebf9"/><stop offset=".62" stop-color="#c6ccea"/><stop offset=".83" stop-color="#bac2e5"/><stop offset="1" stop-color="#dfe3f5"/></linearGradient>
+</defs>
+<rect x="-78" width="1540" height="2030" fill="#f6f8ff"/>
+<rect x="-78" width="1540" height="190" fill="url(#band)"/>
+<g font-family="Century Gothic, Arial, sans-serif" text-anchor="middle" fill="#6e7dc4" letter-spacing="8">
+<g fill="#f6f8ff" font-size="39" font-weight="bold" letter-spacing="5">
+<text x="692" y="112" textLength="720" lengthAdjust="spacingAndGlyphs">PRODUCT TEAM LESSONS FROM</text>
+<text x="692" y="160" textLength="841" lengthAdjust="spacingAndGlyphs">THE WORLD’S TOP TECH COMPANIES</text></g>
+<text x="692" y="353" font-size="76" fill="#888">MARTY CAGAN</text>
+<text x="692" y="414" font-size="41" letter-spacing="4" fill="#888">Silicon Valley Product Group</text>
+<path fill="url(#foil)" fill-rule="evenodd" transform="translate(-55 0) translate(0 -65) scale(1.08)" d="
+M114 701H161V934H114Z
+M186 701H227L342 857V701H388V939H347L233 777V934H186Z
+M553 720L527 754C502 726 451 727 451 761C451 796 554 786 554 868C554 948 449 963 399 900L430 868C454 910 507 906 507 871C507 826 404 844 404 765C404 696 497 675 553 720Z
+M566 701H634C731 701 738 847 642 847H622V809H631C683 809 683 740 631 740H613V934H566Z
+M719 701H765V934H719Z
+M790 701H858C948 701 956 816 896 836L962 934H906L837 829V934H790Z M837 740V809H855C901 809 901 740 855 740Z
+M973 701H1099V740H1019V792H1095V831H1019V895H1099V934H973Z
+M1114 701H1168C1315 701 1316 934 1168 934H1114Z M1161 740V895C1253 895 1253 740 1161 740Z"/>
+<g font-size="65"><text x="692" y="1065">HOW TO</text><text x="692" y="1157">CREATE</text>
+<text x="692" y="1249" fill="#a8b1dd">TECH</text><text x="692" y="1342">PRODUCTS</text>
+<text x="692" y="1434">CUSTOMERS</text><text x="692" y="1527" font-weight="bold">LOVE</text></g>
+<text x="692" y="1703" fill="#dadef3" font-size="55" font-weight="bold">SECOND EDITION</text>
+<text x="1160" y="1900" font-size="75" font-family="Georgia,serif" letter-spacing="2">WILEY</text>
+</g></svg>

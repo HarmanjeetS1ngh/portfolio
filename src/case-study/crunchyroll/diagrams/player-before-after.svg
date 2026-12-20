@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 642" fill="#fff" font-family="Hanken Grotesk, Arial, sans-serif">
+<svg x="0" y="60" width="900" height="465" viewBox="0 60 900 465" overflow="hidden"><image href="/work/crunchyroll/player-before-after.webp" width="900" height="642"/></svg>
+<g>
+<text x="216" y="48" font-size="53" font-weight="850" text-anchor="middle" textLength="199" lengthAdjust="spacingAndGlyphs">BEFORE</text>
+<rect x="111" y="538" width="227" height="102" rx="4" fill="var(--panel, #2b2a27)" stroke="var(--panel-edge, #514f4a)"/>
+<circle cx="130" cy="559" r="1.35"/><text x="138" y="562" font-size="9.65" font-weight="500" text-anchor="start">Settings panel covers most of the screen</text>
+<circle cx="130" cy="578" r="1.35"/><text x="138" y="581" font-size="9.65" font-weight="500" text-anchor="start">Playback is interrupted during adjustments</text>
+<circle cx="130" cy="597" r="1.35"/><text x="138" y="600" font-size="9.65" font-weight="500" text-anchor="start">Related options scattered across multiple</text>
+<text x="138" y="619" font-size="9.65" font-weight="500" text-anchor="start">sections</text>
+</g>
+<g>
+<text x="684" y="48" font-size="53" font-weight="850" text-anchor="middle" textLength="164" lengthAdjust="spacingAndGlyphs">AFTER</text>
+<rect x="562" y="538" width="227" height="102" rx="4" fill="var(--panel, #2b2a27)" stroke="var(--panel-edge, #514f4a)"/>
+<circle cx="581" cy="559" r="1.35"/><text x="589" y="562" font-size="9.65" font-weight="500" text-anchor="start">Compact panel keeps video context visible</text>
+<circle cx="581" cy="578" r="1.35"/><text x="589" y="581" font-size="9.65" font-weight="500" text-anchor="start">Audio &amp; subtitles grouped for quicker</text>
+<text x="589" y="600" font-size="9.65" font-weight="500" text-anchor="start">decisions</text>
+<circle cx="581" cy="616" r="1.35"/><text x="589" y="619" font-size="9.65" font-weight="500" text-anchor="start">Frequently used options surfaced first</text>
+</g>
+
+</svg>

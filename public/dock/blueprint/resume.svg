@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Resume / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="100%" y2="100%">
+      <stop stop-color="#d7dcf1"/>
+      <stop offset="1" stop-color="#d8ddf2"/>
+    </linearGradient>
+    <linearGradient id="fold" x2="0%" y2="100%">
+      <stop stop-color="#9ba6d7"/>
+      <stop offset="1" stop-color="#c3cae9"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="0%" y2="100%">
+      <stop stop-color="#909cd3"/>
+      <stop offset="1" stop-color="#c8ceeb"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#paper)" d="M54 30.5h50q7 0 12 5l15 16q5 5 5 11V132a13 13 0 0 1-13 13H54a14 14 0 0 1-14-14V44a14 14 0 0 1 14-13.5Z"/>
+  <path fill="url(#fold)" d="M107 31q5 1 9 5l15 16q4 4 5 8h-22a7 7 0 0 1-7-7Z"/>
+  <path stroke="url(#ink)" stroke-width="7.5" stroke-linecap="round" d="M60 93h57M60 107h57M60 121h57"/>
+</svg>

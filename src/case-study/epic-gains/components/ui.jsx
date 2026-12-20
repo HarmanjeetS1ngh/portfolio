@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Pencil, Laptop } from 'lucide-react';
 import Icon from './Icon.jsx';
@@ -8,7 +9,7 @@ export function SectionDivider({ label }) {
   return (
     <div className="mb-6 flex items-center gap-2.5 md:mb-8 md:gap-4">
       <span className="h-px flex-1 bg-line" />
-      <span className="rounded-full border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
+      <span className="rounded-[2px] border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
         {label}
       </span>
       <span className="h-px flex-1 bg-line" />
@@ -18,7 +19,7 @@ export function SectionDivider({ label }) {
 
 export const H3 = ({ children }) => (
   <h3 className="content-col mt-8 mb-4 font-body text-lg leading-[1.3] font-semibold md:text-xl">
-    {children}
+    <span className="bp-plus" aria-hidden="true" />{children}
   </h3>
 );
 
@@ -50,17 +51,37 @@ export const Caption = ({ n, type = 'IMG', children }) => (
  * Shared by HighlightCard and HighlightVideoPair so every figure's caption looks and sits the same.
  * Pass `inverse` when the figure sits on a coloured background (white text instead of grey).
  */
-function FigCaption({ n, type = 'IMG', inverse = false, children }) {
+const FrameCtx = createContext(null);
+
+/** Sleek media box (2px radius, tight padding). Captions of figures inside render BELOW the box. */
+export function FigFrame({ wide = false, mb = 'mb-10', boxClassName = 'p-2 md:p-4', children }) {
+  const [slot, setSlot] = useState(null);
+  const value = useMemo(() => ({ slot }), [slot]);
   return (
+    <FrameCtx.Provider value={value}>
+      <div className={`${wide ? 'breakout-lg ' : ''}mt-10 ${mb}`}>
+        <div className={`fig-box rounded-[2px] bg-accent-soft ${boxClassName}`}>{children}</div>
+        <div ref={setSlot} className="mt-3 empty:hidden" />
+      </div>
+    </FrameCtx.Provider>
+  );
+}
+
+function FigCaption({ n, type = 'IMG', inverse: inv = false, children }) {
+  const frame = useContext(FrameCtx);
+  const inverse = frame ? false : inv;
+  if (frame && !frame.slot) return null;
+  const node = (
     <figcaption className="flex items-start justify-end gap-3 text-right">
       <p className={`font-mono-ui text-[11px] leading-normal tracking-[0.02em] md:text-[13px] ${inverse ? 'text-white/90' : 'text-ink-2'}`}>
         <span className={`font-bold ${inverse ? 'text-white' : 'text-ink'}`}>Fig {n}</span> — {children}
       </p>
-      <span className={`mt-px shrink-0 rounded px-1.5 py-0.5 font-mono-ui text-[10px] font-bold tracking-[0.06em] ${inverse ? 'bg-white/20 text-white' : 'bg-line text-ink-2'}`}>
+      <span className={`bp-chip mt-px shrink-0 rounded-[2px] px-1.5 py-0.5 font-mono-ui text-[10px] font-bold tracking-[0.06em] ${inverse ? 'bg-white/20 text-white' : 'bg-line text-ink-2'}`}>
         {type}
       </span>
     </figcaption>
   );
+  return frame ? createPortal(node, frame.slot) : node;
 }
 
 /**
@@ -312,7 +333,7 @@ export function StepFilmstrip({ n, type = 'IMG', steps, width, height, inverse =
  * accent blue used for the Hi-fi label's active text below — so each icon
  * and its own label always read as one color, not two.
  */
-const FIDELITY_COLORS = { lofi: '#18181b', hifi: '#0080ff' }; // lofi mirrors --color-ink; hifi is the shared accent blue
+const FIDELITY_COLORS = { lofi: 'var(--color-ink)', hifi: '#0080ff' }; // lofi mirrors --color-ink; hifi is the shared accent blue
 
 function FidelityIcon({ active, kind }) {
   const reduce = useReducedMotion();
@@ -356,12 +377,12 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
 
   return (
     <figure className="flex flex-col gap-4">
-      <div className="mx-auto inline-grid auto-cols-fr grid-flow-col items-center rounded-full border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
+      <div className="mx-auto inline-grid auto-cols-fr grid-flow-col items-center rounded-[2px] border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
         <button
           type="button"
           onClick={() => setShowAfter(false)}
           aria-pressed={!showAfter}
-          className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-6 py-2 whitespace-nowrap font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 flex items-center justify-center gap-2 rounded-[2px] px-6 py-2 whitespace-nowrap font-body text-sm font-semibold transition-colors duration-300 ${
             !showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
@@ -372,7 +393,7 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
           type="button"
           onClick={() => setShowAfter(true)}
           aria-pressed={showAfter}
-          className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-6 py-2 whitespace-nowrap font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 flex items-center justify-center gap-2 rounded-[2px] px-6 py-2 whitespace-nowrap font-body text-sm font-semibold transition-colors duration-300 ${
             showAfter ? (isFidelity ? '' : 'text-ink') : 'text-ink-3 hover:text-ink-2'
           }`}
           style={showAfter && isFidelity ? { color: FIDELITY_COLORS.hifi } : undefined}
@@ -381,7 +402,7 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
           {afterLabel}
         </button>
         <motion.div
-          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-full border border-line-soft bg-white shadow-sm z-0"
+          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-[2px] border border-line-soft bg-white shadow-sm z-0"
           animate={{ left: showAfter ? '50%' : '6px' }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
         />
@@ -685,7 +706,7 @@ export function HighlightVideoPair({ n, type = 'VID', items, children }) {
 
 /** Small uppercase chip (UX Audit, Progressive Disclosure...) */
 export const TagChip = ({ icon, children }) => (
-  <span className="inline-flex items-center gap-1.5 rounded bg-line px-3 py-1.5 font-mono-ui text-[11px] leading-tight font-bold tracking-[0.06em] uppercase md:text-xs">
+  <span className="bp-chip inline-flex items-center gap-1.5 rounded bg-line px-3 py-1.5 font-mono-ui text-[11px] leading-tight font-bold tracking-[0.06em] uppercase md:text-xs">
     <Icon name={icon} size={14} />
     {children}
   </span>
@@ -712,7 +733,7 @@ const calloutTones = {
 export function Callout({ icon = 'Lightbulb', title, tone = 'accent', strokeWidth = 2, children }) {
   const t = calloutTones[tone] ?? calloutTones.accent;
   return (
-    <aside className={`content-col relative mt-10 mb-10 ml-5 rounded-r border-l-[3px] ${t.border} ${t.bg} py-6 pr-6 pl-7 text-base md:ml-0 md:pl-9`}>
+    <aside className={`bp-callout content-col relative mt-10 mb-10 ml-5 rounded-r border-l-[3px] ${t.border} ${t.bg} py-6 pr-6 pl-7 text-base md:ml-0 md:pl-9`}>
       {/* Decorative curved hook that curls the border out to meet the icon badge */}
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -721,7 +742,7 @@ export function Callout({ icon = 'Lightbulb', title, tone = 'accent', strokeWidt
         fill="none"
         viewBox="0 0 57 69"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute top-0 left-0 block -translate-x-[3px] overflow-visible"
+        className="bp-hook pointer-events-none absolute top-0 left-0 block -translate-x-[3px] overflow-visible"
       >
         <path fill="var(--color-main, #fffefc)" d="M54 0V0.716804C54 25.9434 35.0653 47.1517 10 50L0 57V0H54Z" />
         <path
@@ -740,10 +761,10 @@ export function Callout({ icon = 'Lightbulb', title, tone = 'accent', strokeWidt
       */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 block w-[3px] -translate-x-[3px]"
+        className="bp-callout-bridge pointer-events-none absolute left-0 block w-[3px] -translate-x-[3px]"
         style={{ top: '31px', height: '8px', backgroundColor: t.line }}
       />
-      <div className={`absolute top-0 left-0 -translate-x-[calc(50%+1.5px)] -translate-y-1/2 rounded-full ${t.bg} p-2 ${t.icon}`}>
+      <div className={`bp-callout-icon absolute top-0 left-0 -translate-x-[calc(50%+1.5px)] -translate-y-1/2 rounded-full ${t.bg} p-2 ${t.icon}`}>
         <Icon name={icon} size={22} strokeWidth={strokeWidth} />
       </div>
 
@@ -784,10 +805,10 @@ export function DesignChallenge({ children }) {
  * To reorder or recolour every card group at once, edit this array only.
  */
 export const cardTones = [
-  { name: 'cream', badge: 'bg-[#f5b731]/30 text-[#a5720b]', card: 'bg-[#f5b731]/[0.07]' },
-  { name: 'blue', badge: 'bg-accent/15 text-accent-dark', card: 'bg-accent-soft' },
-  { name: 'purple', badge: 'bg-[#8b5cf6]/15 text-[#6d28d9]', card: 'bg-[#8b5cf6]/[0.07]' },
-  { name: 'green', badge: 'bg-good/15 text-good', card: 'bg-good-bg' },
+  { name: 'cream', badge: 'bp-badge bg-[#f5b731]/30 text-[#a5720b]', card: 'bp-card bg-[#f5b731]/[0.07]' },
+  { name: 'blue', badge: 'bp-badge bg-accent/15 text-accent-dark', card: 'bp-card bg-accent-soft' },
+  { name: 'purple', badge: 'bp-badge bg-[#8b5cf6]/15 text-[#6d28d9]', card: 'bp-card bg-[#8b5cf6]/[0.07]' },
+  { name: 'green', badge: 'bp-badge bg-good/15 text-good', card: 'bp-card bg-good-bg' },
 ];
 
 /** Colour for the card at position `i` (wraps around after the 4th). */

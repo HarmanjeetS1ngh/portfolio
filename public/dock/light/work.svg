@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Work / light</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#171517"/>
+      <stop offset="1" stop-color="#302e30"/>
+    </linearGradient>
+    <linearGradient id="handle" x2="100%" y2="100%">
+      <stop stop-color="#c15400"/>
+      <stop offset="1" stop-color="#ff8b09"/>
+    </linearGradient>
+    <linearGradient id="body" x2="0%" y2="100%">
+      <stop stop-color="#ffcd52"/>
+      <stop offset="1" stop-color="#efb71d"/>
+    </linearGradient>
+    <linearGradient id="flap" x2="0%" y2="100%">
+      <stop stop-color="#ce7305"/>
+      <stop offset="1" stop-color="#dd810c"/>
+    </linearGradient>
+    <linearGradient id="lock" x2="0%" y2="100%">
+      <stop stop-color="#b84600"/>
+      <stop offset="1" stop-color="#c65300"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#handle)" d="M56 60V46a11 11 0 0 1 11-11h42a11 11 0 0 1 11 11v14h-13v-9q0-3-4-3H73q-4 0-4 3v9Z"/>
+  <rect x="29" y="56" width="119" height="85" rx="17" fill="url(#body)"/>
+  <path fill="url(#flap)" d="M29 73a17 17 0 0 1 17-17h85a17 17 0 0 1 17 17v13a7 7 0 0 1-7 7H36a7 7 0 0 1-7-7Z"/>
+  <rect x="75.5" y="82" width="25.5" height="23" rx="6" fill="url(#lock)"/>
+</svg>

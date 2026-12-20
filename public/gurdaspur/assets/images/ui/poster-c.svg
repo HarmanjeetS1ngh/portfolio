@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="#000"><title>Artwork</title>
+<rect id="sticker" x="32.9" y="22" width="126.2" height="162.8" rx="7.5" fill="#FF7AC8"/>
+<g id="tabs" fill="#FF7AC8"><rect x="51.4" y="7.4" width="25.6" height="25" rx="7"/><rect x="114.7" y="7.4" width="25.8" height="25" rx="7"/><rect x="46.6" y="16" width="35.6" height="20" rx="7"/><rect x="109.9" y="16" width="35.5" height="20" rx="7"/></g>
+<path id="sheet" d="M44 33.2H55V37.4H73.3V33.2H118.4V37.4H136.9V33.2H148V173.6H44Z"/>
+<path id="clips" d="M57.8 27.7H62.2V18.3H66V27.7H70.7V34.6H57.8ZM121.2 27.7H126V18.3H129.7V27.7H134.1V34.6H121.2Z"/>
+<path id="art" fill="#FF7AC8" d="M53.1 41.6H138.8V50.9H53.1ZM53.1 145L138.8 78.4V100L81.2 145ZM102.5 137.8L138.8 109.5V120.8L108.2 145ZM53.1 153.7H138.8V163.7H53.1Z"/>
+<circle cx="78.8" cy="84.6" r="19.3" fill="none" stroke="#FF7AC8" stroke-width="13"/>
+</svg>

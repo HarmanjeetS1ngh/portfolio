@@ -8,7 +8,7 @@ export function SectionDivider({ label }) {
   return (
     <div className="mb-6 flex items-center gap-2.5 md:mb-8 md:gap-4">
       <span className="h-px flex-1 bg-line" />
-      <span className="rounded-full border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
+      <span className="rounded-[2px] border border-line bg-main px-3.5 py-1.5 font-mono-ui text-xs font-bold tracking-[0.04em] whitespace-nowrap text-accent-dark uppercase md:px-5 md:py-2 md:text-sm">
         {label}
       </span>
       <span className="h-px flex-1 bg-line" />
@@ -18,7 +18,7 @@ export function SectionDivider({ label }) {
 
 export const H3 = ({ children }) => (
   <h3 className="content-col mt-8 mb-4 font-body text-lg leading-[1.3] font-semibold md:text-xl">
-    {children}
+    <span className="bp-plus" aria-hidden="true" />{children}
   </h3>
 );
 
@@ -84,26 +84,18 @@ export function HighlightVideo({ src, poster, alt, width, height, fill = false }
     if (!el || reduce) return undefined;
     // React doesn't reliably write the `muted` attribute; without it browsers block autoplay.
     el.muted = true;
-    el.load(); // (re)start loading now that the element is mounted and muted
-    let inView = false;
-    const tryPlay = () => { if (inView) el.play().catch(() => {}); };
-    el.addEventListener('loadeddata', tryPlay);
-    el.addEventListener('canplay', tryPlay);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        if (entry.isIntersecting) {
-          // play() returns a promise that rejects if the browser blocks autoplay; that's fine,
-          // the poster stays visible.
-          el.play().catch(() => {});
-        } else {
-          el.pause();
-        }
-      },
-      { threshold: 0.25 }
-    );
+    // play() already waits for the first decoded frame. Avoid restarting the
+    // resource on mount or asking both loadeddata and canplay to play it again.
+    let playing = false;
+    const io = new IntersectionObserver(([entry]) => {
+      const visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+      if (visible === playing) return;
+      playing = visible;
+      if (visible) el.play().catch(() => { playing = false; });
+      else el.pause();
+    }, {threshold: [0,.25]});
     io.observe(el);
-    return () => { io.disconnect(); el.removeEventListener('loadeddata', tryPlay); el.removeEventListener('canplay', tryPlay); };
+    return () => { io.disconnect(); el.pause(); };
   }, [reduce]);
 
   return (
@@ -116,7 +108,7 @@ export function HighlightVideo({ src, poster, alt, width, height, fill = false }
       muted
       loop
       playsInline
-      preload="metadata"
+      preload={reduce ? "metadata" : "none"}
       controls={reduce}
       className={fill ? 'block h-full w-full rounded-lg border-0 object-cover' : 'block h-auto w-full rounded-lg border-0'}
       style={{ border: 'none', outline: 'none' }}
@@ -322,7 +314,7 @@ export function StepFilmstrip({ n, type = 'IMG', steps, width, height, inverse =
  * accent blue used for the Hi-fi label's active text below — so each icon
  * and its own label always read as one color, not two.
  */
-const FIDELITY_COLORS = { lofi: '#18181b', hifi: '#0080ff' }; // lofi mirrors --color-ink; hifi is the shared accent blue
+const FIDELITY_COLORS = { lofi: 'var(--color-ink)', hifi: '#0080ff' }; // lofi mirrors --color-ink; hifi is the shared accent blue
 
 function FidelityIcon({ active, kind }) {
   const reduce = useReducedMotion();
@@ -366,12 +358,12 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
 
   return (
     <figure className="flex flex-col gap-4">
-      <div className="mx-auto inline-flex items-center gap-0.5 rounded-full border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
+      <div className="mx-auto inline-flex items-center gap-0.5 rounded-[2px] border border-line-soft bg-line/50 p-1.5 shadow-inner relative">
         <button
           type="button"
           onClick={() => setShowAfter(false)}
           aria-pressed={!showAfter}
-          className={`relative z-10 flex items-center gap-2 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 flex items-center gap-2 rounded-[2px] px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             !showAfter ? 'text-ink' : 'text-ink-3 hover:text-ink-2'
           }`}
         >
@@ -382,7 +374,7 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
           type="button"
           onClick={() => setShowAfter(true)}
           aria-pressed={showAfter}
-          className={`relative z-10 flex items-center gap-2 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
+          className={`relative z-10 flex items-center gap-2 rounded-[2px] px-5 py-2 font-body text-sm font-semibold transition-colors duration-300 ${
             showAfter ? (isFidelity ? '' : 'text-ink') : 'text-ink-3 hover:text-ink-2'
           }`}
           style={showAfter && isFidelity ? { color: FIDELITY_COLORS.hifi } : undefined}
@@ -391,7 +383,7 @@ export function BeforeAfterToggle({ n, type = 'IMG', before, after, beforeLabel 
           {afterLabel}
         </button>
         <motion.div
-          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-full border border-line-soft bg-white shadow-sm z-0"
+          className="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] rounded-[2px] border border-line-soft bg-white shadow-sm z-0"
           animate={{ left: showAfter ? 'calc(50% + 3px)' : '6px' }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
         />

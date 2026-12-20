@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 548.328" font-family="Hanken Grotesk, Arial, sans-serif" text-anchor="middle" font-weight="500" role="img">
+<title>Usability test results by task</title>
+<g data-column="tasks">
+<g data-row="0"><g fill="#dcebfa" stroke="none"><rect x="0.5" y="0.5" width="296" height="89" rx="3"/></g><text fill="#0055b3" font-size="19.5" font-weight="640"><tspan x="148.5" y="51.63">Tasks</tspan></text></g>
+<g data-row="1"><g fill="#dcebfa" stroke="none"><rect x="0.5" y="123" width="296" height="119" rx="3"/></g><text fill="#0055b3" font-size="19.5" font-weight="640"><tspan x="148.5" y="176.16">Remove one show from</tspan><tspan x="148.5" y="202.1">Continue Watching</tspan></text></g>
+<g data-row="2"><g fill="#dcebfa" stroke="none"><rect x="0.5" y="276" width="296" height="119" rx="3"/></g><text fill="#0055b3" font-size="19.5" font-weight="640"><tspan x="148.5" y="329.16">Adjust playback speed</tspan><tspan x="148.5" y="355.1">to 1.5x</tspan></text></g>
+<g data-row="3"><g fill="#dcebfa" stroke="none"><rect x="0.5" y="429" width="296" height="119" rx="3"/></g><text fill="#0055b3" font-size="19.5" font-weight="640"><tspan x="148.5" y="482.16">Looked to me for</tspan><tspan x="148.5" y="508.1">confirmation</tspan></text></g>
+</g>
+<g data-column="before">
+<g data-row="0"><g fill="#dcebfa" stroke="none"><rect x="330" y="0.5" width="229" height="89" rx="3"/></g><text fill="#0055b3" font-size="19.5" font-weight="640"><tspan x="444.5" y="51.63">Before</tspan></text></g>
+<g data-row="1"><g fill="none" stroke="#0055b3"><rect x="330" y="123" width="229" height="119" rx="3"/></g><text fill="#52525b" font-size="14.5" font-weight="500"><tspan x="444.5" y="168.15">1 out of 5 did it right while</tspan><tspan x="444.5" y="187.43">others cleared their whole</tspan><tspan x="444.5" y="206.72">history</tspan></text></g>
+<g data-row="2"><g fill="none" stroke="#0055b3"><rect x="330" y="276" width="229" height="119" rx="3"/></g><text fill="#52525b" font-size="14.5" font-weight="500"><tspan x="444.5" y="311.5">Speed menu is 4 taps deep and</tspan><tspan x="444.5" y="330.79">pauses playback. Slower</tspan><tspan x="444.5" y="350.07">speeds only, so 0/5 could</tspan><tspan x="444.5" y="369.36">go faster.</tspan></text></g>
+<g data-row="3"><g fill="none" stroke="#0055b3"><rect x="330" y="429" width="229" height="119" rx="3"/></g><text fill="#52525b" font-size="14.5" font-weight="500"><tspan x="444.5" y="474.14">Everyone looked at me</tspan><tspan x="444.5" y="493.43">to validate if they completed</tspan><tspan x="444.5" y="512.72">the tasks I defined.</tspan></text></g>
+</g>
+<g data-column="after">
+<g data-row="0"><g fill="#fdf5e3" stroke="none"><rect x="592.5" y="2.5" width="227" height="85" rx="3"/></g><text fill="#7a5407" font-size="19.5" font-weight="640"><tspan x="706" y="51.63">After</tspan></text></g>
+<g data-row="1"><g fill="none" stroke="#7a5407"><rect x="592.5" y="121" width="227" height="119" rx="3"/></g><text fill="#7a5407" font-size="14.5" font-weight="500"><tspan x="706" y="175.79">5/5 completed under</tspan><tspan x="706" y="195.07">10 seconds with 0 wrong taps.</tspan></text></g>
+<g data-row="2"><g fill="none" stroke="#7a5407"><rect x="592.5" y="274" width="227" height="119" rx="3"/></g><text fill="#7a5407" font-size="14.5" font-weight="500"><tspan x="706" y="319.14">2 taps, no interruption. All</tspan><tspan x="706" y="338.43">completed under 4 seconds</tspan><tspan x="706" y="357.72">with 0 wrong taps.</tspan></text></g>
+<g data-row="3"><g fill="none" stroke="#7a5407"><rect x="592.5" y="427" width="227" height="119" rx="3"/></g><text fill="#7a5407" font-size="14.5" font-weight="500"><tspan x="706" y="472.14">No one looked at me for</tspan><tspan x="706" y="491.43">validation that shows</tspan><tspan x="706" y="510.72">confidence.</tspan></text></g>
+</g>
+</svg>

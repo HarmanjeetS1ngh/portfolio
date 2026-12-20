@@ -1,3 +1,7 @@
+import { scrollLanding } from '../useSmoothScroll.js';
+import { landingTarget, landingY } from '../landingScroll.js';
+import { useTheme, effectiveMode } from '../landingTheme.js';
+import { LiveTime, ThemeToggle } from './LandingTheme.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import Appear from './Appear.jsx';
@@ -23,33 +27,34 @@ const tipVariants = {
 };
 
 const INTERNAL = [
-  { label: 'Work', icon: '/dock/work.webp', href: '#/', section: 'selected-work' }, // scrolls to the featured work on the home page
-  { label: 'Lab', icon: '/dock/lab.webp', href: '#/lab', route: '/lab' },
-  { label: 'Resume', icon: '/dock/resume.webp', href: '/resume.pdf' },
+  { label: 'Work', icon: 'work', href: '#/', section: 'selected-work' }, // scrolls to the featured work on the home page
+  { label: 'Lab', icon: 'lab', href: '#/lab', route: '/lab' },
+  { label: 'Resume', icon: 'resume', href: '#/resume' },
 ];
 
 // Items with a `section` scroll to that part of the home page (going home first if needed).
 function goToSection(e, id, delay = 0) {
   e.preventDefault();
-  const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scroll = () => scrollLanding(id);
   const h = window.location.hash;
   if (!h || h === '#/' || h === '#') {
     if (delay) setTimeout(scroll, delay);
     else scroll();
   } else {
     window.location.hash = '#/';
-    setTimeout(scroll, Math.max(150, delay)); // after the home page has mounted
+    if (!h.startsWith('#/work/') || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate)
+      setTimeout(scroll, Math.max(150, delay)); // after the home page has mounted
   }
 }
 
 const EXTERNAL = [
-  { label: 'Medium', icon: '/dock/medium.webp', href: links.medium },
-  { label: 'LinkedIn', icon: '/dock/linkedin.webp', href: links.linkedin },
-  { label: 'Telegram', icon: '/dock/telegram.webp', href: links.telegram },
-  { label: 'Email', icon: '/dock/email.webp', href: links.email },
+  { label: 'Medium', icon: 'medium', href: links.medium },
+  { label: 'LinkedIn', icon: 'linkedin', href: links.linkedin },
+  { label: 'Telegram', icon: 'telegram', href: links.telegram },
+  { label: 'Email', icon: 'email', href: links.email },
 ];
 
-function DockItem({ item, active }) {
+function DockItem({ palette, icons = palette, item, active }) {
   const isWeb = /^(https?:|\/.*\.pdf$)/.test(item.href);
   return (
     <motion.a
@@ -64,12 +69,12 @@ function DockItem({ item, active }) {
       whileHover="hover"
       whileFocus="hover"
       whileTap="tap"
-      className="relative block rounded-[20%] no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="relative block rounded-[2px] no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       style={{ width: 'var(--dock-size)', height: 'var(--dock-size)' }}
     >
-      <motion.span variants={iconVariants} transition={SPRING} className="block size-full">
+      <motion.span variants={iconVariants} transition={SPRING} className="dock-tile block size-full">
         <img
-          src={item.icon}
+          src={`/dock/${icons}/${item.icon}.svg`}
           alt=""
           draggable={false}
           className="block size-full select-none"
@@ -90,26 +95,32 @@ function DockItem({ item, active }) {
   );
 }
 
-function DesktopDock({ route }) {
+// Fetch both icon sets up front so a theme switch never waits on the network.
+const iconCache = ['light', 'dark', 'blueprint'].flatMap((palette) =>
+  ['work', 'lab', 'resume', 'email', 'linkedin', 'medium', 'telegram'].map((name) => {
+    const img = new Image();
+    img.src = `/dock/${palette}/${name}.svg`;
+    return img;
+  }));
+
+function DesktopDock({ route, palette, icons }) {
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-50 hidden justify-center px-3 md:flex"
+      className="dock-desktop pointer-events-none fixed inset-x-0 bottom-6 z-50 hidden justify-center px-3 md:flex"
       style={{ '--dock-size': '52px' }}
     >
       {/* Same entrance as every other block on the page (delay 0.6s). */}
-      <Appear delay={0.6} className="pointer-events-auto">
-        <nav
+      <Appear as="nav" delay={0.6}
           aria-label="Primary"
-          className="flex items-center gap-[clamp(6px,1.6vw,10px)] rounded-[24px] border border-white/10 bg-[#050506] p-[clamp(6px,1.4vw,10px)] shadow-[0_14px_40px_rgba(9,9,11,0.32),inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-xl"
+          className="dock-glass pointer-events-auto flex items-center gap-[clamp(4px,1vw,6px)] rounded-[2px] border border-white/10 bg-[#050506] p-[clamp(3px,0.7vw,5px)] shadow-[0_14px_40px_rgba(9,9,11,0.32),inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-xl"
         >
           {INTERNAL.map((item) => (
-            <DockItem key={item.label} item={item} active={route === item.route} />
+            <DockItem palette={palette} icons={icons} key={item.label} item={item} active={route === item.route} />
           ))}
-          <span aria-hidden="true" className="mx-0.5 h-7 w-px bg-white/15" />
+          <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-white/[0.273]" />
           {EXTERNAL.map((item) => (
-            <DockItem key={item.label} item={item} active={false} />
+            <DockItem palette={palette} icons={icons} key={item.label} item={item} active={false} />
           ))}
-        </nav>
       </Appear>
     </div>
   );
@@ -126,14 +137,14 @@ const FOLDERS = [
 ];
 const COLS = 2; // each folder is a COLS x ROWS grid (2 x 2 = 4 slots)
 const ROWS = 2;
-const ROW_H = 72; // px per grid row
+const ROW_H = 58; // px per grid row
 const PANEL_SPRING = { type: 'spring', stiffness: 380, damping: 36, mass: 0.9 };
 const PAGE_SPRING = { type: 'spring', stiffness: 320, damping: 38, mass: 1 };
 
 /* PLACEHOLDER icons for the collapse button: swap these two for your custom icon */
 function MenuIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-[19px]" fill="currentColor" aria-hidden="true">
       <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
       <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
       <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
@@ -143,13 +154,13 @@ function MenuIcon() {
 }
 function CloseIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }
 
-function FolderItem({ item, active, interactive, onPick, index = 0, reduce }) {
+function FolderItem({ palette, icons = palette, item, active, interactive, onPick, index = 0, reduce }) {
   const isWeb = /^(https?:|\/.*\.pdf$)/.test(item.href);
   return (
     <motion.a
@@ -163,19 +174,21 @@ function FolderItem({ item, active, interactive, onPick, index = 0, reduce }) {
         onPick?.(e); // close the menu first...
         if (item.section) goToSection(e, item.section, 260); // ...then scroll once its exit animation has finished
       }}
-      initial={reduce ? false : { opacity: 0, scale: 0.8, y: 8 }}
+      initial={reduce || palette === 'dark' ? false : { opacity: 0, scale: 0.8, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       whileTap={{ scale: 0.9 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 32, delay: reduce ? 0 : 0.04 + index * 0.035 }}
-      className="relative flex h-full w-full flex-col items-center justify-start gap-1 rounded-2xl py-1 no-underline outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      transition={{ type: 'spring', stiffness: 500, damping: 32, delay: reduce || palette === 'dark' ? 0 : 0.04 + index * 0.035 }}
+      className="relative flex h-full w-full flex-col items-center justify-start gap-1 rounded-[2px] py-1 no-underline outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <img src={item.icon} alt="" draggable={false} className="pointer-events-none block size-[clamp(46px,13vw,52px)] select-none" />
-      <span className="font-body text-[11px] leading-none font-medium text-white/80">{item.label}</span>
+      <span className="dock-tile pointer-events-none block size-[clamp(37px,10.4vw,42px)] shrink-0 select-none">
+        <img src={`/dock/${icons}/${item.icon}.svg`} alt="" draggable={false} className="block size-full" />
+      </span>
+      <span className="font-body text-[10px] leading-none font-medium text-white/80">{item.label}</span>
     </motion.a>
   );
 }
 
-function MobileDock({ route }) {
+function MobileDock({ route, palette, icons }) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0); // 0 = Explore, 1 = Socials
@@ -241,7 +254,7 @@ function MobileDock({ route }) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end px-4 md:hidden"
+      className="dock-mobile pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end px-4 md:hidden"
     >
       {/* tap outside to close */}
       {open && <div aria-hidden="true" className="pointer-events-auto fixed inset-0" onPointerDown={() => { closedAt.current = performance.now(); setOpen(false); }} />}
@@ -258,7 +271,7 @@ function MobileDock({ route }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7, y: 14, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
             transition={PANEL_SPRING}
             style={{ transformOrigin: '100% 100%', willChange: 'transform, opacity' }}
-            className="pointer-events-auto relative mb-2 w-[min(204px,calc(100vw-24px))] rounded-[24px] border border-white/10 bg-[#050506] px-2 pt-3 pb-0.5 shadow-[0_4px_14px_rgba(9,9,11,0.14),inset_0_1px_0_rgba(255,255,255,0.10)]"
+            className="dock-glass pointer-events-auto relative mb-2 w-[min(163px,calc(100vw-24px))] rounded-[2px] border border-white/10 bg-[#050506] px-2 pt-3 pb-0.5 shadow-[0_4px_14px_rgba(9,9,11,0.14),inset_0_1px_0_rgba(255,255,255,0.10)]"
           >
             {/* folder title */}
             <div className="relative mb-0.5 h-4 overflow-hidden text-center">
@@ -304,6 +317,8 @@ function MobileDock({ route }) {
                   >
                     {folder.items.map((item, n) => (
                       <FolderItem
+                        palette={palette}
+                        icons={icons}
                         key={item.label}
                         index={n}
                         reduce={reduce}
@@ -361,7 +376,7 @@ function MobileDock({ route }) {
           onClick={(e) => e.detail === 0 && btnToggle()} // keyboard activation only (Enter/Space)
           whileTap={{ scale: 0.9 }}
           transition={{ type: 'spring', stiffness: 520, damping: 30 }}
-          className="grid size-14 touch-manipulation place-items-center rounded-full border border-white/10 bg-[#050506] text-white shadow-[0_4px_14px_rgba(9,9,11,0.14),inset_0_1px_0_rgba(255,255,255,0.10)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={`dock-glass grid size-[45px] touch-manipulation place-items-center rounded-[2px] border border-white/10 bg-[#050506] will-change-transform [backface-visibility:hidden] ${icons === 'blueprint' ? 'text-[#5068d8]' : 'text-white'} shadow-[0_4px_14px_rgba(9,9,11,0.14),inset_0_1px_0_rgba(255,255,255,0.10)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
         >
           <span className="relative grid size-6 place-items-center">
             <motion.span
@@ -399,13 +414,18 @@ function useFooterFade(route) {
     const footer = document.getElementById('footer');
     const cover = footer?.previousElementSibling;
     if (!el) return undefined;
-    el.style.opacity = '1';
-    el.style.visibility = 'visible';
+    // An ancestor with opacity < 1 becomes a backdrop root. Fade only the
+    // surfaces themselves so the lens always samples the scrolling page.
+    el.style.removeProperty('--dock-fade');
+    el.removeAttribute('data-fading');
+    el.inert = false;
+    el.removeAttribute('aria-hidden');
     if (!cover) return undefined;
-    let shown = true;
+    const target = landingTarget();
+    let shown = true, previousFade = -1;
     // cached cover bottom in document coords: no layout read per scroll tick (it forced a reflow after the footer's transform write)
     let coverBottom = 0;
-    const measure = () => { coverBottom = cover.getBoundingClientRect().bottom + window.scrollY; };
+    const measure = () => { coverBottom = cover.getBoundingClientRect().bottom + landingY(); };
     measure();
     const ro = new ResizeObserver(() => { measure(); apply(); });
     ro.observe(cover);
@@ -414,39 +434,132 @@ function useFooterFade(route) {
       const vh = window.innerHeight;
       const start = vh * 0.85; // fade begins when the page's bottom edge passes here (same trigger as before)
       const range = Math.min(280, vh * 0.3); // ...and is fully gone after this much more scrolling
-      const p = Math.min(1, Math.max(0, (start - (coverBottom - window.scrollY)) / range));
-      el.style.opacity = String(1 - p);
+      const p = Math.min(1, Math.max(0, (start - (coverBottom - landingY())) / range));
+      if (previousFade === p) return;
+      if ((previousFade > 0) !== (p > 0)) el.toggleAttribute('data-fading', p > 0);
+      previousFade = p;
+      if (p === 0) el.style.removeProperty('--dock-fade');
+      else el.style.setProperty('--dock-fade', String(1 - p));
       const vis = p < 1;
       if (vis !== shown) {
         shown = vis;
-        el.style.visibility = vis ? 'visible' : 'hidden'; // keeps hidden icons out of tab order / clicks
+        el.inert = !vis;
         el.setAttribute('aria-hidden', vis ? 'false' : 'true');
       }
     };
     apply();
-    const lenis = window.__lenis;
+    const lenis = target === window && window.__lenis;
     // Lenis re-emits native scrolls too, so listen to one source only (no double work per frame)
     if (lenis) lenis.on('scroll', apply);
-    else window.addEventListener('scroll', apply, { passive: true });
+    else target.addEventListener('scroll', apply, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener('resize', apply);
     return () => {
-      if (!lenis) window.removeEventListener('scroll', apply);
+      if (!lenis) target.removeEventListener('scroll', apply);
       window.removeEventListener('resize', measure);
       window.removeEventListener('resize', apply);
       ro.disconnect();
-      lenis?.off('scroll', apply);
+      if (lenis) lenis.off('scroll', apply);
     };
   }, [route]);
   return ref;
 }
 
+/* Blueprint and light: the clock and toggle turn white over the footer's ground once it slides under them.
+ * --footer-mix runs 0 -> 1 with the scroll, so their colour turns white gradually, not in a jump. */
+function useControlsOverFooter(route, active) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const isCase = route.startsWith('/work/');
+    const cover = document.getElementById('footer')?.previousElementSibling;
+    if (!el || !active || (!cover && !isCase)) { el?.style.removeProperty('--footer-mix'); return undefined; }
+    const target = landingTarget();
+    const lenis = target === window && window.__lenis;
+    let raf = 0, last = -1;
+    const apply = () => {
+      raf = 0;
+      let p;
+      if (isCase) {
+        // case page: the controls are white while the cover sits under them, then blend to the theme ink
+        const hc = document.querySelector('.hero-cover');
+        p = hc ? Math.min(1, Math.max(0, (hc.getBoundingClientRect().bottom - 18) / 40)) : 0;
+      } else {
+        // controls sit ~18-57px from the top; blend while the footer edge crosses that band
+        p = Math.min(1, Math.max(0, (66 - cover.getBoundingClientRect().bottom) / 40));
+      }
+      if (Math.abs(p - last) < 0.005) return;
+      last = p;
+      el.style.setProperty('--footer-mix', p.toFixed(3));
+      if (!isCase) el.toggleAttribute('data-gone', p >= 0.98);
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    apply();
+    // the case page is lazy-loaded: poll briefly until its cover exists
+    let n = 0;
+    const poll = isCase ? setInterval(() => { tick(); if (++n > 25) clearInterval(poll); }, 200) : 0;
+    if (lenis) lenis.on('scroll', tick); else target.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
+    return () => {
+      clearInterval(poll);
+      cancelAnimationFrame(raf);
+      if (lenis) lenis.off('scroll', tick); else target.removeEventListener('scroll', tick);
+      window.removeEventListener('resize', tick);
+      el.style.removeProperty('--footer-mix');
+    };
+  }, [route, active]);
+  return ref;
+}
+
+/* Mobile: scroll-linked fade. The clock and toggle sit ~18-57px from the top; their opacity falls from 1 to 0 over that
+ * first stretch of scroll (so a faster scroll fades them faster) and is fully gone once their starting spot has left the
+ * viewport. Scrolling back to the top brings them back the same way. CSS only applies --away under 768px. */
+function useAwayFromTop(route, ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const target = landingTarget();
+    const lenis = target === window && window.__lenis;
+    let last = -1;
+    const apply = () => {
+      const p = Math.min(1, Math.max(0, landingY() / 60));
+      if (p === last) return;
+      last = p;
+      el.style.setProperty('--away', p.toFixed(3));
+      el.toggleAttribute('data-away', p >= 0.98);
+    };
+    apply();
+    if (lenis) lenis.on('scroll', apply); else target.addEventListener('scroll', apply, { passive: true });
+    return () => {
+      if (lenis) lenis.off('scroll', apply); else target.removeEventListener('scroll', apply);
+      el.style.removeProperty('--away');
+      el.removeAttribute('data-away');
+    };
+  }, [route]);
+}
+
 export default function Dock({ route }) {
   const ref = useFooterFade(route);
+  const theme = useTheme();
+  const themed = route === '/' || route === '/resume' || route.startsWith('/work/');
+  const hasBlueprint = themed;
+  const mode = themed ? effectiveMode(theme, hasBlueprint) : 'light';
+  const palette = mode === 'dark' ? 'dark' : 'light';
+  const icons = mode === 'blueprint' ? 'blueprint' : palette; // icon set; cursors and motion still follow `palette`
+  const blendRef = useControlsOverFooter(route, themed);
+  useAwayFromTop(route, blendRef);
   return (
-    <div ref={ref} style={{ position: 'fixed', inset: 0, zIndex: 50, pointerEvents: 'none' }}>
-      <DesktopDock route={route} />
-      <MobileDock route={route} />
+    <>
+    <div ref={ref} data-palette={palette} className={route === '/' ? 'dock-layer landing-controls' : 'dock-layer'} style={{ position: 'fixed', inset: 0, zIndex: 50, pointerEvents: 'none' }}>
+      <DesktopDock route={route} palette={palette} icons={icons} />
+      <MobileDock route={route} palette={palette} icons={icons} />
     </div>
+    {themed && (
+      <div ref={blendRef} className="theme-blend" data-palette={palette} data-mode={mode} data-page={route === '/' ? undefined : 'case'}>
+        <ThemeToggle blueprint={hasBlueprint} />
+        {route === '/' && <LiveTime />}
+      </div>
+    )}
+    </>
   );
 }

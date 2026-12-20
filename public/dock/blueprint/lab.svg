@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
+  <title>Lab / blueprint</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#4356b1"/>
+      <stop offset="1" stop-color="#5a6bbb"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0%" y2="100%">
+      <stop stop-color="#d5daf1"/>
+      <stop offset="1" stop-color="#b9c0e4"/>
+    </linearGradient>
+    <linearGradient id="liquid" x2="0%" y2="100%">
+      <stop stop-color="#afb8e0"/>
+      <stop offset="1" stop-color="#7382c6"/>
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="4" fill="url(#tile)"/>
+  
+  <path fill="url(#glass)" d="M66 30.5h43c10 0 11 14.5 0 14.5v18l33 57c7 12-3 26-15 26H49c-13 0-22-14-15-26l32-57V45c-10 0-10-14.5 0-14.5Z"/>
+  <path fill="url(#liquid)" d="M41 121l11-18c15-25 35 3 46 7 9 3 28-3 35 6 10 13 2 24-9 24H51c-11 0-15-10-10-19Z"/>
+  <circle cx="91" cy="74" r="6" fill="url(#liquid)"/>
+  <circle cx="106" cy="93" r="6" fill="url(#liquid)"/>
+</svg>

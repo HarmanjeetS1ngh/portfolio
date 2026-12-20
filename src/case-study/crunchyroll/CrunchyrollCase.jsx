@@ -1,15 +1,50 @@
+import user_journey from './diagrams/user-journey.svg?raw';
+import three_dot_menu_before_after from './diagrams/three-dot-menu-before-after.svg?raw';
+import review_quotes from './diagrams/review-quotes.svg?raw';
+import player_before_after from './diagrams/player-before-after.svg?raw';
+import persona_intentional_watcher from './diagrams/persona-intentional-watcher.svg?raw';
+import persona_customization_watcher from './diagrams/persona-customization-watcher.svg?raw';
+import home_screen_before_after from './diagrams/home-screen-before-after.svg?raw';
+import { FigureImage } from '../ui.jsx';
+import user_flows from './diagrams/user-flows.svg?raw';
+import playback_control from './diagrams/playback-control.svg?raw';
+import resume_watching from './diagrams/resume-watching.svg?raw';
+import queue_management from './diagrams/queue-management.svg?raw';
+import result_metrics from './diagrams/result-metrics.svg?raw';
+import banner_wireframes from './diagrams/banner-wireframes.svg?raw';
+import { useTheme } from '../../landingTheme.js';
 import Hero from './components/Hero.jsx';
 import Reveal from './components/Reveal.jsx';
-import Icon from './components/Icon.jsx';
+import Icon from '../Icon.jsx';
 import NextProjects from './components/NextProjects.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
-import { SectionDivider, H3, P, HighlightCard, BeforeAfterToggle, ResponsiveFlows, TagChip, DecisionCard, Callout, QuoteCallout, DesignChallenge, toneAt } from './components/ui.jsx';
-import { stats, highlights, reviewThemes, processTags, competitors, testingResults } from './content.js';
+import { FigFrame, SectionDivider, H3, P, HighlightCard, BeforeAfterToggle, ResponsiveFlows, TagChip, DecisionCard, Callout, QuoteCallout, DesignChallenge, toneAt } from '../ui.jsx';
+import { stats, reviewThemes, processTags, competitors, testingResults } from './content.js';
+
+// Key only the two exported pastel mattes, retaining the native image resolution.
+function PersonaFilters() {
+  return (
+    <svg aria-hidden="true" width="0" height="0" className="absolute">
+      <defs>
+        {['#fef5e4', '#eaf4fc'].map((color, i) => (
+          <filter key={color} id={`persona-matte-${i}`} colorInterpolationFilters="sRGB">
+            <feFlood floodColor={color} result="matte" />
+            <feBlend in="SourceGraphic" in2="matte" mode="difference" />
+            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 5 5 0 -.24" />
+            <feComposite in="SourceGraphic" operator="in" />
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  );
+}
 
 export default function App() {
+  const dark = useTheme() === 'dark';
   return (
     <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-4 py-6 md:gap-[60px] md:px-5 md:py-10">
       <Hero />
+      <PersonaFilters />
 
       {/* Problem / Solution / Results */}
       <Reveal className="my-2 grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-6">
@@ -70,12 +105,6 @@ export default function App() {
           assuming my experience represented everyone, I decided to{' '}
           <strong>look at what other viewers were actually saying</strong>.
         </P>
-
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n={highlights[0].n} type={highlights[0].type} src={highlights[0].src} video={highlights[0].type === 'VID'}>
-            {highlights[0].caption}
-          </HighlightCard>
-        </div>
       </Reveal>
 
       {/* 02 — Problem */}
@@ -93,15 +122,17 @@ export default function App() {
   <strong>read all 496 myself</strong> and checked that each one belonged in its theme.
 </P>
 
-        <img
-          src="/work/crunchyroll/review-quotes.webp"
-          alt="Sample user reviews highlighting playback speed, Continue Watching removal, and resume issues"
-          width={2359}
-          height={1049}
-          loading="lazy"
-          decoding="async"
-          className="mx-auto block h-auto w-full max-w-[880px]"
-        />
+        <div className="media-inset">
+          <FigureImage
+            src={dark ? {diagram: 'review-quotes', dots: 'crunchy', svg: review_quotes} : '/work/crunchyroll/review-quotes.webp'}
+            alt="Sample user reviews highlighting playback speed, Continue Watching removal, and resume issues"
+            width={2359}
+            height={1049}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto block h-auto w-full max-w-[880px]"
+          />
+        </div>
 
         <div className="content-col mt-10 mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {reviewThemes.map((r, i) => (
@@ -143,11 +174,11 @@ export default function App() {
           viewers quickly get back to an ongoing show. The third was about making queue actions clearer.
         </P>
 
-        <div className="breakout-lg mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="1" type="IMG" src="/work/crunchyroll/user-journey.webp" width={2400} height={1219}>
+        <FigFrame wide>
+          <HighlightCard n="1" type="IMG" src={dark ? {diagram: 'user-journey', dots: 'journey', svg: user_journey} : '/work/crunchyroll/user-journey.webp'} width={2400} height={1219} alt="User journey from opening Crunchyroll to watching or quitting, including actions, thoughts, feelings and friction at each step">
             Journey map and the three opportunity areas.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Not everyone watches in the same way</H3>
         <P>
@@ -156,24 +187,28 @@ export default function App() {
         </P>
 
         <div className="breakout-personas mt-10 mb-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <img
-            src="/work/crunchyroll/persona-intentional-watcher.webp"
-            alt="Persona: The Intentional Watcher — already knows what they want to watch and mainly wants to get there quickly"
-            width={1185}
-            height={570}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full rounded-2xl"
-          />
-          <img
-            src="/work/crunchyroll/persona-customization-watcher.webp"
-            alt="Persona: The Customization-Oriented Watcher — spends more time adjusting playback and viewing settings to match how they prefer to watch"
-            width={1185}
-            height={570}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full rounded-2xl"
-          />
+          <div className="fig-box persona-panel rounded-[2px] bg-accent-soft">
+            <FigureImage
+              src={dark ? {diagram: 'persona-intentional-watcher', dots: 'persona-intentional', svg: persona_intentional_watcher} : '/work/crunchyroll/persona-intentional-watcher.webp'}
+              alt="Persona: The Intentional Watcher — already knows what they want to watch and mainly wants to get there quickly"
+              width={1185}
+              height={570}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto w-full"
+            />
+          </div>
+          <div className="fig-box persona-panel rounded-[2px] bg-accent-soft">
+            <FigureImage
+              src={dark ? {diagram: 'persona-customization-watcher', dots: 'persona-customization', svg: persona_customization_watcher} : '/work/crunchyroll/persona-customization-watcher.webp'}
+              alt="Persona: The Customization-Oriented Watcher — spends more time adjusting playback and viewing settings to match how they prefer to watch"
+              width={1185}
+              height={570}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto w-full"
+            />
+          </div>
         </div>
 
         <H3>I looked at how other streaming apps handled the same problems</H3>
@@ -207,23 +242,23 @@ export default function App() {
           <strong>what should happen when someone actually used it</strong>.
         </P>
 
-        <div className="breakout-lg mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame wide>
           <ResponsiveFlows
             n="2"
             combined={{
-              src: '/work/crunchyroll/user-flows.webp',
+              src: { diagram: 'user-flows', svg: user_flows },
               alt: 'User flows for Playback Control, Resume Watching, and Queue Management',
               width: 2400,
               height: 2255,
               caption: 'User flows for Playback, Resume, and Queue.',
             }}
             flows={[
-              { src: '/work/crunchyroll/user-flows/playback-control.webp', alt: 'Playback Control user flow', width: 1594, height: 4368, caption: 'Playback Control flow.' },
-              { src: '/work/crunchyroll/user-flows/resume-watching.webp', alt: 'Resume Watching user flow', width: 1594, height: 4458, caption: 'Resume Watching flow.' },
-              { src: '/work/crunchyroll/user-flows/queue-management.webp', alt: 'Queue Management user flow', width: 1594, height: 4458, caption: 'Queue Management flow.' },
+              { src: { diagram: 'playback-control', svg: playback_control }, alt: 'Playback Control user flow', width: 380, height: 1041.305, caption: 'Playback Control flow.' },
+              { src: { diagram: 'resume-watching', svg: resume_watching }, alt: 'Resume Watching user flow', width: 380, height: 1062.785, caption: 'Resume Watching flow.' },
+              { src: { diagram: 'queue-management', svg: queue_management }, alt: 'Queue Management user flow', width: 380, height: 1062.785, caption: 'Queue Management flow.' },
             ]}
           />
-        </div>
+        </FigFrame>
 
         <H3>Playback controls</H3>
         <P>
@@ -239,11 +274,11 @@ export default function App() {
           <strong>Remove from Continue Watching</strong>, so each action had a different outcome.
         </P>
 
-        <div className="mt-10 mb-10 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="3" type="VID" src="/work/crunchyroll/queue-flow-walkthrough.mp4" video width={1080} height={1920} mediaClassName="mx-auto max-w-[280px] sm:max-w-[320px]">
+        <FigFrame>
+          <HighlightCard n="3" type="VID" src="/work/crunchyroll/queue-flow-walkthrough.mp4" video width={1080} height={1920} mediaClassName="mx-auto w-full max-w-[280px] sm:max-w-[320px]">
             Queue interaction flow.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>The home screen didn't work the first time</H3>
         <P>
@@ -266,7 +301,7 @@ export default function App() {
           The design had to work with the content, not just the layout.
         </Callout>
 
-        <div className="breakout-lg mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
+        <FigFrame wide mb="mb-4">
           <BeforeAfterToggle
             n="4"
             type="IMG"
@@ -274,7 +309,7 @@ export default function App() {
             beforeLabel="Lo-fi"
             afterLabel="Hi-fi"
             before={{
-              src: '/work/crunchyroll/Group 74.webp',
+              src: { diagram: 'banner-wireframes', svg: banner_wireframes },
               alt: 'Low-fidelity wireframes comparing Direction A and the selected Direction B for the home screen banner',
               width: 2400,
               height: 1203,
@@ -288,7 +323,7 @@ export default function App() {
           >
             Low-fi to high-fi: the banner iteration.
           </BeforeAfterToggle>
-        </div>
+        </FigFrame>
       </Reveal>
 
       {/* 04 — Proposal */}
@@ -301,11 +336,11 @@ export default function App() {
           those parts of the experience work together more naturally.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="5" type="VID" src="/work/crunchyroll/full-walkthrough.mp4" video width={1080} height={1920} mediaClassName="mx-auto max-w-[280px] sm:max-w-[320px]">
+        <FigFrame mb="mb-4">
+          <HighlightCard n="5" type="VID" src="/work/crunchyroll/full-walkthrough.mp4" video width={1080} height={1920} mediaClassName="mx-auto w-full max-w-[280px] sm:max-w-[320px]">
             Final product walkthrough.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>A clearer path back to ongoing shows</H3>
         <P>
@@ -314,11 +349,11 @@ export default function App() {
           follows below it, including the watchlist and discovery sections.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="6" type="IMG" src="/work/crunchyroll/home-screen-before-after.webp" width={3048} height={1710} alt="Before and after comparison of the Crunchyroll home screen, showing Continue Watching moved above the fold with a reduced banner height">
+        <FigFrame mb="mb-4">
+          <HighlightCard n="6" type="IMG" src={dark ? {diagram: 'home-screen-before-after', svg: home_screen_before_after} : '/work/crunchyroll/home-screen-before-after.webp'} width={3048} height={1710} alt="Before and after comparison of the Crunchyroll home screen, showing Continue Watching moved above the fold with a reduced banner height">
             Before / after: the home screen.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Playback controls without leaving the content</H3>
         <P>
@@ -329,14 +364,16 @@ export default function App() {
           system.
         </P>
 
-        <div className="mt-10 mb-4 flex flex-col gap-8 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="7" type="IMG" src="/work/crunchyroll/player-before-after.webp" width={3000} height={2140} alt="Before and after comparison of the player settings panel, showing a compact panel that keeps video context visible and groups audio and subtitle options">
+        <FigFrame mb="mb-4">
+          <HighlightCard n="7" type="IMG" src={dark ? {diagram: 'player-before-after', svg: player_before_after} : '/work/crunchyroll/player-before-after.webp'} width={3000} height={2140} alt="Before and after comparison of the player settings panel, showing a compact panel that keeps video context visible and groups audio and subtitle options">
             Before / after: the player.
           </HighlightCard>
-          <HighlightCard n="8" type="VID" src="/work/crunchyroll/player-walkthrough.mp4" video width={1920} height={1080} mediaClassName="mx-auto w-full max-w-[860px]">
+        </FigFrame>
+        <FigFrame mb="mb-4">
+          <HighlightCard n="8" type="VID" src="/work/crunchyroll/player-walkthrough.mp4" video width={1920} height={1080} mediaClassName="mx-auto w-full max-w-[600px]">
             Player walkthrough.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
         <H3>Queue actions that say what they mean</H3>
         <P>
@@ -346,11 +383,11 @@ export default function App() {
           from the same menu.
         </P>
 
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="9" type="IMG" src="/work/crunchyroll/three-dot-menu-before-after.webp" width={3042} height={1710} alt="Before and after comparison of the three-dot quick-action menu, showing direct removal from Continue Watching with optimistic UI feedback and undo">
+        <FigFrame mb="mb-4">
+          <HighlightCard n="9" type="IMG" src={dark ? {diagram: 'three-dot-menu-before-after', svg: three_dot_menu_before_after} : '/work/crunchyroll/three-dot-menu-before-after.webp'} width={3042} height={1710} alt="Before and after comparison of the three-dot quick-action menu, showing direct removal from Continue Watching with optimistic UI feedback and undo">
             Before / after: the three-dot menu.
           </HighlightCard>
-        </div>
+        </FigFrame>
       </Reveal>
 
       {/* 05 — Result */}
@@ -391,11 +428,11 @@ export default function App() {
   changed playback speed in <strong>under 4 seconds</strong>, with <strong>0 wrong taps</strong>. The
   50-year-old participant finished in under 10 seconds too. This time, nobody looked to me for confirmation.
 </P>
-        <div className="mt-10 mb-4 rounded-2xl bg-accent-soft p-4 md:p-8">
-          <HighlightCard n="10" type="IMG" src="/work/crunchyroll/result-metrics.webp" width={1974} height={1320} alt="Table comparing before and after results for resuming a show, adjusting playback speed, and clearing the continue watching queue" mediaClassName="[&>img]:rounded-none">
+        <FigFrame mb="mb-4">
+          <HighlightCard n="10" type="IMG" src={{ diagram: 'result-metrics', svg: result_metrics }} width={1974} height={1320} alt="Table comparing before and after results for resuming a show, adjusting playback speed, and clearing the continue watching queue" mediaClassName="[&>img]:rounded-none">
             Testing results: before / after.
           </HighlightCard>
-        </div>
+        </FigFrame>
 
    
 <P>
@@ -428,15 +465,17 @@ export default function App() {
       <Reveal>
         <SectionDivider label="Learnings" />
 
-        <img
-          src="/work/crunchyroll/learnings-notebook.webp"
-          alt="Handwritten notebook page of learnings from the project"
-          width={3330}
-          height={2594}
-          loading="lazy"
-          decoding="async"
-          className="mb-10 block h-auto w-full max-w-lg mx-auto"
-        />
+        <div className="media-inset mb-10">
+          <img
+            src={dark ? '/work/crunchyroll/learnings-notebook.dark.webp' : '/work/crunchyroll/learnings-notebook.webp'}
+            alt="Handwritten notebook page of learnings from the project"
+            width={1168}
+            height={952}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full max-w-lg mx-auto"
+          />
+        </div>
 
         <H3>Start with the frustration</H3>
         <P>

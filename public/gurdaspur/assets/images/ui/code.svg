@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="#000"><title>Tech Operations</title>
+<rect id="sticker" x="7.3" y="22.1" width="177.3" height="147.7" rx="30" fill="white"/>
+<rect x="11.1" y="25.9" width="169.7" height="140.2" rx="26.8" fill="none" stroke="#e8e8e8" stroke-width=".9"/>
+<rect x="16.1" y="30.9" width="159.5" height="129.7" rx="23.6"/>
+<rect x="32" y="46.9" width="127.8" height="97.7" rx="8" fill="white"/>
+<path id="prompt" d="M55.9 79.5L79.8 99.8L55.9 120.1M95.8 120.1H135.7" fill="none" stroke="black" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
