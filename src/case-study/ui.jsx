@@ -120,7 +120,10 @@ export function HighlightVideo({ src, poster, alt, width, height, fill = false }
       else el.pause();
     }, {threshold: [0,.25]});
     io.observe(el);
-    return () => { io.disconnect(); el.pause(); };
+    // warm-up: begin buffering ~1.5 screens before the clip is visible so it plays instantly
+    const warm = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.preload = "auto"; warm.disconnect(); } }, { rootMargin: "150% 0px" });
+    warm.observe(el);
+    return () => { io.disconnect(); warm.disconnect(); el.pause(); };
   }, [reduce]);
 
   const [playingNow, setPlayingNow] = useState(false);
@@ -135,7 +138,7 @@ export function HighlightVideo({ src, poster, alt, width, height, fill = false }
       muted
       loop
       playsInline
-      preload={reduce ? "metadata" : "none"}
+      preload="metadata"
       controls={reduce && !device}
       onPlay={() => device && reduce && setPlayingNow(true)}
       onPause={() => device && reduce && setPlayingNow(false)}
