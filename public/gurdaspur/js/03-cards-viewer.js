@@ -200,13 +200,13 @@ addEventListener('keydown',e=>{
 v.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 /* ===== Photography showcase (layered parallax) ===== */
 const SC_LAYERS={"Innocence Lost":["assets/images/showcase/innocence-lost-01.webp","assets/images/ui/graphic.webp"],"Night Shift":["assets/images/showcase/night-shift-01.webp","assets/images/ui/graphic-02.webp"],"Safehouse":["assets/images/showcase/safehouse-01.webp","assets/images/ui/graphic-03.webp"],"Power Lines":["assets/images/showcase/power-lines-01.webp","assets/images/ui/graphic-04.webp"],"A Taste of Freedom":["assets/images/showcase/a-taste-of-freedom-01.webp","assets/images/ui/graphic-05.webp"],"The Dark Knight":["assets/images/showcase/the-dark-knight-01.webp","assets/images/ui/graphic-06.webp"],"Cold Escape":["assets/images/showcase/cold-escape-01.webp","assets/images/ui/graphic-07.webp"],"Trouble on the Horizon":["assets/images/showcase/trouble-on-the-horizon-01.webp","assets/images/ui/graphic-08.webp"],"Collateral Beauty":["assets/images/showcase/collateral-beauty-01.webp","assets/images/ui/graphic-09.webp"],"Into the Wild":["assets/images/showcase/into-the-wild-01.webp","assets/images/ui/graphic-10.webp"],"Grounded":["assets/images/showcase/grounded-01.webp","assets/images/ui/graphic-11.webp"],"No Way Out":["assets/images/showcase/no-way-out-01.webp","assets/images/ui/graphic-12.webp"],"Midnight Confessions":["assets/images/showcase/midnight-confessions-01.webp","assets/images/ui/graphic-13.webp"],"Forbidden Fruit":["assets/images/showcase/forbidden-fruit-01.webp","assets/images/ui/graphic-14.webp"],"Heaven's Wrath":["assets/images/showcase/heavens-wrath-01.webp","assets/images/ui/graphic-15.webp"],"The Path to Peace":["assets/images/showcase/the-path-to-peace-01.webp","assets/images/ui/graphic-16.webp"]};
-const SHOWCASE_MUSIC=AUDIO_DATA['showcase-music'],SC_HOLD=3200;
+const SC_HOLD=3200;
 const sc=document.getElementById('sc');window.__cheatOK=()=>v.classList.contains('on')&&!sc.classList.contains('on');let scList=[],scI=0,scT=0,scTok=0,scPaused=false;
 const dkey=pl=>{const m=((CARD_DATA[pl.name]||{}).date||'').split('/');return m.length===3?+(m[2]+m[1]+m[0]):0};
 let scSeen=new Set(),scBuf=null,scDec=null,scSrc=null,scMTok=0;
 function scLoad(){
-  if(!scDec){const bin=atob(SHOWCASE_MUSIC),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
-    scDec=new Promise((ok,no)=>AC.decodeAudioData(u8.buffer,ok,no)).then(x=>scBuf=x)}
+  if(!scDec){
+    scDec=fetch('assets/audio/showcase-music.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>AC.decodeAudioData(ab,ok,no))).then(x=>scBuf=x)}
   return scDec;
 }
 function scMusic(up,fd=.8){

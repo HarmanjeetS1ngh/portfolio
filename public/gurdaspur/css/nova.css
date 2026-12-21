@@ -1,4 +1,0 @@
-#qc .nova-cover{height:170px;overflow:hidden;margin-bottom:10px;background:#251940}
-#qc .nova-cover video{display:block;height:100%;width:100%;margin:0;object-fit:cover;pointer-events:none}
-#qv .nb-tour.nova-view{display:block;inset:0 0 var(--bh);width:100%;padding:0;max-height:none}
-#qv .nova-view iframe{width:100%;height:100%;border:none;margin:auto;pointer-events:auto}
