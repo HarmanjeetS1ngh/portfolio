@@ -1902,12 +1902,3 @@ html.hero-handoff :is(.case-nav, #root > header, .dock-layer) { opacity: 0 !impo
 /* Deck: a slight lift on tap/hover. Position only (no scale or rotate), so the card is never re-rasterised. */
 .deck-card .hobby-lift:not(.overflow-hidden) { transform: translateY(calc(var(--ly, 0px) * .55)) !important; transition: transform .32s cubic-bezier(.2,.9,.3,1) !important; }
 @media (prefers-reduced-motion: reduce) { .deck-card .hobby-lift:not(.overflow-hidden) { transition: none !important; } }
-
-/* Theme reveal on phones: the Back button gets its own layer, so the page screenshot used by the reveal
-   can never shift it. It stays at its live position and shows the new theme straight away. */
-@media (max-width: 1023px) {
-  .case-nav .case-pill { view-transition-name: case-back; }
-  :root[data-eclipse]::view-transition-group(case-back) { animation: none; }
-  :root[data-eclipse]::view-transition-old(case-back) { display: none; }
-  :root[data-eclipse]::view-transition-new(case-back) { animation: none; mix-blend-mode: normal; }
-}

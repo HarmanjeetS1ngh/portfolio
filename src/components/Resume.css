@@ -111,6 +111,20 @@
 }
 /* Entry sequence: only the back button waits for the paper, photo and clip to settle.
    The dock and theme toggle stay put the whole time, so nothing flickers or re-animates. */
+/* Keep Back on the same viewport and safe-area offsets as the theme switch.
+   Scroll visibility still fades, without the shared motion link's inline Y offset. */
+@media (width < 48rem), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .resume-page > .case-nav {
+    position: fixed;
+    top: var(--case-top);
+    left: var(--case-side);
+    width: var(--case-control-size);
+    height: var(--case-control-size);
+    padding: 0;
+  }
+  .resume-page > .case-nav > .case-pill { transform: none !important; }
+}
+
 html.resume-intro .case-nav { opacity: 0 !important; transition: none !important; pointer-events: none !important; }
 .theme-blend { transition: opacity .7s ease .15s; }
 
