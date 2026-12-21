@@ -25,7 +25,10 @@ export default function useHideOnScrollDown({ topOffset = 80, hideAfterDown = 4,
       const y = Math.min(Math.max(0, window.scrollY), maxY);
       const delta = y - lastY;
       lastY = y;
-      if (performance.now() < frozenUntil) { travelled = 0; return; }
+      // Frozen while the theme reveal is playing (data-eclipse) and for a moment after it ends.
+      const now = performance.now();
+      if (document.documentElement.hasAttribute('data-eclipse')) frozenUntil = Math.max(frozenUntil, now + 900);
+      if (now < frozenUntil) { travelled = 0; return; }
 
       if (y <= topOffset) {
         travelled = 0;
@@ -47,7 +50,7 @@ export default function useHideOnScrollDown({ topOffset = 80, hideAfterDown = 4,
       requestAnimationFrame(update);
     };
 
-    const unsubscribe = subscribeTheme(() => { frozenUntil = performance.now() + 1400; });
+    const unsubscribe = subscribeTheme(() => { frozenUntil = performance.now() + 2000; });
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { unsubscribe(); window.removeEventListener('scroll', onScroll); };
   }, [topOffset, hideAfterDown, showAfterUp]);
