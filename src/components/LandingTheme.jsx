@@ -80,7 +80,10 @@ function cacheBackgrounds(node) {
 
 export function LandingSurface({ children }) {
   const surface = useRef(null);
-  useEffect(() => cacheBackgrounds(surface.current), []);
+  const mode = useTheme();
+  useEffect(() => {
+    if (mode === 'light') return cacheBackgrounds(surface.current);
+  }, [mode]);
   useLayoutEffect(() => {
     // Browser chrome and the software keyboard resize the visible area
     // during a gesture. Rebase the composition only on a real width change.
@@ -88,7 +91,7 @@ export function LandingSurface({ children }) {
     const mobile = matchMedia('(pointer: coarse), (width < 768px)');
     let width;
     const measure = () => {
-      const next = document.documentElement.clientWidth;
+      const next = window.innerWidth;
       if (next === width) return;
       width = next;
       if (mobile.matches) node.style.setProperty('--landing-vh', window.innerHeight / 100 + 'px');
@@ -102,7 +105,7 @@ export function LandingSurface({ children }) {
     return () => { ro.disconnect(); mobile.removeEventListener('change', reset); };
   }, []);
   return (
-    <div ref={surface} data-theme={useTheme()} className="landing-surface relative z-10 rounded-b-[20px] pb-14">
+    <div ref={surface} data-theme={mode} className="landing-surface relative z-10 rounded-b-[20px] pb-14">
       {children}
     </div>
   );
@@ -252,7 +255,8 @@ export function LiveTime() {
     return () => clearInterval(id);
   }, []);
   return (
-    <time className="theme-toggle live-time" dateTime={now.toISOString()} aria-label={`${hometown.city} local time ${clockFormat.format(now)}`}>
+    <time className="theme-toggle live-time" dateTime={now.toISOString()}>
+      <span className="sr-only">{hometown.city} local time {clockFormat.format(now)}</span>
       {[...clockFormat.format(now)].map((c, i) => {
         const width = c === ':' ? 3.5 : 10.5; // whole dot pitches
         return (

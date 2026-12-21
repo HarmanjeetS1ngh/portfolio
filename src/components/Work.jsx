@@ -20,7 +20,6 @@ function Card({ project, index }) {
     <motion.a
       href={project.href}
       onClick={(e) => openProject(e, project)}
-      aria-label={`${project.title} — ${project.blurb}`}
       className={`work-card group block no-underline ${project.span === 6 ? 'work-card--full' : project.span === 4 ? 'work-card--wide' : 'work-card--tall'}`}
       {...scrollReveal(index % 2 === 1 ? .15 : 0, APPEAR_EASE, reduce)}
     >
@@ -44,6 +43,8 @@ function Card({ project, index }) {
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <img
                 src={project.mockup}
+                width={project.mockupSize[0]}
+                height={project.mockupSize[1]}
                 alt=""
                 loading="lazy"
                 decoding="async"

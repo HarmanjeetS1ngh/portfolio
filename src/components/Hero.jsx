@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useMotionValue, useSpring } from 'framer-motion';
 import Appear from './Appear.jsx';
 import Stamp from './Stamp.jsx';
 import Cat from './Cat.jsx';
@@ -20,8 +20,22 @@ const HANDLES = [[0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 1
 export default function Hero({ scrollRef }) {
   const reduce = useReducedMotion();
   // The cat and seal use the same travel envelope and spring.
-  const { scrollY } = useScroll(scrollRef ? { container: scrollRef, layoutEffect: false } : {});
-  const raw = useTransform(scrollY, v => Math.min(1, Math.max(0, v / (window.innerHeight * .6))));
+  // Only the scroll offset matters here. Avoid measuring the entire scroll area.
+  const raw = useMotionValue(0);
+  useEffect(() => {
+    const panel = scrollRef?.current;
+    const target = panel || window;
+    const update = () => {
+      const y = panel ? panel.scrollTop : window.scrollY;
+      raw.set(Math.min(1, Math.max(0, y / (window.innerHeight * .6))));
+    };
+    target.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      target.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [raw, scrollRef]);
   const progress = useSpring(raw, { stiffness: 400, damping: 40, mass: 0.1 });
 
   // hold the letters until their font is in, so it can't swap mid-drop (500ms at most)
@@ -59,6 +73,8 @@ export default function Hero({ scrollRef }) {
         <div className="relative">
           <h1
             aria-label={profile.name}
+            // Reserve the GroovyTextBox advance width while the font downloads.
+            style={{ width: (profile.name.length * 0.70533) + 'em', whiteSpace: 'nowrap' }}
             className="wordmark-stroke m-0 font-groovy text-[clamp(60px,16vw,200px)] leading-[0.708] font-normal text-ink-0"
           >
             {[...profile.name].map((ch, i) => (

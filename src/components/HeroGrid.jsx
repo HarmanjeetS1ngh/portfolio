@@ -35,7 +35,6 @@ export default function HeroGrid() {
     };
     const ro = new ResizeObserver(resize);
     ro.observe(root);
-    resize();
     // Only the pointer trail needs pixels that change. Never clear a rectangular
     // hole in the page background or resize a page-sized canvas on scroll.
     const draw = now => {
@@ -159,7 +158,6 @@ function ViewportGrid() {
     const observer = new ResizeObserver(resize);
     observer.observe(svg);
     compact.addEventListener("change", resize);
-    resize();
     return () => { observer.disconnect(); compact.removeEventListener("change", resize); };
   }, []);
   return (

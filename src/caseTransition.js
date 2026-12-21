@@ -1,3 +1,4 @@
+import { navigate } from './navigation.js';
 import { projects } from './config.js';
 
 let active;
@@ -15,13 +16,13 @@ function release(run) {
   clearTimeout(run.timeout);
   window.removeEventListener('wheel', blockScroll);
   window.removeEventListener('touchmove', blockScroll);
-  window.removeEventListener('hashchange', run.interrupt);
+  window.removeEventListener('portfolio:routechange', run.interrupt);
   window.removeEventListener('pagehide', run.cancel);
   run.stage.remove();
 }
 
 export function incomingCase(slug) {
-  return active?.committed && active.href === '#/work/' + slug ? active : null;
+  return active?.committed && active.href === '/work/' + slug ? active : null;
 }
 
 // Release only after React mounted the matching cover and decoded both images.
@@ -78,23 +79,23 @@ export async function openNextCase(event) {
   const link = event.currentTarget;
   const project = projects.find(p => p.href === link.getAttribute('href'));
   const page = link.closest('.case-study');
-  if (!project || !page || project.href === window.location.hash) return;
+  if (!project || !page || project.href === window.location.pathname) return;
   event.preventDefault();
   if (active) return;
   const run = makeStage(project, getComputedStyle(page).backgroundColor);
   active = run;
   run.cancel = () => release(run);
   run.interrupt = () => {
-    if (!run.committed || window.location.hash !== run.href) release(run);
+    if (!run.committed || window.location.pathname !== run.href) release(run);
   };
-  window.addEventListener('hashchange', run.interrupt);
+  window.addEventListener('portfolio:routechange', run.interrupt);
   window.addEventListener('pagehide', run.cancel);
   window.addEventListener('wheel', blockScroll, { passive:false });
   window.addEventListener('touchmove', blockScroll, { passive:false });
   function fallback() {
     if (active !== run) return;
     release(run);
-    if (!run.committed) window.location.hash = run.href;
+    if (!run.committed) navigate(run.href);
   }
   run.timeout = setTimeout(fallback, 4500);
   try {
@@ -109,7 +110,7 @@ export async function openNextCase(event) {
     await Promise.all([fade.finished, enter.finished]);
     if (active !== run) return;
     run.committed = true;
-    window.location.hash = run.href;
+    navigate(run.href);
   } catch {
     fallback();
   }

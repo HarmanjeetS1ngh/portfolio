@@ -48,7 +48,8 @@ function PhotoLayer() {
       >
           <span aria-hidden="true" className="bp-grain" />
         {about.photo && !failed ? (
-          <img loading="lazy" decoding="async" src={about.photo} alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
+          <img loading="lazy" decoding="async" src={about.photo} srcSet="/about/harman-480.webp 480w, /about/harman-768.webp 768w, /about/harman-blue.jpeg 1536w"
+                sizes="(max-width: 767px) min(88vw, 280px), 320px" width="1536" height="2048" alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
         ) : (
           <span className="flex size-full items-center justify-center font-groovy text-7xl text-ink-0">{profile.initials}</span>
         )}
@@ -70,11 +71,11 @@ function Fact({ label, children }) {
 function ToolItem({ tool }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className="landing-tool flex items-center" data-cursor="default" title={tool.name} aria-label={tool.name}>
+    <span className="landing-tool flex items-center" data-cursor="default" title={tool.name}>
       {failed ? (
-        <span data-cursor="default" className="font-display text-base font-bold">{tool.name[0]}</span>
+        <span data-cursor="default" className="font-display text-base font-bold"><span aria-hidden="true">{tool.name[0]}</span><span className="sr-only">{tool.name}</span></span>
       ) : (
-        <img loading="lazy" decoding="async" src={tool.icon} alt="" draggable={false} onError={() => setFailed(true)} className="size-6 select-none object-contain" />
+        <img loading="lazy" decoding="async" src={tool.icon} alt={tool.name} width="24" height="24" draggable={false} onError={() => setFailed(true)} className="size-6 select-none object-contain" />
       )}
     </span>
   );
@@ -278,16 +279,38 @@ function Selection({ tag, className = '' }) {
   );
 }
 
+// Observe against the actual scrolling panel. A viewport-only observer loses
+// its preload margin when a phone's nested scroll container clips the target.
+function useApproaching(ref, distance) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || ready) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        setReady(true);
+      }
+    }, { root: node.closest('#landing-scroll'), rootMargin: distance + 'px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, distance, ready]);
+  return ready;
+}
+
 function PhotoLayerSelected() {
+  const frame = useRef(null);
+  const ready = useApproaching(frame, 720);
   const [failed, setFailed] = useState(false);
   return (
     <motion.div {...useReveal(0)} className="mx-auto w-full max-w-[280px] pt-9 md:col-span-2 md:mx-0 md:max-w-none md:self-start md:pt-6">
       <div className="relative">
-        <div className="portrait-frame relative aspect-[4/5] w-full rounded-[3px] bg-placeholder" style={{ boxShadow: PHOTO_SHADOW }}>
+        <div ref={frame} className="portrait-frame relative aspect-[4/5] w-full rounded-[3px] bg-placeholder" style={{ boxShadow: PHOTO_SHADOW }}>
           <span aria-hidden="true" className="bp-grain" />
           {about.photo && !failed ? (
-            <FluidHover index={3} portrait>
-              <img loading="lazy" decoding="async" src={about.photo} alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
+            ready && <FluidHover index={3} portrait>
+              <img loading="lazy" decoding="async" src={about.photo} srcSet="/about/harman-480.webp 480w, /about/harman-768.webp 768w, /about/harman-blue.jpeg 1536w"
+                sizes="(max-width: 767px) min(88vw, 280px), 320px" width="1536" height="2048" alt={profile.fullName} draggable={false} onError={() => setFailed(true)} className="size-full select-none object-cover" style={{ objectPosition: 'center 25%' }} />
             </FluidHover>
           ) : (
             <span className="flex size-full items-center justify-center font-groovy text-7xl text-ink-0">{profile.initials}</span>
@@ -933,6 +956,8 @@ function HobbyStrip() {
   const wrapRef = useRef(null);
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const inView = useInView(wrapRef, { once: true, amount: mobile ? 0.1 : 0.2, margin: '0px 0px 12% 0px' });
+  // Reserve the full deck footprint, then mount its media once on approach.
+  const prepared = useApproaching(wrapRef, 800);
   const near = useInView(wrapRef, { margin: '500px 0px' });
   const onScreen = useInView(wrapRef, { margin: '120px 0px 120px 0px' }); // live visibility: the Movies auto-swipe sleeps off-screen
   const [w, setW] = useState(STAGE_W);
@@ -957,6 +982,7 @@ function HobbyStrip() {
   // Decode first faces during idle time before the entrance.
   const blue = useTheme() === 'blueprint';
   useEffect(() => {
+    if (!prepared) return;
     let stopped = false;
     const prepare = async () => {
       const images = wrapRef.current?.querySelectorAll('.interest-media img') ?? [];
@@ -971,7 +997,7 @@ function HobbyStrip() {
       if (window.cancelIdleCallback) cancelIdleCallback(job);
       else clearTimeout(job);
     };
-  }, [blue, mobile]);
+  }, [blue, mobile, prepared]);
   // fit the 1000px stage to the column; on phones keep it readable and crop the outer cards instead
   const scale = Math.max(0.55, Math.min(1, w / STAGE_W));
 
@@ -979,7 +1005,10 @@ function HobbyStrip() {
   if (mobile) {
     return (
       <div ref={wrapRef} data-hobby-near={near ? "yes" : "no"} className="-mx-6 mt-4 overflow-x-clip md:col-span-6" style={{ overflowAnchor: 'none' }}>
-        <HobbyDeck inView={inView} onScreen={onScreen} active={active} setActive={setActive} />
+        {prepared ? <HobbyDeck inView={inView} onScreen={onScreen} active={active} setActive={setActive} /> :
+          <div aria-hidden="true" style={{ paddingBlock: '72px 32px' }}>
+            <div className="w-[min(calc(100%_-_48px),270px)]" style={{ aspectRatio: '220 / 290' }} />
+          </div>}
       </div>
     );
   }
@@ -994,7 +1023,7 @@ function HobbyStrip() {
             if (e.animationName === 'hobby-card-in' && e.target === e.currentTarget.firstElementChild)
               e.currentTarget.setAttribute('data-ready', '');
           }}>
-          {about.hobbies.map((h, i) => (
+          {prepared && about.hobbies.map((h, i) => (
             <Hobby key={h.key} hobby={h} index={i} inView={inView} onScreen={onScreen} active={active === i || active === i - 1 ? active : null} setActive={setActive} overlay={overlay} />
           ))}
           <div ref={setOverlay} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ zIndex: 100 }} />

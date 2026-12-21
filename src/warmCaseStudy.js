@@ -28,9 +28,9 @@ export function warm(slug, withChunk) {
 
 export default function startWarmCaseStudy() {
   const onIntent = (e) => {
-    const a = e.target && e.target.closest ? e.target.closest('a[href*="#/work/"]') : null;
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="/work/"]') : null;
     if (!a || (e.type === 'pointerover' && e.relatedTarget instanceof Node && a.contains(e.relatedTarget))) return;
-    const slug = (a.getAttribute('href').split('#/work/')[1] || '').replace(/\/$/, '');
+    const slug = (a.getAttribute('href').split('/work/')[1] || '').replace(/\/$/, '');
     warm(slug, true);
   };
   ['pointerover', 'touchstart', 'focusin'].forEach((ev) => document.addEventListener(ev, onIntent, { passive: true, capture: true }));

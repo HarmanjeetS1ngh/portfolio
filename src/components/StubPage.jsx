@@ -18,7 +18,7 @@ export default function StubPage({ title }) {
       </Appear>
       <Appear delay={0.6} className="mt-8">
         <a
-          href="#/"
+          href="/"
           className="font-mono-ui text-xs font-bold tracking-[0.04em] text-ink-0 uppercase underline underline-offset-4 md:text-sm"
         >
           Back home

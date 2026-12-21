@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useTheme } from '../landingTheme.js';
 import { CaseNavigation } from '../case-study/CaseStudyPage.jsx';
 import { links } from '../config.js';
@@ -19,15 +19,15 @@ const experience = [
 
 const projects = [
   {
-    title: 'TheSecureLancer Website Redesign', org: 'UX/UI case study', date: 'Aug 2026', href: '#/work/securelancer',
+    title: 'TheSecureLancer Website Redesign', org: 'UX/UI case study', date: 'Aug 2026', href: '/work/securelancer',
     text: 'Compared 4 interaction models and chose a side drawer to explain each service without leaving the catalogue. Replaced a 5-field upfront contact form with a 3-step flow and added Recon, an AI helper limited to the site’s own content. Usability testing exposed and fixed a hidden issue in the contact flow.',
   },
   {
-    title: 'Crunchyroll App Redesign', org: 'UX case study', date: 'Apr 2026 – May 2026', href: '#/work/crunchyroll',
+    title: 'Crunchyroll App Redesign', org: 'UX case study', date: 'Apr 2026 – May 2026', href: '/work/crunchyroll',
     text: 'Analysed 496 relevant user reviews to find key friction points: playback and controls (49%), queue and syncing (31%). Benchmarked JioHotstar, Prime Video and YouTube, then redesigned 3 key moments around visible shows, in-player controls and intent-based queue actions. Task success for removing a show rose from 20% to 100% in under 10 seconds.',
   },
   {
-    title: 'Epic Gains', org: 'Gamified fitness app UX', date: 'May 2026', href: '#/work/epic-gains',
+    title: 'Epic Gains', org: 'Gamified fitness app UX', date: 'May 2026', href: '/work/epic-gains',
     text: 'End-to-end UX for a beginner-focused fitness app in a 28-hour hackathon, placing 2nd in the Classic Track. Built a 5-step guided onboarding and a Pokémon companion that mirrors workout consistency; praised by judges for user journey and UI.',
   },
 ];
@@ -86,7 +86,6 @@ export default function Resume() {
     }, matchMedia('(min-width: 768px)').matches ? 2500 : 1400);
     return () => { clearTimeout(t); clearTimeout(t2); root.classList.remove('resume-intro', 'resume-reveal'); };
   }, []);
-  useEffect(() => { document.title = 'Harmanjeet Singh — Resume'; }, []);
   return (
     <div className="case-study resume-page" data-theme={theme}>
       <CaseNavigation />

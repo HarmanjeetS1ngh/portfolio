@@ -26,14 +26,15 @@ function drive(lenis) {
 let panelMotion;
 
 export function mountPanel(wrapper) {
-  if (!wrapper) return;
+  // Touch already uses native momentum. Avoid a second frame loop and geometry pass.
+  if (!wrapper || matchMedia('(pointer: coarse)').matches) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let release;
   const sync = () => {
     release?.();
     release = panelMotion = undefined;
     if (reduce.matches) return;
-    // anchors stay off (Lenis default): the router owns hashes such as #/work/crunchyroll.
+    // anchors stay off (Lenis default): the router handles paths such as /work/crunchyroll.
     panelMotion = new Lenis({ ...OPTIONS, wrapper, content: wrapper.firstElementChild });
     release = drive(panelMotion);
   };

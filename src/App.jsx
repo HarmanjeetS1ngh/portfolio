@@ -8,7 +8,7 @@ import About from './components/About.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Dock from './components/Dock.jsx';
-import useHashRoute from './useHashRoute.js';
+import useRoute from './useRoute.js';
 
 
 const Lab = lazy(() => import('./components/Lab.jsx'));
@@ -75,7 +75,7 @@ const PAGES = {
 };
 
 export default function App() {
-  const route = useHashRoute();
+  const route = useRoute();
   const Page = PAGES[route] ?? PAGES['/'];
 
   return (

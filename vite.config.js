@@ -1,3 +1,4 @@
+import portfolioPages from './scripts/portfolio-pages.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -27,5 +28,5 @@ export default defineConfig({
    server: {
      host: true, // Listens on all local IP addresses
    },
-  plugins: [react(), tailwindcss(), inlineEntryCss()],
+  plugins: [react(), tailwindcss(), inlineEntryCss(), portfolioPages()],
 });

@@ -1,7 +1,7 @@
 /** All case-study copy for Epic Gains. Icon names are lucide-react names (see components/Icon.jsx). */
 
 export const meta = {
-  breadcrumb: { label: 'Back', href: '#' },
+  breadcrumb: { label: 'Back', href: '/' },
   title: 'Making the Gym Feel Less Intimidating',
   subtitle:
     'A 28-hour hackathon project exploring how a fitness app could help first-time gym goers feel less lost, more guided, and more motivated to keep showing up.',
@@ -66,11 +66,11 @@ export const results = [
 export const nextProjects = [
   {
     title: 'TheSecureLancer',
-    href: '#/work/securelancer',
+    href: '/work/securelancer',
   },
   {
     title: 'Crunchyroll',
-    href: '#/work/crunchyroll',
+    href: '/work/crunchyroll',
   },
 ];
 

@@ -12,7 +12,7 @@ export function CaseNavigation() {
   return (
     <nav className="case-nav pointer-events-none sticky z-50" aria-label="Case study">
       <motion.a
-        href="#/"
+        href="/"
         onClick={closeProject}
         animate={{ opacity: hidden ? 0 : 1, y: hidden ? -20 : 0 }}
         transition={{ duration: reduce ? 0 : 0.28, ease: 'easeInOut' }}

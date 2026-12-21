@@ -1,3 +1,4 @@
+import { navigate } from '../navigation.js';
 import { useTheme } from '../landingTheme.js';
 import { scrollLanding } from '../useSmoothScroll.js';
 import { landingTarget, landingY } from '../landingScroll.js';
@@ -16,7 +17,7 @@ import { profile, links } from '../config.js';
 
 
 const FOOTER_LINKS = [
-  { title: 'Links', items: [['Home', '#/', 'top'], ['Work', '#/', 'selected-work'], ['About', '#/', 'about'], ['Resume', '#/resume']] },
+  { title: 'Links', items: [['Home', '/', 'top'], ['Work', '/', 'selected-work'], ['About', '/', 'about'], ['Resume', '/resume']] },
   { title: 'Socials', items: [['LinkedIn', links.linkedin], ['Medium', links.medium], ['GitHub', links.github]] },
 ];
 
@@ -24,9 +25,9 @@ const FOOTER_LINKS = [
 function goHome(e, section) {
   e.preventDefault();
   const scroll = () => scrollLanding(section);
-  const h = window.location.hash;
-  if (!h || h === '#/' || h === '#') scroll();
-  else { window.location.hash = '#/'; setTimeout(scroll, 200); }
+  const h = window.location.pathname;
+  if (h === '/') scroll();
+  else { navigate('/'); setTimeout(scroll, 200); }
 }
 
 // The About page's design-tool "selection" frame (outline + corner handles), in white for the dark footer.
@@ -873,11 +874,7 @@ export default function Footer() {
           };
           later(step);
         }
-        // Spread the first garden simulation across quiet frames before scrolling.
-        let warm;
-        if (window.requestIdleCallback && matchMedia('(pointer: fine)').matches) {
-          warm = requestIdleCallback(() => { if (!near && !ac.signal.aborted) init(); });
-        }
+        // The observer gives the garden a full viewport to prepare before it appears.
         const nearIo = new IntersectionObserver(([e]) => {
           if (!e.isIntersecting) return;
           near = true;
@@ -913,7 +910,6 @@ export default function Footer() {
           cancelAnimationFrame(raf);
           initTok++;
           ac.abort();
-          if (warm != null) cancelIdleCallback(warm);
           delete stage.dataset.cursor;
           ro.disconnect();
           io.disconnect();

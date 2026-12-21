@@ -1,3 +1,4 @@
+import { navigate } from '../navigation.js';
 import {useLayoutEffect,useRef,useState} from 'react';
 
 import './Lab.css';
@@ -9,7 +10,7 @@ export default function Lab(){
    start.current=performance.now();
    document.getElementById('lab-curtain')?.remove();
    const exit=e=>{
-     if(e.key==='Escape'&&e.isTrusted&&!e.repeat)window.location.hash='#/';
+     if(e.key==='Escape'&&e.isTrusted&&!e.repeat)navigate('/');
    };
    window.addEventListener('keydown',exit);
    return ()=>window.removeEventListener('keydown',exit);
@@ -19,7 +20,7 @@ export default function Lab(){
    if(!doc?.querySelector('#c')||!doc.querySelector('.pin')){
      setPhase('error');return;
    }
-   node.contentWindow.closeLab=()=>{window.location.hash='#/'};
+   node.contentWindow.closeLab=()=>{navigate('/');};
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await Promise.all([Promise.race([doc.fonts.ready,delay(1000)]),
@@ -39,7 +40,7 @@ export default function Lab(){
    <iframe ref={frame} className="lab-map" title="Lab · Gurdaspur project map"
      src="/gurdaspur/index.html" allow="autoplay; fullscreen" allowFullScreen onLoad={connect}/>
    <div className="lab-loading" data-phase={phase} aria-hidden={phase==='ready'}>
-     {phase==='error'?<a href="#/">Map unavailable · Return to portfolio</a>:<div role="status" className="vld" data-t="Loading">Loading</div>}
+     {phase==='error'?<a href="/">Map unavailable · Return to portfolio</a>:<div role="status" className="vld" data-t="Loading">Loading</div>}
    </div>
  </>;
 }

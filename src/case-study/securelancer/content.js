@@ -4,7 +4,7 @@
  */
 
 export const meta = {
-  breadcrumb: { label: 'Back', href: '#' },
+  breadcrumb: { label: 'Back', href: '/' },
   title: 'Redesigning How Clients Reach a Cybersecurity Expert',
   subtitle:
     'A cybersecurity consultancy redesign built around one question: how fast can someone in a live security problem reach real help?',
@@ -211,10 +211,10 @@ export const chain = [
 export const nextProjects = [
   {
     title: 'Crunchyroll',
-    href: '#/work/crunchyroll',
+    href: '/work/crunchyroll',
   },
   {
     title: 'Epic Gains',
-    href: '#/work/epic-gains',
+    href: '/work/epic-gains',
   },
 ];

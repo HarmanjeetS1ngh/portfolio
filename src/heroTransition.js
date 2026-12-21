@@ -1,3 +1,4 @@
+import { navigate } from './navigation.js';
 import { projects } from './config.js';
 import { currentMode } from './landingTheme.js';
 
@@ -142,7 +143,7 @@ export async function openProject(e, project) {
   e.preventDefault();
   if (current) return;
   const card = media.getBoundingClientRect();
-  if (!card.width || !card.height) { window.location.hash = project.href; return; }
+  if (!card.width || !card.height) { navigate(project.href); return; }
   const style = getComputedStyle(media.closest('.landing-surface') || media);
   const run = build(project, true, style.getPropertyValue('--color-main').trim() || '#1C1B19');
   try {
@@ -150,22 +151,22 @@ export async function openProject(e, project) {
   } catch {
     if (current !== run) return;
     clear(run);
-    window.location.hash = project.href;
+    navigate(project.href);
     return;
   }
-  if (current === run) window.location.hash = project.href;
+  if (current === run) navigate(project.href);
 }
 
-// The hash router owns the return so Back, the dock and browser history
+// The path router owns the return so Back, the dock and browser history
 // use a single flight. Cancel the native anchor before any asynchronous work.
 export function closeProject(e) {
   if (!plain(e)) return;
   e.preventDefault();
-  if (!current) window.location.hash = '#/';
+  if (!current) navigate('/');
 }
 
 export function routeChanged(route, previous, mount) {
-  if (current && (!current.opening || current.project.href !== '#' + route)) clear(current);
+  if (current && (!current.opening || current.project.href !== route)) clear(current);
   const project = projects.find(p => p.href === previous);
   if (route !== '/' || !project || !canFly() || !document.querySelector('.case-study')) {
     mount();

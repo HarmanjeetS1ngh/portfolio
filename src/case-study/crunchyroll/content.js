@@ -4,7 +4,7 @@
  */
 
 export const meta = {
-  breadcrumb: { label: 'Back', href: '#' },
+  breadcrumb: { label: 'Back', href: '/' },
   title: 'Making Anime Streaming Feel Effortless Again',
   subtitle:
     'A self-initiated redesign exploring how small interaction problems make resuming, controlling, and managing content harder than it needs to be.',
@@ -142,10 +142,10 @@ export const testingResults = [
 export const nextProjects = [
   {
     title: 'TheSecureLancer',
-    href: '#/work/securelancer',
+    href: '/work/securelancer',
   },
   {
     title: 'Epic Gains',
-    href: '#/work/epic-gains',
+    href: '/work/epic-gains',
   },
 ];

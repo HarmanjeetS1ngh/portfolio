@@ -17,10 +17,10 @@ const cards = {
     all: ['fig8-1-welcome', 'fig8-2-onboarding-level', 'fig8-3-onboarding-partner', 'fig8-4-dashboard', 'fig8-5-workout', 'fig8-6-todays-workout', 'fig8-7-session', 'fig8-8-completed', 'fig8-9-notification'].map((f) => w('epic-gains', `${f}.webp`)) },
 };
 
-const slugFromHash = () => window.location.hash.match(/\/work\/([\w-]+)/)?.[1];
+const slugFromPath = () => window.location.pathname.match(/\/work\/([\w-]+)/)?.[1];
 
 export default function ScrollVideoCard() {
-  const slug = slugFromHash();
+  const slug = slugFromPath();
   const c = cards[slug];
   const reduce = useReducedMotion();
   const [show, setShow] = useState(false);

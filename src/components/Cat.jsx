@@ -17,6 +17,7 @@ const LIFT_MAX = 72;
 const REST_ROTATE = 6;
 
 export default function Cat({ progress, reduce, startAt = 0.2 }) {
+  const [small] = useState(() => matchMedia('(max-width: 767px)').matches);
   const box = useRef(null);
   const mountedAt = useRef(performance.now());
   const [delay, setDelay] = useState(null);
@@ -66,8 +67,8 @@ export default function Cat({ progress, reduce, startAt = 0.2 }) {
     if (!r) return 0;
     return (tc.current = Math.min(MAX_TRAVEL, r.left + TUCK * r.width));
   };
-  const x = useTransform(progress, (p) => p * -travel());
-  const y = useTransform(progress, (p) => p * -Math.min(LIFT_MAX, Math.max(LIFT, travel() * LIFT_RATIO)));
+  const x = useTransform(progress, (p) => p && p * -travel());
+  const y = useTransform(progress, (p) => p && p * -Math.min(LIFT_MAX, Math.max(LIFT, travel() * LIFT_RATIO)));
   const spin = useTransform(progress, (p) => p * -10);
 
   const shown = delay !== null;
@@ -100,14 +101,14 @@ export default function Cat({ progress, reduce, startAt = 0.2 }) {
               {/* Eight paw waves per seven-second satin sweep, rendered with alpha. */}
               {reduce || fallback ? (
                 <img
-                  src={reduce || !near ? '/cat/satin.png' : '/cat/satin.webp'}
+                  src={reduce || !near ? '/cat/still-small.webp' : '/cat/small-animated.webp'}
                   alt="" draggable="false" decoding="async" onLoad={onReady}
                   className="size-full object-contain select-none"
                 />
               ) : (
                 <video
                   ref={vid} muted loop playsInline preload="auto"
-                  src="/cat/satin.webm"
+                  src={small ? '/cat/satin-small.webm' : '/cat/satin-medium.webm'}
                   onError={() => setFallback(true)}
                   onCanPlay={onReady} onLoadedData={onReady}
                   className="size-full object-contain select-none"

@@ -24,7 +24,7 @@ function setup(from, href) {
   globalThis.Element = Element;
   globalThis.document = { body:new Element(), createElement:()=>new Element() };
   globalThis.window = {
-    location:{ hash:'#/work/'+from },
+    history:{pushState(_,title,path){window.location.pathname=path}},dispatchEvent(){},location:{ pathname:'/work/'+from },
     addEventListener:(k,v)=>events.set(k,v),
     removeEventListener:k=>events.delete(k),
   };
@@ -52,11 +52,11 @@ for (const [from, cards] of Object.entries({ crunchyroll:crunchy, securelancer:s
     assert.equal(animations.length,2);
     animations[0].resolve();
     await tick();
-    assert.equal(window.location.hash,'#/work/'+from);
+    assert.equal(window.location.pathname,'/work/'+from);
     animations[1].resolve();
     await pending;
-    assert.equal(window.location.hash,href);
-    events.get('hashchange')();
+    assert.equal(window.location.pathname,href);
+    events.get('portfolio:routechange')();
     const run=incomingCase(href.split('/').pop());
     assert.ok(run);
     assert.ok(run.art.className.includes('project-cover-frame'));
@@ -76,11 +76,11 @@ for (const [from, cards] of Object.entries({ crunchyroll:crunchy, securelancer:s
 test('different navigation wins during decoding',async()=>{
   const {click,decoded,events}=setup('crunchyroll',epic[0].href);
   const pending=openNextCase(click());
-  window.location.hash='#/';
-  events.get('hashchange')();
+  window.location.pathname='/';
+  events.get('portfolio:routechange')();
   decoded.resolve();
   await pending;
-  assert.equal(window.location.hash,'#/');
+  assert.equal(window.location.pathname,'/');
   assert.equal(events.size,0);
 });
 test('failed image decode falls back to ordinary routing',async()=>{
@@ -88,7 +88,7 @@ test('failed image decode falls back to ordinary routing',async()=>{
   const pending=openNextCase(click());
   decoded.reject(Error('image failed'));
   await pending;
-  assert.equal(window.location.hash,secure[0].href);
+  assert.equal(window.location.pathname,secure[0].href);
   assert.equal(events.size,0);
 });
 test('modified clicks and reduced motion preserve native links',async()=>{

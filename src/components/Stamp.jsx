@@ -19,7 +19,8 @@ import { APPEAR_EASE } from './Appear.jsx';
  */
 // Cycles renders sampled at equal angles between -7 and +7 degrees.
 const LAST = 12;
-const foil = Array.from({ length: LAST + 1 }, (_, i) => '/stamp/satin-' + i + '.webp');
+const frames = (size, stride) => Array.from({ length: LAST / stride + 1 }, (_, i) =>
+  '/stamp/' + size + '-' + (i * stride) + '.webp');
 const floatEase = 'cubic-bezier(.44,0,.56,1)';
 const MAX_TRAVEL = 120; // px, the most the seal slides sideways on scroll (it stops at the edge if that is nearer)
 const TUCK = 0.3; // fraction of the seal that slides past the right edge when scrolled away
@@ -29,6 +30,9 @@ const LIFT_MAX = 72; // px cap
 const REST_ROTATE = -6; // deg, resting tilt
 
 export default function Stamp({ progress, reduce, startAt = 0.2 }) {
+  // Seven crossfading angles on small displays, all thirteen on larger displays.
+  const [foil] = useState(() => matchMedia('(max-width: 767px)').matches
+    ? frames('small', 2) : frames('medium', 1));
   const box = useRef(null);
   const bob = useRef(null);
   const stack = useRef(null);
@@ -68,9 +72,9 @@ export default function Stamp({ progress, reduce, startAt = 0.2 }) {
     if (!r) return 0;
     return (tc.current = Math.min(MAX_TRAVEL, document.documentElement.clientWidth - r.right + TUCK * r.width));
   };
-  const x = useTransform(progress, (p) => p * travel());
+  const x = useTransform(progress, (p) => p && p * travel());
   // the upward drift scales with the trip, so the arc keeps the same shape wherever the seal rests
-  const y = useTransform(progress, (p) => p * -Math.min(LIFT_MAX, Math.max(LIFT, travel() * LIFT_RATIO)));
+  const y = useTransform(progress, (p) => p && p * -Math.min(LIFT_MAX, Math.max(LIFT, travel() * LIFT_RATIO)));
   const spin = useTransform(progress, (p) => p * 10);
 
   const shown = delay !== null;
@@ -88,12 +92,13 @@ export default function Stamp({ progress, reduce, startAt = 0.2 }) {
     Promise.all([lift.ready, ...plates.map(img => img.decode())]).then(() => {
       if (disposed || lift.startTime == null) return;
       const { duration, delay, direction, iterations } = lift.effect.getTiming();
+      const last = plates.length - 1;
       plates.forEach((img, i) => {
-        const keys = [{ offset: i / LAST, opacity: 1 }];
-        if (i > 0) keys.unshift({ offset: (i - 1) / LAST, opacity: 0 });
-        if (i < LAST) keys.push({ offset: (i + 1) / LAST, opacity: 0 });
+        const keys = [{ offset: i / last, opacity: 1 }];
+        if (i > 0) keys.unshift({ offset: (i - 1) / last, opacity: 0 });
+        if (i < last) keys.push({ offset: (i + 1) / last, opacity: 0 });
         if (i > 1) keys.unshift({ offset: 0, opacity: 0 });
-        if (i < LAST - 1) keys.push({ offset: 1, opacity: 0 });
+        if (i < last - 1) keys.push({ offset: 1, opacity: 0 });
         const fade = img.animate(keys, {
           duration, delay, direction, iterations, easing: floatEase, fill: 'both',
         });
@@ -132,8 +137,8 @@ export default function Stamp({ progress, reduce, startAt = 0.2 }) {
               animation: reduce || !shown ? undefined : 'hero-tilt 5.2s cubic-bezier(.44,0,.56,1) ' + (d + 1) + 's infinite alternate'
             }}>
               <div ref={stack} className="relative isolate size-full">
-                {(reduce ? [foil[6]] : shown ? foil : [foil[0]]).map((src, i) => (
-                  <img key={i} ref={i === 0 ? art : undefined} src={src} alt=""
+                {(reduce ? [foil[(foil.length - 1) / 2]] : shown ? foil : [foil[0]]).map((src, i) => (
+                  <img key={i} ref={i === 0 ? art : undefined} src={src} alt="" width="240" height="240"
                     draggable="false" decoding="async" fetchPriority={i ? 'low' : 'auto'}
                     onError={i ? undefined : e => {
                       const img = e.currentTarget;

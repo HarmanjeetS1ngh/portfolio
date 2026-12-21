@@ -1,3 +1,4 @@
+import { navigate } from '../navigation.js';
 import { scrollLanding } from '../useSmoothScroll.js';
 import { landingTarget, landingY } from '../landingScroll.js';
 import { useTheme, effectiveMode } from '../landingTheme.js';
@@ -27,22 +28,22 @@ const tipVariants = {
 };
 
 const INTERNAL = [
-  { label: 'Work', icon: 'work', href: '#/', section: 'selected-work' }, // scrolls to the featured work on the home page
-  { label: 'Lab', icon: 'lab', href: '#/lab', route: '/lab' },
-  { label: 'Resume', icon: 'resume', href: '#/resume' },
+  { label: 'Work', icon: 'work', href: '/', section: 'selected-work' }, // scrolls to the featured work on the home page
+  { label: 'Lab', icon: 'lab', href: '/lab', route: '/lab' },
+  { label: 'Resume', icon: 'resume', href: '/resume' },
 ];
 
 // Items with a `section` scroll to that part of the home page (going home first if needed).
 function goToSection(e, id, delay = 0) {
   e.preventDefault();
   const scroll = () => scrollLanding(id);
-  const h = window.location.hash;
-  if (!h || h === '#/' || h === '#') {
+  const h = window.location.pathname;
+  if (h === '/') {
     if (delay) setTimeout(scroll, delay);
     else scroll();
   } else {
-    window.location.hash = '#/';
-    if (!h.startsWith('#/work/') || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate)
+    navigate('/');
+    if (!h.startsWith('/work/') || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate)
       setTimeout(scroll, Math.max(150, delay)); // after the home page has mounted
   }
 }
@@ -426,7 +427,6 @@ function useFooterFade(route) {
     // cached cover bottom in document coords: no layout read per scroll tick (it forced a reflow after the footer's transform write)
     let coverBottom = 0;
     const measure = () => { coverBottom = cover.getBoundingClientRect().bottom + landingY(); };
-    measure();
     const ro = new ResizeObserver(() => { measure(); apply(); });
     ro.observe(cover);
     ro.observe(document.body);
@@ -447,7 +447,6 @@ function useFooterFade(route) {
         el.setAttribute('aria-hidden', vis ? 'false' : 'true');
       }
     };
-    apply();
     const lenis = target === window && window.__lenis;
     // Lenis re-emits native scrolls too, so listen to one source only (no double work per frame)
     if (lenis) lenis.on('scroll', apply);
@@ -494,7 +493,7 @@ function useControlsOverFooter(route, active) {
       if (!isCase) el.toggleAttribute('data-gone', p >= 0.98);
     };
     const tick = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    apply();
+    tick();
     // the case page is lazy-loaded: poll briefly until its cover exists
     let n = 0;
     const poll = isCase ? setInterval(() => { tick(); if (++n > 25) clearInterval(poll); }, 200) : 0;

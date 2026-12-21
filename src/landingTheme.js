@@ -11,7 +11,7 @@ function initialMode() {
 
 let mode = initialMode();
 const syncBoot = () => document.documentElement.classList.toggle('dark-boot', mode === 'dark');
-syncBoot();
+if (typeof document !== 'undefined') syncBoot();
 export const currentMode = () => mode;
 
 export function subscribeTheme(fn) {

@@ -8,7 +8,7 @@ export default function Header({ route }) {
     <header className="pointer-events-none absolute top-5 left-5 z-40 md:top-7 md:left-8">
       <Appear delay={0}>
         <a
-          href="#/"
+          href="/"
           className="wordmark-stroke pointer-events-auto font-groovy text-2xl font-normal tracking-normal text-ink-0 no-underline"
           style={route === '/lab' ? { color: 'var(--lab-ink, #111)', WebkitTextStrokeColor: 'var(--lab-ink, #111)', transition: 'color 0.4s ease-out' } : undefined}
         >

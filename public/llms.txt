@@ -4,10 +4,10 @@
 
 ## Case studies
 
-- [Crunchyroll redesign](https://www.theharmonicone.me/#/work/crunchyroll): UX case study
-- [TheSecureLancer](https://www.theharmonicone.me/#/work/securelancer): Client design and AI-assisted implementation as delivered
-- [Epic Gains](https://www.theharmonicone.me/#/work/epic-gains): Second-place fitness prototype at ProtoThon 2026
+- [Crunchyroll redesign](https://theharmonicone.me/work/crunchyroll): UX case study
+- [TheSecureLancer](https://theharmonicone.me/work/securelancer): Client design and AI-assisted implementation as delivered
+- [Epic Gains](https://theharmonicone.me/work/epic-gains): Second-place fitness prototype at ProtoThon 2026
 
 ## Other
 
-- [Lab](https://www.theharmonicone.me/#/lab): Gurdaspur map, design systems, prototypes and photography
+- [Lab](https://theharmonicone.me/lab): Gurdaspur map, design systems, prototypes and photography

@@ -64,7 +64,7 @@ test('round trips, interrupted navigation, reduced motion and cleanup', async ()
   media.closest=()=>media;
   globalThis.Element=Stub;
   globalThis.matchMedia=()=>({matches:reduced});
-  globalThis.window={location:{hash:'#/'},addEventListener(){},removeEventListener(){}};
+  globalThis.window={history:{pushState(_,title,path){window.location.pathname=path}},dispatchEvent(){},location:{pathname:'/'},addEventListener(){},removeEventListener(){}};
   globalThis.getComputedStyle=()=>({getPropertyValue:()=> '#1c1b19',backgroundColor:'#1c1b19'});
   globalThis.requestAnimationFrame=fn=>setImmediate(fn);
   globalThis.document={body:new Stub(),documentElement:{classList:{add(){active=true},remove(){active=false}}},
@@ -75,15 +75,15 @@ test('round trips, interrupted navigation, reduced motion and cleanup', async ()
     const click=event();
     await openProject(click,project);
     assert.equal(click.defaultPrevented,true);
-    assert.equal(window.location.hash,project.href);
+    assert.equal(window.location.pathname,project.href);
     assert.ok(hasHeroTransition());
-    routeChanged(project.href.slice(1),'#/',()=>mounts++);
+    routeChanged(project.href,'/',()=>mounts++);
     await endHeroTransition();
     assert.equal(active,false);
     const back=event();
     closeProject(back);
     assert.equal(back.defaultPrevented,true);
-    assert.equal(window.location.hash,'#/');
+    assert.equal(window.location.pathname,'/');
     routeChanged('/',project.href,()=>mounts++);
     for(let i=0;i<8&&active;i++) await new Promise(resolve=>setImmediate(resolve));
     assert.equal(active,false);
@@ -93,7 +93,7 @@ test('round trips, interrupted navigation, reduced motion and cleanup', async ()
   assert.equal(mounts,6);
   assert.ok(animations.every(keys=>keys.every(key=>Object.keys(key).every(k=>['opacity','transform'].includes(k)))));
   routeChanged('/',projects[0].href,()=>{});
-  routeChanged('/lab','#/',()=>{});
+  routeChanged('/lab','/',()=>{});
   assert.equal(active,false);
   assert.ok(document.body.children.every(el=>el.removed));
   scrolled=true;
@@ -109,7 +109,7 @@ test('round trips, interrupted navigation, reduced motion and cleanup', async ()
   fade=Promise.withResolvers();
   routeChanged('/',projects[0].href,()=>mounts++);
   await new Promise(resolve=>setImmediate(resolve));
-  routeChanged('/lab','#/',()=>{});
+  routeChanged('/lab','/',()=>{});
   fade.resolve();
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(mounts,7,'cancelled back must not mount home');
