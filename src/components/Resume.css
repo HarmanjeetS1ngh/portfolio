@@ -109,13 +109,9 @@
   76% { transform: rotate(-79deg); }
   100% { transform: rotate(-74deg); }
 }
-/* Entry sequence: the page chrome (back button, theme toggle, dock) stays hidden until the paper, photo and clip have settled. */
-html.resume-intro :is(.case-nav, .theme-blend) { opacity: 0 !important; transition: none !important; pointer-events: none !important; }
-/* The dock's glass (backdrop-filter) stops working under any ancestor with opacity < 1, so it is never faded:
-   it stays hidden, then slides up from below the viewport with the glass already live. */
-html.resume-intro .dock-layer { visibility: hidden !important; pointer-events: none !important; }
-html.resume-reveal .dock-layer { animation: rs-dock-in .9s cubic-bezier(.2,.7,.2,1) backwards; }
-@keyframes rs-dock-in { 0% { transform: translateY(170px); } }
+/* Entry sequence: only the back button waits for the paper, photo and clip to settle.
+   The dock and theme toggle stay put the whole time, so nothing flickers or re-animates. */
+html.resume-intro .case-nav { opacity: 0 !important; transition: none !important; pointer-events: none !important; }
 .theme-blend { transition: opacity .7s ease .15s; }
 
 @media print {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { subscribeTheme } from './landingTheme.js';
 
 /**
  * Returns `[hidden, reveal]`. `hidden` is true while something should be hidden: it hides as soon as the visitor
@@ -15,6 +16,7 @@ export default function useHideOnScrollDown({ topOffset = 80, hideAfterDown = 4,
     let lastY = window.scrollY;
     let travelled = 0; // signed distance scrolled in the current direction
     let queued = false;
+    let frozenUntil = 0; // a theme switch reflows the page and fires stray scroll events: ignore them
 
     const update = () => {
       queued = false;
@@ -23,6 +25,7 @@ export default function useHideOnScrollDown({ topOffset = 80, hideAfterDown = 4,
       const y = Math.min(Math.max(0, window.scrollY), maxY);
       const delta = y - lastY;
       lastY = y;
+      if (performance.now() < frozenUntil) { travelled = 0; return; }
 
       if (y <= topOffset) {
         travelled = 0;
@@ -44,8 +47,9 @@ export default function useHideOnScrollDown({ topOffset = 80, hideAfterDown = 4,
       requestAnimationFrame(update);
     };
 
+    const unsubscribe = subscribeTheme(() => { frozenUntil = performance.now() + 1400; });
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => { unsubscribe(); window.removeEventListener('scroll', onScroll); };
   }, [topOffset, hideAfterDown, showAfterUp]);
 
   return [hidden, () => setHidden(false)];
