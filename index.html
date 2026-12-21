@@ -10,8 +10,10 @@
         try { dark = localStorage.getItem('harmonic.landing.theme') !== 'light'; } catch {}
         if (dark) document.documentElement.classList.add('landing-boot');
       }
+      // Any route: if the saved theme is dark, never show the light body colour while a page chunk loads.
+      try { if (localStorage.getItem('harmonic.landing.theme') !== 'light' && localStorage.getItem('harmonic.landing.theme') !== 'blueprint') document.documentElement.classList.add('dark-boot'); } catch { document.documentElement.classList.add('dark-boot'); }
     </script>
-    <style>html.landing-boot body:has(#root:empty) { background: #1C1B19; }</style>
+    <style>html.landing-boot body:has(#root:empty) { background: #1C1B19; } html.dark-boot body { background-color: #1C1B19; color-scheme: dark; }</style>
     <title>Harmanjeet Singh | UX Designer</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />

@@ -10,6 +10,8 @@ function initialMode() {
 }
 
 let mode = initialMode();
+const syncBoot = () => document.documentElement.classList.toggle('dark-boot', mode === 'dark');
+syncBoot();
 export const currentMode = () => mode;
 
 export function subscribeTheme(fn) {
@@ -26,6 +28,7 @@ export const nextMode = (m, blueprint) =>
 export function toggleTheme(blueprint = true) {
   mode = nextMode(effectiveMode(mode, blueprint), blueprint);
   try { localStorage.setItem(key, mode); } catch { /* Session-only fallback. */ }
+  syncBoot();
   listeners.forEach(fn => fn());
 }
 
