@@ -12,10 +12,10 @@ const options = {
   layout: "row",
   hoverMode: "image",
   hoverDelay: 0,
-  intent: 0,
+  intent: 95,
   lift: 44,
-  lag: 0,
-  speed: 3.5,
+  lag: 200,
+  speed: 2.2,
   damping: 0.6,
   crumple: 0.8,
   restWave: 1.5,
@@ -35,7 +35,7 @@ const options = {
   maxPixelRatio: 2.5,
   frameCap: 0
 };
-let zr = Math.PI / 180, Br = 38, Vr = [3, 19, 37], Hr = 3, Ur = 60, Wr = 0.25, Gr = 4e3, Jr = typeof HTMLVideoElement < `u` && `requestVideoFrameCallback` in HTMLVideoElement.prototype, Yr = (e, t2, n) => Math.min(n, Math.max(t2, e)), Xr = (e, t2, n) => {
+let zr = Math.PI / 180, Br = 38, Vr = [3, 19, 37], Hr = 3, Ur = 180, Wr = 0.25, Gr = 4e3, Jr = typeof HTMLVideoElement < `u` && `requestVideoFrameCallback` in HTMLVideoElement.prototype, Yr = (e, t2, n) => Math.min(n, Math.max(t2, e)), Xr = (e, t2, n) => {
   let r = Yr((n - e) / (t2 - e), 0, 1);
   return r * r * (3 - 2 * r);
 }, Zr = (e, t2) => {
@@ -123,7 +123,7 @@ ${ti}
 void main() {
   float d = sdRound((vUv - 0.5) * uPlane, uSize * 0.5, uRadius);
   gl_FragColor = vec4(0.0, 0.0, 0.0, uOpacity * (1.0 - smoothstep(-uBlur, uBlur, d)));
-}`, oi = new Te(0.6, 1.8, 4).normalize(), si = new Te(-3, -1.5, 2).normalize(), ci = null, li = 0, ui = /* @__PURE__ */ new Set(), di = /* @__PURE__ */ new Set(), $ = { x: -1e6, y: -1e6, inWin: false, lastScroll: -1e9, active: null, cand: null, candSince: 0, raf: 0, installed: false }, fi = (e) => {
+}`, oi = new Te(0.6, 1.8, 4).normalize(), si = new Te(-3, -1.5, 2).normalize(), ci = null, li = 0, ui = /* @__PURE__ */ new Set(), di = /* @__PURE__ */ new Set(), $ = { x: -1e6, y: -1e6, inWin: false, lastScroll: -1e9, lastMove: -1e9, active: null, cand: null, candSince: 0, raf: 0, installed: false }, fi = (e) => {
   let t2 = e.card.getBoundingClientRect();
   return [Yr(($.x - t2.left) / t2.width, 0, 1), Yr(($.y - t2.top) / t2.height, 0, 1)];
 };
@@ -192,7 +192,7 @@ function Ir(e) {
     }
   }
   if ($.active && $.active !== t2 && !$.active.focused && ($.active.close(), $.active = null), t2 && t2 !== $.active) {
-    if ($.cand !== t2 && ($.cand = t2, $.candSince = e, t2.warm()), e - $.lastScroll > t2.intent() && e - $.candSince >= t2.dwell()) {
+    if ($.cand !== t2 && ($.cand = t2, $.candSince = e, t2.warm()), (performance.now() - $.lastMove < 150 || e - $.lastScroll > t2.intent()) && e - $.candSince >= t2.dwell()) {
       $.active && $.active.close(), $.active = t2;
       let [e2, n] = point;
       t2.open(e2, n);
@@ -206,7 +206,7 @@ function Ir(e) {
 }
 function Lr() {
   $.installed || t === void 0 || ($.installed = true, t.addEventListener(`pointermove`, (e) => {
-    e.pointerType !== `touch` && ($.x = e.clientX, $.y = e.clientY, $.inWin = true, Fr());
+    e.pointerType !== `touch` && ((e.clientX !== $.x || e.clientY !== $.y) && ($.lastMove = performance.now()), $.x = e.clientX, $.y = e.clientY, $.inWin = true, Fr());
   }, { passive: true }), document.documentElement.addEventListener(`pointerleave`, () => {
     $.inWin = false, Fr();
   }), t.addEventListener(`blur`, () => {
