@@ -16,6 +16,7 @@ const Resume = lazy(() => import('./components/Resume.jsx'));
 const CaseStudyPage = lazy(() => import('./case-study/CaseStudyPage.jsx'));
 const CrunchyrollCase = lazy(() => import('./case-study/crunchyroll/CrunchyrollCase.jsx'));
 const SecurelancerCase = lazy(() => import('./case-study/securelancer/SecurelancerCase.jsx'));
+const TimbraCase = lazy(() => import('./case-study/timbra/TimbraCase.jsx'));
 const EpicGainsCase = lazy(() => import('./case-study/epic-gains/EpicGainsCase.jsx'));
 
 function Home() {
@@ -65,6 +66,11 @@ const PAGES = {
   '/work/securelancer': () => (
     <CaseStudyPage blueprint>
       <SecurelancerCase />
+    </CaseStudyPage>
+  ),
+  '/work/timbra': () => (
+    <CaseStudyPage blueprint>
+      <TimbraCase />
     </CaseStudyPage>
   ),
   '/work/epic-gains': () => (

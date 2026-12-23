@@ -5,6 +5,7 @@ const ASSETS = Object.fromEntries(projects.map(p => [
   p.href.split('/').pop(), [p.image, p.mockup].filter(Boolean),
 ]));
 const CHUNKS = {
+  timbra: () => import('./case-study/timbra/TimbraCase.jsx'),
   'epic-gains': () => import('./case-study/epic-gains/EpicGainsCase.jsx'),
   crunchyroll: () => import('./case-study/crunchyroll/CrunchyrollCase.jsx'),
   securelancer: () => import('./case-study/securelancer/SecurelancerCase.jsx'),

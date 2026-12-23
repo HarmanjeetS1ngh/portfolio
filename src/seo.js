@@ -17,6 +17,11 @@ export const pages = {
     description: 'How Harmanjeet Singh redesigned a cybersecurity consultancy website to help visitors compare services and book a consultation.',
     summary: 'I compared four ways to present service details, designed a side drawer and replaced the upfront contact form with a guided three-step flow.',
   },
+  '/work/timbra': {
+    name: 'Timbra Phone Webcam App',
+    description: 'A mini case study on designing and building a free wired app that turns an Android phone into a webcam for a Windows laptop.',
+    summary: 'I built Timbra to use my phone camera on my laptop, with low delay over USB, OBS support and audio sync controls.',
+  },
   '/work/epic-gains': {
     name: 'Epic Gains Fitness App',
     description: 'A UX case study about helping first-time gym members get started with guided onboarding and a workout companion in a 28-hour hackathon.',

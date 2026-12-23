@@ -31,13 +31,14 @@ export const links = {
   telegram: 'https://t.me/theharmonicone',
 };
 
-// Selected work cards (row 1 = one full-width card, row 2 = wide + tall).
+// Selected work cards (full, then wide + tall, then a shorter full-width banner).
 // `span` is how many of the 6 grid columns the card takes (6 = full, 4 = wide, 2 = tall).
 export const workRange = '[2026]';
 export const projects = [
   { slug: 'the-secure-lancer', title: 'TheSecureLancer', type: 'Contract', year: 2026, blurb: 'From technical intake to a guided booking flow.', image: '/work/the-secure-lancer-bg.webp', mockup: '/work/the-secure-lancer-mockup.webp', mockupSize: [800, 704], span: 6, ratio: '1.54 / 1', href: '/work/securelancer' },
   { slug: 'crunchyroll', title: 'Crunchyroll', type: 'Self-initiated', year: 2026, blurb: 'Rethinking playback and queue controls after 900+ reviews.', image: '/work/crunchyroll-background.webp', mockup: '/work/crunchyroll-mockup.webp', mockupSize: [1181, 578], mockupWidth: '74%', heroMockupWidth: '52%', span: 4, ratio: '1.27 / 1', href: '/work/crunchyroll' },
   { slug: 'epic-gains', title: 'Epic Gains', type: 'Hackathon', year: 2026, blurb: 'Second place for a 28-hour fitness prototype.', image: '/work/epic-gains-background.webp', mockup: '/work/epic-gains-mockup.webp', mockupSize: [480, 983], mockupHeight: '76%', span: 2, ratio: '0.618 / 1', href: '/work/epic-gains' },
+  { slug: 'timbra', title: 'Timbra', type: 'Personal', year: 2026, blurb: 'My phone, as a free 4K webcam.', image: '/work/timbra-background.webp', mockup: '/work/timbra-mockup.webp', mockupSize: [1200, 871], mockupWidth: '52%', heroMockupWidth: '58%', span: 6, ratio: '1.9 / 1', href: '/work/timbra' },
 ];
 
 export const lab = [
