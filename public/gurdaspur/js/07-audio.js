@@ -3,7 +3,7 @@
 (function(){
 const LS=(k,d=10)=>{try{const v=localStorage.getItem(k);return v===null?d:Math.max(0,Math.min(10,+v||0))}catch(e){return d}},
  SV=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const val={music:LS('g_music'),sfx:LS('g_sfx'),media:LS('g_media',3)};window.__medV=()=>val.media/10;window.__medSet=()=>document.querySelectorAll('video').forEach(v=>v.volume=window.__medV());
+const val={music:LS('g_music',3),sfx:LS('g_sfx',6),media:LS('g_media',2)};window.__medV=()=>val.media/10;window.__medSet=()=>document.querySelectorAll('video').forEach(v=>v.volume=window.__medV());
 window.__sfxG=()=>Math.pow(val.sfx/10,2);window.__musG=()=>Math.pow(val.music/10,2);
 const mh=document.querySelector('h1.mh'),ah=document.getElementById('ah'),au=document.createElement('div');au.id='au';
 const ROWS=[['music','Music'],['sfx','SFX'],['media','Media']];let sel=0;
