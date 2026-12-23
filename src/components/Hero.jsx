@@ -153,7 +153,6 @@ export default function Hero({ scrollRef }) {
               />
               {profile.role}
             </span>
-            ,
           </span>{' '}
           {profile.tagline}
         </Appear>

@@ -12,7 +12,7 @@ export const profile = {
   avatar: null,
   location: 'Punjab, India',
   // Hero intro reads: "{fullName} is a {role}, {tagline}"
-  tagline: 'turning user research into interfaces and working prototypes',
+  tagline: 'who thinks like a researcher, builds like an engineer and tells stories through design.',
 };
 
 // Hometown clock (hero, left side). `timeZone` is an IANA name, e.g. 'Asia/Kolkata',
