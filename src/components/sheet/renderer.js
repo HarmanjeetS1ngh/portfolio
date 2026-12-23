@@ -12,10 +12,10 @@ const options = {
   layout: "row",
   hoverMode: "image",
   hoverDelay: 0,
-  intent: 95,
+  intent: 0,
   lift: 44,
-  lag: 200,
-  speed: 2.2,
+  lag: 0,
+  speed: 3.5,
   damping: 0.6,
   crumple: 0.8,
   restWave: 1.5,
@@ -35,7 +35,7 @@ const options = {
   maxPixelRatio: 2.5,
   frameCap: 0
 };
-let zr = Math.PI / 180, Br = 38, Vr = [3, 19, 37], Hr = 3, Ur = 180, Wr = 0.25, Gr = 4e3, Jr = typeof HTMLVideoElement < `u` && `requestVideoFrameCallback` in HTMLVideoElement.prototype, Yr = (e, t2, n) => Math.min(n, Math.max(t2, e)), Xr = (e, t2, n) => {
+let zr = Math.PI / 180, Br = 38, Vr = [3, 19, 37], Hr = 3, Ur = 60, Wr = 0.25, Gr = 4e3, Jr = typeof HTMLVideoElement < `u` && `requestVideoFrameCallback` in HTMLVideoElement.prototype, Yr = (e, t2, n) => Math.min(n, Math.max(t2, e)), Xr = (e, t2, n) => {
   let r = Yr((n - e) / (t2 - e), 0, 1);
   return r * r * (3 - 2 * r);
 }, Zr = (e, t2) => {
