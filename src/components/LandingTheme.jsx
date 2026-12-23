@@ -233,6 +233,28 @@ const moon = dotGlyph([
 // The icon shows the mode a click switches to.
 const ICON = { dark: moon, blueprint: grid, light: sun };
 
+const download = dotGlyph([
+  '...#...',
+  '...#...',
+  '.#.#.#.',
+  '..###..',
+  '...#...',
+  '.......',
+  '#######',
+]);
+
+// Resume page: the PDF download, drawn like the theme toggle beside it.
+export function ResumeDownload() {
+  return (
+    <a className="theme-toggle resume-download" href="/resume.pdf" download="Harmanjeet-Singh-Resume.pdf"
+      aria-label="Download resume PDF" title="Download resume PDF">
+      <span className="mode-key" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" overflow="visible" fill="currentColor">{download}</svg>
+      </span>
+    </a>
+  );
+}
+
 export function ThemeToggle({ blueprint = true }) {
   const mode = effectiveMode(useTheme(), blueprint);
   const next = nextMode(mode, blueprint);

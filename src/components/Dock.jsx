@@ -2,7 +2,7 @@ import { navigate } from '../navigation.js';
 import { scrollLanding } from '../useSmoothScroll.js';
 import { landingTarget, landingY } from '../landingScroll.js';
 import { useTheme, effectiveMode } from '../landingTheme.js';
-import { LiveTime, ThemeToggle } from './LandingTheme.jsx';
+import { LiveTime, ResumeDownload, ThemeToggle } from './LandingTheme.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import Appear from './Appear.jsx';
@@ -559,6 +559,7 @@ export default function Dock({ route }) {
       <div ref={blendRef} className="theme-blend" data-palette={palette} data-mode={mode} data-page={route === '/' ? undefined : 'case'}>
         <ThemeToggle blueprint={hasBlueprint} />
         {route === '/' && <LiveTime />}
+        {route === '/resume' && <ResumeDownload />}
       </div>
     )}
     </>

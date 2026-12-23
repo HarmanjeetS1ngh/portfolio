@@ -1758,6 +1758,11 @@ html.hero-handoff :is(.case-nav, #root > header, .dock-layer) { opacity: 0 !impo
   place-items: center;
 }
 
+/* Resume download sits just left of the toggle. */
+.theme-blend[data-page="case"] .theme-toggle.resume-download {
+  right: calc(var(--case-side) + var(--case-control-size) + 4px);
+}
+
 /* Use identical bounds during the flight, footer fade and final layout. */
 .project-cover-frame {
   position: absolute;
