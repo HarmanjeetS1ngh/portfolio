@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import researcher from '../assets/word-cursors/researcher.png';
+import engineer from '../assets/word-cursors/engineer.png';
+import design from '../assets/word-cursors/design.png';
+
+const ICONS = { researcher, engineer, design };
+const FADE = 220; // ms
+
+// The native cursor can't animate, so an overlay crossfades from it to the icon and back.
+const CSS = `
+html.word-cursor, html.word-cursor * { cursor: none !important; }
+.wc { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; }
+.wc img { position: absolute; max-width: none; transition: opacity ${FADE}ms ease, transform ${FADE}ms cubic-bezier(.34,1.4,.64,1); }
+.wc .wc-icon { left: -22px; top: -22px; width: 44px; height: 44px; opacity: 0; transform: scale(.35) rotate(-25deg); }
+.wc .wc-base { opacity: 1; }
+.wc .wc-icon[data-on] { opacity: 1; transform: none; }
+.wc[data-on] .wc-base { opacity: 0; transform: scale(.5); }
+@media (prefers-reduced-motion: reduce) { .wc img { transition: none; } }
+`;
+
+export default function CursorWords({ text }) {
+  const [word, setWord] = useState(null); // hovered word
+  const [base, setBase] = useState(null); // the cursor being replaced; null = overlay unmounted
+  const layer = useRef(null);
+  const point = useRef({ x: 0, y: 0 });
+  const timer = useRef();
+
+  const place = () => {
+    if (layer.current) layer.current.style.transform = `translate3d(${point.current.x}px, ${point.current.y}px, 0)`;
+  };
+  const track = e => { point.current = { x: e.clientX, y: e.clientY }; place(); };
+
+  const enter = (e, key) => {
+    if (e.pointerType !== 'mouse') return;
+    track(e);
+    clearTimeout(timer.current);
+    if (!base) {
+      // read the theme's current cursor before hiding it
+      const m = getComputedStyle(e.currentTarget).cursor.match(/url\("?(.*?)"?\)\s+(\d+)\s+(\d+)/);
+      setBase(m ? { src: m[1], x: +m[2], y: +m[3] } : {});
+    }
+    document.documentElement.classList.add('word-cursor');
+    // next frame, so the first hover animates too
+    requestAnimationFrame(() => requestAnimationFrame(() => setWord(key)));
+  };
+  const leave = () => {
+    clearTimeout(timer.current);
+    requestAnimationFrame(() => requestAnimationFrame(() => setWord(null)));
+    timer.current = setTimeout(() => {
+      document.documentElement.classList.remove('word-cursor');
+      setBase(null);
+    }, FADE + 40);
+  };
+
+  const active = base !== null;
+  useEffect(() => {
+    if (!active) return;
+    place();
+    window.addEventListener('pointermove', track, { passive: true });
+    return () => window.removeEventListener('pointermove', track);
+  }, [active]);
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    document.documentElement.classList.remove('word-cursor');
+  }, []);
+
+  return (
+    <>
+      <style>{CSS}</style>
+      {text.split(/\b(researcher|engineer|design)\b/).map((part, i) => ICONS[part]
+        ? <span key={i} onPointerEnter={e => enter(e, part)} onPointerLeave={leave}>{part}</span>
+        : part)}
+      {active && createPortal(
+        <div ref={layer} className="wc" data-on={word ? '' : undefined} aria-hidden="true">
+          {base.src && <img className="wc-base" alt="" src={base.src} style={{ left: -base.x, top: -base.y, transformOrigin: `${base.x}px ${base.y}px` }} />}
+          {Object.entries(ICONS).map(([key, src]) => (
+            <img key={key} className="wc-icon" alt="" src={src} data-on={word === key ? '' : undefined} />
+          ))}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}

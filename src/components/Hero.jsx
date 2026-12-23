@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useMotionValue, useSpring } from 'framer-moti
 import Appear from './Appear.jsx';
 import Stamp from './Stamp.jsx';
 import Cat from './Cat.jsx';
+import CursorWords from './CursorWords.jsx';
 import { profile } from '../config.js';
 
 /**
@@ -154,7 +155,7 @@ export default function Hero({ scrollRef }) {
               {profile.role}
             </span>
           </span>{' '}
-          {profile.tagline}
+          <CursorWords text={profile.tagline} />
         </Appear>
       </div>
     </section>
