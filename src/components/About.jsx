@@ -1,5 +1,6 @@
 import { useTheme } from '../landingTheme.js';
 import blueArt from '../hobbyBlueprint.json';
+import { dockSound } from '../themeSound.js';
 import { printGloss } from './sheet/printGloss.js';
 import { scrollReveal } from './sheet/curl.js';
 import InterestCurl from './InterestCurl.jsx';
@@ -751,6 +752,11 @@ const Hobby = memo(function Hobby({ hobby, index, inView, onScreen = true, activ
     if (!deck && multi && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1);
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) lift(!hover);
   };
+
+  // Soft click when the pill pops up, for mouse users only.
+  useEffect(() => {
+    if (hover && current.pill && matchMedia('(hover: hover) and (pointer: fine)').matches) dockSound();
+  }, [hover]);
 
   const pill = current.pill ? (
     <span
