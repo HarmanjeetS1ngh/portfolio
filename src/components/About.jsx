@@ -753,11 +753,6 @@ const Hobby = memo(function Hobby({ hobby, index, inView, onScreen = true, activ
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) lift(!hover);
   };
 
-  // Soft click when the pill pops up, for mouse users only.
-  useEffect(() => {
-    if (hover && current.pill && matchMedia('(hover: hover) and (pointer: fine)').matches) dockSound();
-  }, [hover]);
-
   const pill = current.pill ? (
     <span
       aria-hidden={!hover}
@@ -1064,6 +1059,7 @@ function HeadingPill() {
   useEffect(() => () => clearTimeout(timer.current), []);
   // tap (touch has no hover): next picture + the pill swells for a moment, then settles back
   const onTap = () => {
+    dockSound();
     setIdx((n) => (n + 1) % PILL_IMAGES.length);
     setPop(true);
     clearTimeout(timer.current);
