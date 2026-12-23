@@ -149,6 +149,14 @@
 .work-media {
   aspect-ratio: var(--work-ratio);
 }
+/* Columns in the same proportion as the two cover ratios (1.27 and .618),
+   so the side-by-side covers are exactly the same height at any width. */
+@media (min-width: 810.02px) {
+  .work-grid { grid-template-columns: minmax(0, 1.27fr) minmax(0, .618fr); }
+  .work-card--full { grid-column: 1 / -1; }
+  .work-card--wide { grid-column: 1; }
+  .work-card--tall { grid-column: 2; }
+}
 .work-mockup {
   /* Let the projected cover carry the mockup and its shadows together. */
   filter: drop-shadow(0 40px 50px rgba(0, 0, 0, 0.15))

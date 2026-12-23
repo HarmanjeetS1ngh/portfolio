@@ -140,7 +140,7 @@ export default function Hero({ scrollRef }) {
           delay={DRAG_DONE + 0.2}
           className="mt-20 max-w-[30em] font-body text-[clamp(16px,2.05vw,23px)] leading-snug text-ink-2 md:mt-24"
         >
-          <span className="font-semibold text-ink-0">{profile.fullName}</span> is a{' '}
+          <span className="font-semibold text-ink-0"><CursorWords text={profile.fullName} /></span> is a{' '}
           {/* the comma lives in the same no-wrap box as the role, so it never gets orphaned onto the next line */}
           <span className="whitespace-nowrap">
             <span className="relative isolate inline-block font-semibold text-ink-0">

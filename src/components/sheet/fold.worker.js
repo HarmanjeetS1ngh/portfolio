@@ -1,6 +1,6 @@
 // A transferred canvas presents directly. Only the latest scroll coordinates
 // cross threads on an animation frame, never the pixels of the frame.
-let canvas, gl, program, texture, curl, dark, rimColor, rimWidth, vertex, fragment;
+let canvas, gl, program, texture, curl, dark, rimColor, rimWidth, vertex, fragment, portrait;
 function compile(gl) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -38,7 +38,7 @@ function compile(gl) {
 
 self.onmessage = ({data}) => {
   if (data.canvas) {
-    ({canvas,vertex,fragment} = data);
+    ({canvas,vertex,fragment,portrait} = data);
     gl = canvas.getContext('webgl2',{alpha:true,depth:false,stencil:false,antialias:false,premultipliedAlpha:true});
     if (!gl) throw Error('No WebGL2');
     canvas.addEventListener('webglcontextlost', () => self.postMessage('lost'));
@@ -65,7 +65,8 @@ self.onmessage = ({data}) => {
   gl.uniform1f(dark, data.mode === 'dark' ? 1 : 0);
   if (blue) gl.uniform3f(rimColor,52/255,77/255,187/255);
   else gl.uniform3f(rimColor,1,1,1);
-  gl.uniform1f(rimWidth,blue ? 1 : 2);
+  // Match the resting frame: project covers have no white rim.
+  gl.uniform1f(rimWidth,blue ? 1 : portrait ? 2 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
   gl.flush();
   self.postMessage(data.bitmap ? data.revision : 'frame');

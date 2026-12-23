@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import researcher from '../assets/word-cursors/researcher.png';
 import engineer from '../assets/word-cursors/engineer.png';
 import design from '../assets/word-cursors/design.png';
+import harmanjeet from '../assets/word-cursors/harmanjeet.png';
 
-const ICONS = { researcher, engineer, design };
+const ICONS = { researcher, engineer, design, 'Harmanjeet Singh': harmanjeet };
 const FADE = 220; // ms
 
 // The native cursor can't animate, so an overlay crossfades from it to the icon and back.
@@ -48,8 +49,9 @@ export default function CursorWords({ text }) {
     clearTimeout(timer.current);
     requestAnimationFrame(() => requestAnimationFrame(() => setWord(null)));
     timer.current = setTimeout(() => {
-      document.documentElement.classList.remove('word-cursor');
       setBase(null);
+      // keep the native cursor hidden if the other instance (name / tagline) is now active
+      if (!document.querySelector('.wc[data-on]')) document.documentElement.classList.remove('word-cursor');
     }, FADE + 40);
   };
 
@@ -68,7 +70,7 @@ export default function CursorWords({ text }) {
   return (
     <>
       <style>{CSS}</style>
-      {text.split(/\b(researcher|engineer|design)\b/).map((part, i) => ICONS[part]
+      {text.split(/\b(Harmanjeet Singh|researcher|engineer|design)\b/).map((part, i) => ICONS[part]
         ? <span key={i} onPointerEnter={e => enter(e, part)} onPointerLeave={leave}>{part}</span>
         : part)}
       {active && createPortal(
