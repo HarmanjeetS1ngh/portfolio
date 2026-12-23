@@ -53,8 +53,10 @@ function cacheBackgrounds(node) {
     key = next;
     const version = ++revision;
     clearTimeout(pending);
-    pending = setTimeout(async () => {
+    pending = setTimeout(async function build() {
       if (version !== revision) return;
+      // Building the wash blocks the page, so wait until the theme circle has finished.
+      if (document.documentElement.hasAttribute('data-eclipse')) { pending = setTimeout(build, 200); return; }
       try {
         const img = new Image();
         const url = backdrop(w,h,vh);

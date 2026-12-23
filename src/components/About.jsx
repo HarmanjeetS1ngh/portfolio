@@ -442,6 +442,20 @@ const swipe = {
 function imageFor(src, blue) {
   return blue && blueArt[src] || src;
 }
+// Fetch and decode the blueprint-only art while idle, so the first switch doesn't wait for it.
+if (typeof window !== 'undefined' && !navigator.connection?.saveData) {
+  const warmArt = () => {
+    const dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1));
+    for (const src of [...Object.values(blueArt), '/hobbies/blueprint/grain-' + dpr + '.webp']) {
+      const img = new Image();
+      img.src = src;
+      img.decode().catch(() => {});
+    }
+  };
+  const later = () => (window.requestIdleCallback || setTimeout)(warmArt);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
+}
 function preloadSlide(src) {
   const img = new Image();
   img.decoding = 'async';
