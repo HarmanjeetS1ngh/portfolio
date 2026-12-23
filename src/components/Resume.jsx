@@ -4,7 +4,7 @@ import { CaseNavigation } from '../case-study/CaseStudyPage.jsx';
 import { links } from '../config.js';
 import './Resume.css';
 
-const updated = '12 November 2026';
+const updated = '23 December 2026';
 
 const experience = [
   {
@@ -44,7 +44,8 @@ const certifications = [
 const skills = [
   ['Design', 'Wireframing, Prototyping, Design Systems, Information Architecture'],
   ['Research', 'User Interviews, Usability Testing, Heuristic Evaluation, Journey Mapping, Behavioral Analysis'],
-  ['Tools', 'Figma, FigJam, Notion, HTML, CSS, Adobe Lightroom, Claude'],
+  ['Tools', 'Figma, FigJam, Notion, HTML, CSS, Adobe Lightroom'],
+  ['AI Tools', 'Codex, Claude, Figma AI'],
   ['Soft Skills', 'Systems Thinking, Storytelling, Stakeholder Communication, Iterative Design'],
 ];
 
@@ -112,6 +113,8 @@ export default function Resume() {
               <h2 className="rs-h4">Digital</h2>
               <ul className="rs-sm rs-mt1">
                 <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">linkedin <Arrow /></a></li>
+                <li><a href="https://www.behance.net/harmanjeetsingh25" target="_blank" rel="noopener noreferrer">behance <Arrow /></a></li>
+                <li><a href={links.medium} target="_blank" rel="noopener noreferrer">medium <Arrow /></a></li>
                 <li><a href={links.github} target="_blank" rel="noopener noreferrer">github <Arrow /></a></li>
               </ul>
             </div>
@@ -121,7 +124,7 @@ export default function Resume() {
             </div>
             <div className="rs-loop" aria-hidden="true" />
             <p className="rs-desc">
-              UX Designer with a Computer Science background, specializing in research-driven, human-centered experiences. Skilled in heuristic evaluation, journey mapping, and designing intuitive products that reduce friction and improve engagement, from first sketch to shipped front-end code.
+              UX Designer with a Computer Science background, specializing in research-driven, human-centered experiences. Driven by the goal to continuously evolve and deliver world-class UX solutions. Skilled in heuristic evaluation, journey mapping, and designing intuitive products that reduce friction and improve overall engagement, from first sketch to shipped front-end code.
             </p>
           </section>
 
