@@ -68,7 +68,7 @@ function DockItem({ palette, icons = palette, item, active }) {
       rel={isWeb ? 'noopener noreferrer' : undefined}
       initial="rest"
       animate="rest"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && dockSound(item.icon)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && dockSound()}
       whileHover="hover"
       whileFocus="hover"
       whileTap="tap"
