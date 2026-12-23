@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import { useTheme } from '../landingTheme.js';
 import { CaseNavigation } from '../case-study/CaseStudyPage.jsx';
 import { links } from '../config.js';
+import { openNextCase } from '../caseTransition.js';
 import './Resume.css';
 
 const updated = '23 December 2026';
@@ -64,7 +65,7 @@ function Item({ title, org, date, text, href }) {
   return (
     <div className="rs-item">
       <div>
-        <h3 className="rs-h3">{href ? <a href={href}>{title}</a> : title}</h3>
+        <h3 className="rs-h3">{href ? <a href={href} onClick={openNextCase}>{title}</a> : title}</h3>
         <p className="rs-sm rs-mt1">{org}</p>
         <p className="rs-xs rs-mt2">{date}</p>
       </div>
