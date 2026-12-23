@@ -48,3 +48,15 @@ const ORDER = ['light', 'dark', 'blueprint'];
 export function themeSound(mode) {
   play(TAP, { pitch: 1 + Math.max(0, ORDER.indexOf(mode)) * .06 });
 }
+
+// Dock hover: a short glassy "bloop". Each icon gets its own note on a pentatonic scale,
+// so sweeping across the dock plays a little run.
+const NOTES = { work: 523.25, lab: 587.33, resume: 659.25, linkedin: 783.99, medium: 880, telegram: 1046.5, email: 1174.66 };
+export function dockSound(name) {
+  // Browsers keep audio locked until the visitor has clicked or pressed a key.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  const freq = NOTES[name] || 660;
+  const tone = { length: 90, attack: 4, volume: .06, noise: { level: 0 }, tone: { wave: 'sine', from: freq * .75, to: freq, level: 1 } };
+  play(tone);
+  play({ ...tone, length: 60, volume: .018, tone: { wave: 'triangle', from: freq * 1.5, to: freq * 2, level: 1 } });
+}

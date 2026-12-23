@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import Appear from './Appear.jsx';
 import { links } from '../config.js';
+import { dockSound } from '../themeSound.js';
 
 /**
  * Spring taken from the Jotter site's own interactive components
@@ -67,6 +68,7 @@ function DockItem({ palette, icons = palette, item, active }) {
       rel={isWeb ? 'noopener noreferrer' : undefined}
       initial="rest"
       animate="rest"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && dockSound(item.icon)}
       whileHover="hover"
       whileFocus="hover"
       whileTap="tap"
