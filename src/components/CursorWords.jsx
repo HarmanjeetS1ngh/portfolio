@@ -22,7 +22,7 @@ const CSS = `
 .wc .wc-icon { left: -22px; top: -22px; width: 44px; height: 44px; opacity: 0; transform: scale(.5); }
 .wc .wc-icon[data-on] { opacity: 1; transform: none; }
 .wc[data-on] .wc-arrow { opacity: 0; transform: scale(.5); }
-.wc[data-instant] img, .wc:not([data-show]) img { transition: none; }
+.wc:not([data-show]) img { transition: none; }
 @media (prefers-reduced-motion: reduce) { .wc img { transition: none; } }
 `;
 
@@ -44,7 +44,7 @@ function start() {
   const icons = Object.entries(ICONS).map(([key, src]) => [key, add('wc-icon', src)]);
   document.body.appendChild(layer);
 
-  let zone = null, word = null, off, x = -1, y = -1;
+  let zone = null, word = null, off, scrolledAt = -Infinity;
 
   const show = (next) => {
     word = next;
@@ -54,6 +54,7 @@ function start() {
   const cancelOff = () => { clearTimeout(off); off = undefined; };
   const hide = () => {
     cancelOff();
+    zone?.removeAttribute('data-wc');
     zone = null;
     layer.removeAttribute('data-show');
     show(null);
@@ -88,18 +89,15 @@ function start() {
 
   const move = (e) => {
     if (e.pointerType !== 'mouse') return hide();
-    x = e.clientX; y = e.clientY;
-    layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    layer.removeAttribute('data-instant');
+    if (performance.now() - scrolledAt < 150) return; // keep the real cursor mid-scroll
+    layer.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
     update(e.target);
   };
-  // Scrolling moves words away from a still pointer: restore the arrow at once.
+  // Scrolling moves words away from a still pointer. Give the real cursor back at once:
+  // browsers may not repaint a hidden cursor until the mouse moves.
   const scroll = () => {
-    if (!zone) return;
-    cancelOff();
-    layer.setAttribute('data-instant', '');
-    show(null);
-    if (!document.elementFromPoint(x, y)?.closest('[data-word-zone]')) hide();
+    scrolledAt = performance.now();
+    if (zone) hide();
   };
 
   const root = document.documentElement;
