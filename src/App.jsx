@@ -68,12 +68,11 @@ const PAGES = {
       <SecurelancerCase />
     </CaseStudyPage>
   ),
-  // Timbra is locked until the case study is finished; its URL falls back to Home.
-  // '/work/timbra': () => (
-  // <CaseStudyPage blueprint>
-  // <TimbraCase />
-  // </CaseStudyPage>
-  // ),
+  '/work/timbra': () => (
+    <CaseStudyPage blueprint>
+      <TimbraCase />
+    </CaseStudyPage>
+  ),
   '/work/epic-gains': () => (
     <CaseStudyPage blueprint>
       <EpicGainsCase />
