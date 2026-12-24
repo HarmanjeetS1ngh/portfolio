@@ -1,6 +1,6 @@
 import { mountPanel } from './useSmoothScroll.js';
 import { LandingSurface } from './components/LandingTheme.jsx';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import HeroGrid from './components/HeroGrid.jsx';
 import Hero from './components/Hero.jsx';
 import Work from './components/Work.jsx';
@@ -54,6 +54,30 @@ function Home() {
   );
 }
 
+// A page that fails to load (e.g. a file changed by a new build) would otherwise
+// unmount the whole app. Reload once; if it still fails, say so.
+class PageBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) {
+    console.error(error);
+    try {
+      const key = 'page-reload:' + location.pathname;
+      if (Date.now() - Number(sessionStorage.getItem(key)) < 30000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+      location.reload();
+    } catch { /* storage blocked: keep the message below */ }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p style={{ padding: '40vh 24px', textAlign: 'center' }}>
+        This page didn’t load. <a href={location.pathname} onClick={(e) => { e.preventDefault(); location.reload(); }}>Try again</a>
+      </p>
+    );
+  }
+}
+
 const PAGES = {
   '/': Home,
   '/lab': () => <Lab />,
@@ -91,9 +115,11 @@ export default function App() {
       {/* Keyed by route: a new page mounts fresh and replays the Jotter
           entrance (no exit animation, same as the reference site). */}
       <main key={route}>
-        <Suspense fallback={null}>
-          <Page />
-        </Suspense>
+        <PageBoundary>
+          <Suspense fallback={null}>
+            <Page />
+          </Suspense>
+        </PageBoundary>
       </main>
       {route !== '/lab' && <Dock route={route} />}
     </>
