@@ -2,7 +2,6 @@ import HeroCover from '../HeroCover.jsx';
 import { motion } from 'framer-motion';
 import NextProjects from '../NextProjects.jsx';
 import ToolStack from '../ToolStack.jsx';
-import ScrollVideoCard from '../ScrollVideoCard.jsx';
 import Icon from '../Icon.jsx';
 import Reveal from '../securelancer/components/Reveal.jsx';
 import ScrollToTop from '../securelancer/components/ScrollToTop.jsx';
@@ -179,7 +178,6 @@ export default function TimbraCase() {
 
       <NextProjects nextProjects={next} />
       <ScrollToTop />
-      <ScrollVideoCard />
     </div>
   );
 }

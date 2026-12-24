@@ -6,18 +6,20 @@ import design from '../assets/word-cursors/design.png';
 import harmanjeet from '../assets/word-cursors/harmanjeet.png';
 
 const ICONS = { researcher, engineer, design, 'Harmanjeet Singh': harmanjeet };
-const FADE = 220; // ms
+const FADE = 220; // ms, icon in
+const OUT = 440; // ms, slower and without bounce on the way back
 
 // The native cursor can't animate, so an overlay crossfades from it to the icon and back.
 const CSS = `
 html.word-cursor, html.word-cursor * { cursor: none !important; }
 .wc { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; }
-.wc img { position: absolute; max-width: none; transition: opacity ${FADE}ms ease, transform ${FADE}ms cubic-bezier(.34,1.4,.64,1); }
+.wc img { position: absolute; max-width: none; will-change: transform, opacity; transition: opacity ${OUT}ms cubic-bezier(.33,0,.2,1), transform ${OUT}ms cubic-bezier(.22,1,.36,1); }
+.wc[data-on] img { transition: opacity ${FADE}ms ease, transform ${FADE}ms cubic-bezier(.34,1.4,.64,1); }
 .wc .wc-icon { left: -22px; top: -22px; width: 44px; height: 44px; opacity: 0; transform: scale(.35) rotate(-25deg); }
 .wc .wc-base { opacity: 1; }
 .wc .wc-icon[data-on] { opacity: 1; transform: none; }
 .wc[data-on] .wc-base { opacity: 0; transform: scale(.5); }
-@media (prefers-reduced-motion: reduce) { .wc img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wc img, .wc[data-on] img { transition: none; } }
 `;
 
 export default function CursorWords({ text }) {
@@ -39,6 +41,8 @@ export default function CursorWords({ text }) {
     clearTimeout(timer.current);
     if (!base) {
       // read the theme's current cursor before hiding it
+      // (another instance may still be hiding it, so lift that for the read)
+      document.documentElement.classList.remove('word-cursor');
       const m = getComputedStyle(e.currentTarget).cursor.match(/url\("?(.*?)"?\)\s+(\d+)\s+(\d+)/);
       setBase(m ? { src: m[1], x: +m[2], y: +m[3] } : {});
     }
@@ -55,7 +59,7 @@ export default function CursorWords({ text }) {
       setBase(null);
       // keep the native cursor hidden if the other instance (name / tagline) is now active
       if (!document.querySelector('.wc[data-on]')) document.documentElement.classList.remove('word-cursor');
-    }, FADE + 40);
+    }, OUT + 60);
   };
 
   // Scrolling moves the word away without a pointer event, so restore the normal cursor at once.
