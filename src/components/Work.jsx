@@ -16,10 +16,12 @@ const SHADOW_REST =
   '0.24px 0.48px 0.97px -1.17px rgba(0,0,0,0.08), 0.92px 1.83px 3.68px -2.33px rgba(0,0,0,0.07), 4px 8px 16.1px -3.5px rgba(0,0,0,0.04)';
 function Card({ project, index }) {
   const reduce = useReducedMotion();
+  // Locked projects render as a plain block: no link, nothing happens on press.
+  const Root = project.locked ? motion.div : motion.a;
   return (
-    <motion.a
-      href={project.href}
-      onClick={(e) => openProject(e, project)}
+    <Root
+      href={project.locked ? undefined : project.href}
+      onClick={project.locked ? undefined : (e) => openProject(e, project)}
       className={`work-card group block no-underline ${project.span === 6 ? 'work-card--full' : project.span === 4 ? 'work-card--wide' : 'work-card--tall'}`}
       {...scrollReveal(index % 2 === 1 ? .15 : 0, APPEAR_EASE, reduce)}
     >
@@ -63,10 +65,10 @@ function Card({ project, index }) {
           {project.blurb}
         </span>
         <span className="project-meta font-body text-sm whitespace-nowrap text-ink-2/80 md:text-base">
-          {project.title} · {project.type} {project.year}
+          {project.title} · {project.locked ? 'Coming soon' : `${project.type} ${project.year}`}
         </span>
       </div>
-    </motion.a>
+    </Root>
   );
 }
 
