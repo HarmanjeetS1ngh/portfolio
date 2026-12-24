@@ -8,6 +8,8 @@ const w = (s, f) => `/work/${s}/${f}`;
 // Uses the recording from briefs.js when it is a direct MP4, otherwise the local walkthrough.
 // Epic Gains has no video file yet, so it cycles its prototype screens instead.
 const cards = {
+  timbra: { head: 'See it live', line: 'Timbra in real use, with sound.', fromStart: true,
+    video: '/gurdaspur/assets/video/through-the-wire.mp4', poster: '/gurdaspur/assets/thumbs/through-the-wire.webp' },
   securelancer: { head: 'Short on time?', line: 'See how I rebuilt a generic site into a brand clients trust.',
     video: w('securelancer', 'fig7-full-walkthrough.mp4'), poster: w('securelancer', 'fig7-poster.webp') },
   crunchyroll: { head: 'Short on time?', line: 'Three fixes, tested: 5 of 5 succeeded vs 1 of 5 on the original.',
@@ -65,7 +67,7 @@ export default function ScrollVideoCard() {
     const el = cardRef.current.querySelector('video,img');
     const ratio = (el.videoWidth ? el.videoWidth / el.videoHeight : el.naturalWidth / el.naturalHeight) || 16 / 9;
     const startIndex = c.all ? Math.max(0, c.all.indexOf(c.frames[frame])) : 0;
-    setLb({ ratio, startIndex, startTime: cardVideo.current?.currentTime || 0 });
+    setLb({ ratio, startIndex, startTime: c.fromStart ? 0 : cardVideo.current?.currentTime || 0 });
   };
   const closed_ = (end) => {
     if (cardVideo.current && typeof end === 'number') cardVideo.current.currentTime = end;

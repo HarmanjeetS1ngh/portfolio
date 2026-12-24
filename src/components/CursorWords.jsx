@@ -26,6 +26,7 @@ export default function CursorWords({ text }) {
   const layer = useRef(null);
   const point = useRef({ x: 0, y: 0 });
   const timer = useRef();
+  const frame = useRef();
 
   const place = () => {
     if (layer.current) layer.current.style.transform = `translate3d(${point.current.x}px, ${point.current.y}px, 0)`;
@@ -43,11 +44,13 @@ export default function CursorWords({ text }) {
     }
     document.documentElement.classList.add('word-cursor');
     // next frame, so the first hover animates too
-    requestAnimationFrame(() => requestAnimationFrame(() => setWord(key)));
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(() => setWord(key)); });
   };
   const leave = () => {
     clearTimeout(timer.current);
-    requestAnimationFrame(() => requestAnimationFrame(() => setWord(null)));
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(() => setWord(null)); });
     timer.current = setTimeout(() => {
       setBase(null);
       // keep the native cursor hidden if the other instance (name / tagline) is now active
@@ -55,12 +58,25 @@ export default function CursorWords({ text }) {
     }, FADE + 40);
   };
 
+  // Scrolling moves the word away without a pointer event, so restore the normal cursor at once.
+  const reset = () => {
+    clearTimeout(timer.current);
+    cancelAnimationFrame(frame.current);
+    setWord(null);
+    setBase(null);
+    document.documentElement.classList.remove('word-cursor');
+  };
+
   const active = base !== null;
   useEffect(() => {
     if (!active) return;
     place();
     window.addEventListener('pointermove', track, { passive: true });
-    return () => window.removeEventListener('pointermove', track);
+    window.addEventListener('scroll', reset, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('pointermove', track);
+      window.removeEventListener('scroll', reset, { capture: true });
+    };
   }, [active]);
   useEffect(() => () => {
     clearTimeout(timer.current);
@@ -71,7 +87,7 @@ export default function CursorWords({ text }) {
     <>
       <style>{CSS}</style>
       {text.split(/\b(Harmanjeet Singh|researcher|engineer|design)\b/).map((part, i) => ICONS[part]
-        ? <span key={i} onPointerEnter={e => enter(e, part)} onPointerLeave={leave}>{part}</span>
+        ? <span key={i} onPointerEnter={e => enter(e, part)} onPointerMove={e => { if (!base) enter(e, part); }} onPointerLeave={leave}>{part}</span>
         : part)}
       {active && createPortal(
         <div ref={layer} className="wc" data-on={word ? '' : undefined} aria-hidden="true">
