@@ -1,107 +1,133 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
 import researcher from '../assets/word-cursors/researcher.png';
 import engineer from '../assets/word-cursors/engineer.png';
 import design from '../assets/word-cursors/design.png';
 import harmanjeet from '../assets/word-cursors/harmanjeet.png';
 
 const ICONS = { researcher, engineer, design, 'Harmanjeet Singh': harmanjeet };
-const FADE = 220; // ms, icon in
-const OUT = 440; // ms, slower and without bounce on the way back
 
-// The native cursor can't animate, so an overlay crossfades from it to the icon and back.
+/*
+ * The real cursor cannot animate, and swapping it for a drawn one mid-animation jumps.
+ * So the page draws the arrow across the whole paragraph (plus a margin), and words only
+ * morph that one layer. The swap with the real cursor happens well away from the words.
+ */
 const CSS = `
-html.word-cursor, html.word-cursor * { cursor: none !important; }
-.wc { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; }
-.wc img { position: absolute; max-width: none; will-change: transform, opacity; transition: opacity ${OUT}ms cubic-bezier(.33,0,.2,1), transform ${OUT}ms cubic-bezier(.22,1,.36,1); }
-.wc[data-on] img { transition: opacity ${FADE}ms ease, transform ${FADE}ms cubic-bezier(.34,1.4,.64,1); }
-.wc .wc-icon { left: -22px; top: -22px; width: 44px; height: 44px; opacity: 0; transform: scale(.35) rotate(-25deg); }
-.wc .wc-base { opacity: 1; }
+[data-word-zone] { position: relative; isolation: isolate; }
+[data-word-zone]::before { content: ""; position: absolute; inset: -40px; z-index: -1; }
+[data-word-zone][data-wc], [data-word-zone][data-wc] * { cursor: none !important; }
+.wc { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; visibility: hidden; will-change: transform; }
+.wc[data-show] { visibility: visible; }
+.wc img { position: absolute; max-width: none; will-change: transform, opacity;
+  transition: opacity .28s ease, transform .36s cubic-bezier(.2,.8,.2,1); }
+.wc .wc-icon { left: -22px; top: -22px; width: 44px; height: 44px; opacity: 0; transform: scale(.5); }
 .wc .wc-icon[data-on] { opacity: 1; transform: none; }
-.wc[data-on] .wc-base { opacity: 0; transform: scale(.5); }
-@media (prefers-reduced-motion: reduce) { .wc img, .wc[data-on] img { transition: none; } }
+.wc[data-on] .wc-arrow { opacity: 0; transform: scale(.5); }
+.wc[data-instant] img, .wc:not([data-show]) img { transition: none; }
+@media (prefers-reduced-motion: reduce) { .wc img { transition: none; } }
 `;
 
-export default function CursorWords({ text }) {
-  const [word, setWord] = useState(null); // hovered word
-  const [base, setBase] = useState(null); // the cursor being replaced; null = overlay unmounted
-  const layer = useRef(null);
-  const point = useRef({ x: 0, y: 0 });
-  const timer = useRef();
-  const frame = useRef();
-
-  const place = () => {
-    if (layer.current) layer.current.style.transform = `translate3d(${point.current.x}px, ${point.current.y}px, 0)`;
+function start() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
+  const style = document.head.appendChild(document.createElement('style'));
+  style.textContent = CSS;
+  const layer = document.createElement('div');
+  layer.className = 'wc';
+  layer.setAttribute('aria-hidden', 'true');
+  const add = (className, src) => {
+    const img = layer.appendChild(document.createElement('img'));
+    img.className = className;
+    img.alt = '';
+    if (src) { img.src = src; img.decode().catch(() => {}); }
+    return img;
   };
-  const track = e => { point.current = { x: e.clientX, y: e.clientY }; place(); };
+  const arrow = add('wc-arrow');
+  const icons = Object.entries(ICONS).map(([key, src]) => [key, add('wc-icon', src)]);
+  document.body.appendChild(layer);
 
-  const enter = (e, key) => {
-    if (e.pointerType !== 'mouse') return;
-    track(e);
-    clearTimeout(timer.current);
-    if (!base) {
-      // read the theme's current cursor before hiding it
-      // (another instance may still be hiding it, so lift that for the read)
-      document.documentElement.classList.remove('word-cursor');
-      const m = getComputedStyle(e.currentTarget).cursor.match(/url\("?(.*?)"?\)\s+(\d+)\s+(\d+)/);
-      setBase(m ? { src: m[1], x: +m[2], y: +m[3] } : {});
-    }
-    document.documentElement.classList.add('word-cursor');
-    // next frame, so the first hover animates too
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(() => setWord(key)); });
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => { frame.current = requestAnimationFrame(() => setWord(null)); });
-    timer.current = setTimeout(() => {
-      setBase(null);
-      // keep the native cursor hidden if the other instance (name / tagline) is now active
-      if (!document.querySelector('.wc[data-on]')) document.documentElement.classList.remove('word-cursor');
-    }, OUT + 60);
-  };
+  let zone = null, word = null, off, x = -1, y = -1;
 
-  // Scrolling moves the word away without a pointer event, so restore the normal cursor at once.
-  const reset = () => {
-    clearTimeout(timer.current);
-    cancelAnimationFrame(frame.current);
-    setWord(null);
-    setBase(null);
-    document.documentElement.classList.remove('word-cursor');
+  const show = (next) => {
+    word = next;
+    layer.toggleAttribute('data-on', !!next);
+    for (const [key, img] of icons) img.toggleAttribute('data-on', key === next);
   };
-
-  const active = base !== null;
-  useEffect(() => {
-    if (!active) return;
-    place();
-    window.addEventListener('pointermove', track, { passive: true });
-    window.addEventListener('scroll', reset, { passive: true, capture: true });
-    return () => {
-      window.removeEventListener('pointermove', track);
-      window.removeEventListener('scroll', reset, { capture: true });
+  const cancelOff = () => { clearTimeout(off); off = undefined; };
+  const hide = () => {
+    cancelOff();
+    zone = null;
+    layer.removeAttribute('data-show');
+    show(null);
+  };
+  // Copy the theme's own arrow and hotspot, so the hand-over is identical.
+  const enter = (next) => {
+    const value = getComputedStyle(next).getPropertyValue('--arrow');
+    const match = value.match(/url\((["']?)(.*?)\1\)\s+(\d+)\s+(\d+)/);
+    if (!match) return hide();
+    zone = next;
+    const reveal = () => {
+      if (zone !== next) return;
+      next.setAttribute('data-wc', '');
+      layer.setAttribute('data-show', '');
     };
-  }, [active]);
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    document.documentElement.classList.remove('word-cursor');
+    if (arrow.getAttribute('src') !== match[2]) arrow.src = match[2];
+    arrow.style.left = -match[3] + 'px';
+    arrow.style.top = -match[4] + 'px';
+    arrow.style.transformOrigin = `${match[3]}px ${match[4]}px`;
+    arrow.decode().then(reveal, () => {});
+  };
+
+  const update = (target) => {
+    const next = target?.closest?.('[data-word-zone]') || null;
+    if (!next) return zone && hide();
+    if (next !== zone) enter(next);
+    const key = target.closest('[data-word]')?.dataset.word || null;
+    if (key) { cancelOff(); if (key !== word) show(key); }
+    // A short grace period stops flicker when the pointer grazes a word's edge.
+    else if (word && !off) off = setTimeout(() => { off = undefined; show(null); }, 80);
+  };
+
+  const move = (e) => {
+    if (e.pointerType !== 'mouse') return hide();
+    x = e.clientX; y = e.clientY;
+    layer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    layer.removeAttribute('data-instant');
+    update(e.target);
+  };
+  // Scrolling moves words away from a still pointer: restore the arrow at once.
+  const scroll = () => {
+    if (!zone) return;
+    cancelOff();
+    layer.setAttribute('data-instant', '');
+    show(null);
+    if (!document.elementFromPoint(x, y)?.closest('[data-word-zone]')) hide();
+  };
+
+  const root = document.documentElement;
+  document.addEventListener('pointermove', move, { passive: true });
+  window.addEventListener('scroll', scroll, { passive: true, capture: true });
+  root.addEventListener('pointerleave', hide);
+  window.addEventListener('blur', hide);
+  return () => {
+    hide();
+    document.removeEventListener('pointermove', move);
+    window.removeEventListener('scroll', scroll, { capture: true });
+    root.removeEventListener('pointerleave', hide);
+    window.removeEventListener('blur', hide);
+    layer.remove();
+    style.remove();
+  };
+}
+
+// The name and the tagline share one cursor.
+let users = 0, stop;
+
+export default function CursorWords({ text }) {
+  useEffect(() => {
+    if (!users++) stop = start();
+    return () => { if (!--users) stop(); };
   }, []);
 
-  return (
-    <>
-      <style>{CSS}</style>
-      {text.split(/\b(Harmanjeet Singh|researcher|engineer|design)\b/).map((part, i) => ICONS[part]
-        ? <span key={i} onPointerEnter={e => enter(e, part)} onPointerMove={e => { if (!base) enter(e, part); }} onPointerLeave={leave}>{part}</span>
-        : part)}
-      {active && createPortal(
-        <div ref={layer} className="wc" data-on={word ? '' : undefined} aria-hidden="true">
-          {base.src && <img className="wc-base" alt="" src={base.src} style={{ left: -base.x, top: -base.y, transformOrigin: `${base.x}px ${base.y}px` }} />}
-          {Object.entries(ICONS).map(([key, src]) => (
-            <img key={key} className="wc-icon" alt="" src={src} data-on={word === key ? '' : undefined} />
-          ))}
-        </div>,
-        document.body,
-      )}
-    </>
-  );
+  return text.split(/\b(Harmanjeet Singh|researcher|engineer|design)\b/).map((part, i) => ICONS[part]
+    ? <span key={i} data-word={part}>{part}</span>
+    : part);
 }
