@@ -139,6 +139,7 @@ export default function Hero({ scrollRef }) {
           as="p"
           delay={DRAG_DONE + 0.2}
           data-cursor="default" // arrow, not the text beam, around the hover words
+          data-word-zone=""
           className="mt-20 max-w-[30em] font-body text-[clamp(16px,2.05vw,23px)] leading-snug text-ink-2 md:mt-24"
         >
           <span className="font-semibold text-ink-0"><CursorWords text={profile.fullName} /></span> is a{' '}
