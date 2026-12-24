@@ -17,7 +17,7 @@ const fadeUp = {
 };
 const rows = [
   { label: 'Type', values: ['Personal project'] },
-  { label: 'Status', values: ['Live'] },
+  { label: 'Timeline', values: ['~3 weeks'] },
   { label: 'Role', values: ['Design Engineer'] },
 ];
 const tools = [
@@ -44,13 +44,13 @@ export default function TimbraCase() {
           variants={fadeUp} initial="hidden" animate="show" custom={0}
           className="mb-6 font-display text-4xl leading-[1.1] font-extrabold tracking-[-0.02em] text-ink-0 md:text-[64px] md:leading-[1.05]"
         >
-          My phone, as a webcam
+          Turning my phone into a webcam that just works
         </motion.h1>
         <motion.p
           variants={fadeUp} initial="hidden" animate="show" custom={1}
           className="mb-12 font-body text-lg leading-[1.4] font-medium md:text-2xl"
         >
-          A free, wired webcam app that brings an Android phone’s camera to a Windows laptop.
+          It began with a blurry laptop camera. It became Timbra, a free app that lets a Windows laptop use an Android phone’s camera.
         </motion.p>
 
         <motion.div variants={fadeUp} initial="hidden" animate="show" custom={1.5} className="mb-12 -mt-6">
@@ -106,52 +106,74 @@ export default function TimbraCase() {
       </Reveal>
 
       <Reveal>
-        <SectionDivider label="Context & Problem" />
-        <H3>A 4K camera in my pocket, a blurry one on my laptop</H3>
-        <P>I wanted to record study-with-me videos, and my Windows webcam wasn’t usable for that. I wanted my Galaxy S22’s camera, with the files saved on my laptop.</P>
-        <P>I paid for DroidCam Pro, but on my phone it stopped at 1080p. It also gave me no hint that only one app could use the feed, so I kept guessing why OBS wouldn’t work alongside it. scrcpy did the job, but was too fiddly to set up for every recording.</P>
-        <DesignChallenge>How might I make a phone behave like a high-quality laptop camera that just works when plugged in, for free?</DesignChallenge>
+        <SectionDivider label="Context" />
+        <H3>I just wanted to record a study-with-me video</H3>
+        <P>My plan was simple: sit down, study and record it. Then I looked at what my Windows laptop’s webcam was giving me, and it wasn’t something I wanted to publish.</P>
+        <P>My phone, a Galaxy S22, had a far better camera. But I wanted to control it from the laptop and save the videos there. So I went looking for a free way to connect the two.</P>
       </Reveal>
 
       <Reveal>
-        <SectionDivider label="Plug and play" />
-        <H3>Wired, because delay mattered most</H3>
-        <P>A cable is less convenient than Wi-Fi, but it keeps latency low. The phone shows plainly when the PC is receiving the picture, and that you can lock the screen. For OBS, the desktop app doesn’t need to be open; if it is, it tells you to close it first.</P>
+        <SectionDivider label="Problem" />
+        <H3>The camera could do 4K. The apps got in the way.</H3>
+        <P>I tried DroidCam and even paid for Pro, but on my phone it stopped at 1080p. It also never told me that only one app could use the camera at a time, so I was left guessing why OBS wouldn’t work.</P>
+        <P>Then I tried scrcpy. It worked, but setting it up again and again was tiring. I wanted something I could plug in, turn on and forget about. I couldn’t find it, so I decided to build it with Claude.</P>
+        <DesignChallenge>How might I make a phone work as a high-quality laptop camera that is free and just works when plugged in?</DesignChallenge>
+      </Reveal>
+
+      <Reveal>
+        <SectionDivider label="Process" />
+        <H3>The first version was just a terminal</H3>
+        <P>I started around 20 November, and three days later I had something that worked. It had no interface, only a terminal, and it could only send video to OBS.</P>
+        <P>It proved the idea, but using it was frustrating. I couldn’t change the resolution, frame rate or bitrate, let alone ISO or shutter speed. The first interface, generated with AI, came next. Over the following three weeks or so, I refined it into something I actually wanted to use.</P>
         <FigFrame>
-          <HighlightCard n="2" src="/work/timbra/phones.webp" alt="Phone app: streaming status and advanced settings" width={1600} height={900}>Streaming status and settings on the phone</HighlightCard>
+          <HighlightCard n="2" src="/work/timbra/first-ui.webp" alt="The first desktop interface, named UsbCam, with a video preview and camera status" width={1118} height={706}>The first interface, when it was still called UsbCam</HighlightCard>
+        </FigFrame>
+        <H3>A cable, because delay mattered most</H3>
+        <P>Wi-Fi would have been more convenient, but a wire keeps the delay much lower. For a camera you use live, that trade was worth it.</P>
+        <H3>You should never have to guess what’s happening</H3>
+        <P>The confusion I’d had with DroidCam shaped this part. The desktop app moves from idle, to camera off once the phone is plugged in, to connecting, to live. On the phone, a green card with an animated signal icon confirms that the camera is working.</P>
+        <P>OBS users can add Timbra as a source without opening the desktop app at all. If the app is open, it tells them to close it first.</P>
+        <FigFrame>
+          <HighlightCard n="3" src="/work/timbra/phones.webp" alt="Phone app: streaming status and advanced settings" width={1600} height={900}>Streaming status and settings on the phone</HighlightCard>
+        </FigFrame>
+        <H3>Simple first, control when you want it</H3>
+        <P>Presets cover the everyday choice. When I want a particular look, or the light is tricky, I can adjust ISO, shutter speed, exposure, focus and white balance.</P>
+        <FigFrame>
+          <HighlightCard n="4" src="/work/timbra/controls.webp" alt="Manual camera controls in landscape" width={1600} height={900}>Manual controls in landscape</HighlightCard>
+        </FigFrame>
+        <H3>From a utility to Timbra</H3>
+        <P>The early interface leaned on Google’s Material theme. It worked, but it looked like something I had seen a hundred times. I wanted it to have its own personality.</P>
+        <P>I was thinking about beavers, which build dams and, in a way, create links across water. The beaver-inspired name I wanted was already taken by a similar app, so I chose Timbra, a nod to timber. I paired it with a warm orange, partly inspired by Claude.</P>
+      </Reveal>
+
+      <Reveal>
+        <SectionDivider label="The twist" />
+        <H3>Then my voice arrived before my lips</H3>
+        <P>I had designed Timbra for recording, where I didn’t need sound. But once I thought about video calls, a new problem showed up: the audio reached the other side before the picture did.</P>
+        <P>So I added automatic sync, which holds the sound back to match the video’s delay. Small −10 ms and +10 ms buttons let you fine-tune it.</P>
+        <P>Later, I added the option to use the phone’s microphone too. Picture and sound now come from the same device, sound better and stay almost perfectly in sync.</P>
+      </Reveal>
+
+      <Reveal>
+        <SectionDivider label="Result" />
+        <H3>From my desk to a friend’s call</H3>
+        <P>On my S22, the app measured a delay of about 87 ms at 1080p and 127 ms at 4K, both at 30 fps and 60 Mbps. At 720p with the lowest bitrate, it can drop to about 75 ms. I haven’t measured other apps the same way, so my claim isn’t that Timbra is faster. It’s that it is free and easier to use.</P>
+        <P>I recorded my study-with-me video with it, which is where this all began. I’ve also run it on a Galaxy S21 FE, Moto G73 and Realme 7, and friends have used it on a Galaxy S25 and a Vivo phone.</P>
+        <P>Then came a test I hadn’t planned. On a WhatsApp call, we were complaining about a friend’s webcam. I shared Timbra, he installed it from GitHub without getting stuck, and we used it right there on the call. He is comfortable with tech, so I still need to see how a first-time user manages.</P>
+        <P>Setup is one PowerShell command and a few prompts, plus installing VB-CABLE by hand. After that, both apps check for updates, so new features and fixes reach people without another trip to GitHub.</P>
+        <FigFrame>
+          <HighlightCard n="5" type="VID" video poster="/gurdaspur/assets/thumbs/through-the-wire.webp" src="/gurdaspur/assets/video/through-the-wire.mp4" alt="Timbra demo" width={1600} height={900}>Timbra in use</HighlightCard>
         </FigFrame>
       </Reveal>
 
       <Reveal>
-        <SectionDivider label="Lip sync" />
-        <H3>A problem I found late: lips and voice didn’t match</H3>
-        <P>I started with recording in mind. On video calls, the laptop mic’s sound arrived before the picture. I added automatic sync, plus −10 ms and +10 ms buttons for anyone who wants to fine-tune it.</P>
-        <H3>Updates that find you</H3>
-        <P>Installing takes one PowerShell command and a few prompts. Both apps then check for updates on their own, with a button to check any time.</P>
-      </Reveal>
-
-      <Reveal>
-        <SectionDivider label="Camera controls" />
-        <H3>The quality of the phone, with the controls to match</H3>
-        <P>Presets keep the common choice simple. When the light is tricky, ISO, shutter, exposure, focus and white balance are one tap away.</P>
-        <FigFrame>
-          <HighlightCard n="3" src="/work/timbra/controls.webp" alt="Manual camera controls in landscape" width={1600} height={900}>Manual controls in landscape</HighlightCard>
-        </FigFrame>
-      </Reveal>
-
-      <Reveal>
-        <SectionDivider label="Outcome" />
-        <H3>87 ms at 1080p, 127 ms at 4K</H3>
-        <P>Measured on my Galaxy S22 at 30 fps and 60 Mbps. I’ve since published a study-with-me video recorded with it, and tried it on other devices.</P>
-        <P>The test I didn’t plan: on a WhatsApp call we were complaining about a friend’s webcam quality. I shared Timbra, and we all ended up using it on that call, with good results.</P>
-        <FigFrame>
-          <HighlightCard n="4" type="VID" video poster="/gurdaspur/assets/thumbs/through-the-wire.webp" src="/gurdaspur/assets/video/through-the-wire.mp4" alt="Timbra demo" width={1600} height={900}>Timbra in use</HighlightCard>
-        </FigFrame>
-      </Reveal>
-
-      <Reveal>
-        <SectionDivider label="What’s next" />
-        <P>The phone’s microphone isn’t supported yet: the driver route I found needs paid signing, and I wanted Timbra to stay free, so it uses the laptop’s or an external mic. I’m also working towards lip sync that reads the speaker’s lips and sets the delay itself.</P>
+        <SectionDivider label="Learnings" />
+        <H3>There’s always an easier way</H3>
+        <P>A working version was only the start. Every round of using it showed me something that could be simpler.</P>
+        <H3>Real use changes the problem</H3>
+        <P>I set out to record videos. Calls brought in sound, sync and needs I hadn’t planned for.</P>
+        <H3>“Done” needs other people</H3>
+        <P>A design can feel finished to me and still confuse someone else. Next, I want more people on more devices to try it, and to show me what I’ve missed.</P>
       </Reveal>
 
       <NextProjects nextProjects={next} />
